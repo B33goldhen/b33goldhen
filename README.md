@@ -10,7 +10,7 @@ interamente nella pagina, dentro lo stesso scope della primitiva exploit.
 ## Come si usa
 
 1. Apri sul browser della PS4:
-   `https://<utente>.github.io/b33goldhen/`
+   `https://ere645m7n5.github.io/b33goldhen/`
 2. Aspetta che il pulsante grande passi da **WAIT** a **JB**.
 3. Premi **JB** una sola volta.
 4. Lascia lavorare i 7 step. Quando lo step 7 passa, HEN parte e SceShellUI si
@@ -99,29 +99,23 @@ b33goldhen/
 └── README.md
 ```
 
-## Pubblicare su GitHub Pages
+## Repository e GitHub Pages
 
-Il repository deve chiamarsi **`b33goldhen`**.
+- Repository: <https://github.com/ere645m7n5/b33goldhen>
+- Sito: <https://ere645m7n5.github.io/b33goldhen/>
+
+GitHub Pages è configurato con **Deploy from a branch → main / (root)**.
+Sono tutti file statici: non serve alcun workflow o server e `.nojekyll` evita
+l'elaborazione Jekyll.
+
+Per pubblicare una modifica basta commit e push su `main`:
 
 ```bash
 cd b33goldhen
-git init
 git add .
-git commit -m "b33goldhen: PS4 14.04 static GoldHEN host"
-git branch -M main
-git remote add origin https://github.com/<TUO_UTENTE>/b33goldhen.git
-git push -u origin main
+git commit -m "aggiornamento"
+git push
 ```
-
-Poi su GitHub: **Settings → Pages → Build and deployment → Deploy from a
-branch → main / (root) → Save**. Dopo la pubblicazione il sito sarà su:
-
-```text
-https://<TUO_UTENTE>.github.io/b33goldhen/
-```
-
-Non serve alcun workflow o server: sono tutti file statici. `.nojekyll` evita
-l'elaborazione Jekyll.
 
 ### Cache e aggiornamenti
 
