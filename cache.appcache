@@ -1,5 +1,5 @@
 ﻿CACHE MANIFEST
-# B33 GOLDHEN UI refresh (rev 10)
+# B33 GOLDHEN UI refresh (rev 11 - GoldHEN B19)
 
 ./
 index.html
@@ -23,9 +23,7 @@ js/ps4_offsets.js
 js/rpc_worker.js
 bin/hen.bin
 bin/hen_1404.bin
-bin/goldhen.bin
-bin/goldhen_1402.bin
-bin/goldhen_1404.bin
+bin/goldhen_b19.bin
 bin/patches/1001.bin
 bin/patches/1100.bin
 bin/patches/1150.bin

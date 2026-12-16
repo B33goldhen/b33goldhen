@@ -44,7 +44,7 @@
       sha: "15bcd0bb546e2164e2640bcded2fa8835d4f769b5043288c9636bc7ec37210fe",
     },
     goldhen: {
-      url: "bin/goldhen_1404.bin",
+      url: "bin/goldhen_b19.bin",
       bytes: 324984,
       entry: 0x16ab,
       chunks: 5,

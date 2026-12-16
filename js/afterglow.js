@@ -26,7 +26,7 @@
     the raw13 one:
 
       1. The patch set and the payloads are fetched from this repo's bin/
-         (bin/patches/1400.bin, bin/goldhen.bin, bin/hen.bin) through paths
+         (bin/patches/1400.bin, bin/goldhen_b19.bin, bin/hen.bin) through paths
          the loader hands in -- not from file names this file assumes. One
          build of each enabler serves every firmware this page supports:
          GoldHEN opens with "detect firmware, fill the pointer table", so it
@@ -47,10 +47,9 @@
       bin/patches/1400.bin    afterglow's patchset.bin, unmodified. 641 bytes,
                               15 position-independent kernel text writes,
                               independent of the fault address.
-      bin/goldhen.bin         afterglow's goldhen.bin (297,496 bytes, a raw
-                              "e9" jmp image). GoldHEN, by SiSTRo and the
-                              GoldHEN team. Firmware is detected at runtime,
-                              so the same file is used on every version.
+      bin/goldhen_b19.bin     GoldHEN v2.4b19 (a raw "e9" jmp image).
+                              Firmware is detected at runtime, so the same
+                              current build is used on every supported version.
       bin/hen.bin             afterglow's hen.bin (500,448 bytes). ps4-hen
                               pre-release-main-182, carrying the
                               sceSblPfsSetKeys fix for 14.00 that upstream
@@ -223,7 +222,7 @@ function patchSetUrl() {
 function enablerUrl(which) {
   const h = host();
   const p = h.enablers || {};
-  if (which === "goldhen") return p.goldhen || "bin/goldhen.bin";
+  if (which === "goldhen") return p.goldhen || "bin/goldhen_b19.bin";
   if (p.hen === null) return null;
   return p.hen || "bin/hen.bin";
 }
@@ -917,7 +916,7 @@ async function fetchBytes(url, tag) {
        padding RW.
      - raw payload: begins with `e9` (jmp rel32), like hen.bin. Mapped and
        started as a thread.
-   A GoldHEN build of 297,496 bytes is the second form; going by its name it
+  GoldHEN v2.4b19 is the second form; going by its name it
    would have taken the composite path and been rejected by the length
    check. */
 

@@ -12,6 +12,8 @@ Restyled, responsive PS4 browser host based on [GamerReady/op1](https://github.c
 
 The selector remembers the chosen version on the device and compares it with the firmware reported by the PS4 browser. It does not override the detected firmware or change exploit offsets.
 
+Every supported firmware uses the shared GoldHEN v2.4b19 payload. The firmware-specific exploit and kernel patch paths remain selected by the host.
+
 ## Firmware versions in the host
 
 10.01, 11.00, 11.50, 11.52, 12.00, 12.02, 12.50, 12.52, 13.00, 13.02, 13.04, 13.50, 13.52, 14.00, 14.02, and 14.04.

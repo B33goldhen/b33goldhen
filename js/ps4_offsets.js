@@ -28,17 +28,14 @@ export const REQUIRED_KEYS = [
   "k_sysent_661",
   "k_jmp_rsi",
 ];
-/* The two enablers. One build of each serves every supported firmware:
-   GoldHEN's first act is "detect firmware, fill the pointer table", so it
-   reads the console it is running on rather than being compiled for it, and
-   ps4-hen resolves its offsets the same way. That is why these are plain
-   names and not one file per version -- there used to be four of these plus
-   a duplicate GoldHEN, and the extra ~0.85 MB bought nothing.
+/* The two enablers. GoldHEN v2.4b19 is shared by every supported firmware:
+   it detects the console at runtime and fills the matching pointer table.
+   ps4-hen resolves its offsets the same way.
 
    js/jb.js and js/afterglow.js both take their paths from here. */
-export const GOLDHEN_BIN = "bin/goldhen.bin";
-export const GOLDHEN_1402_BIN = "bin/goldhen_1402.bin";
-export const GOLDHEN_1404_BIN = "bin/goldhen_1404.bin";
+export const GOLDHEN_BIN = "bin/goldhen_b19.bin";
+export const GOLDHEN_1402_BIN = GOLDHEN_BIN;
+export const GOLDHEN_1404_BIN = GOLDHEN_BIN;
 export const HEN_BIN = "bin/hen.bin";
 export const HEN_1404_BIN = "bin/hen_1404.bin";
 
@@ -474,7 +471,7 @@ PS4["13.52"] = Object.assign({}, PS4["13.50"], {
   k_kl_lock: 0xe6c60,
   k_evf_cv: 0x785228,
   kpatch: "1352.bin",
-  payload: "bin/goldhen.bin",
+  payload: GOLDHEN_BIN,
   fw_status:
     "state=663-LIVE-on-hardware shares=13.50 (webkit+libkernel) " +
     "kernel_rvas=MEASURED-from-kernel_1352.elf (kdump5 tier1 36MB pass=39/0, " +
@@ -532,7 +529,7 @@ PS4["14.00"] = Object.assign({}, PS4["13.52"], {
   fw_status:
     "state=UNTESTED-from-this-page webkit=13.52-identical (15/15 gadgets + both bases byte-checked on the console) " +
     "kernel=afterglow-apm-UAF (js/afterglow.js: own base, own 15+10 patch sites, own enablers) " +
-    "kpatch=1400.bin payload=goldhen.bin|hen.bin bug=apm",
+    "kpatch=1400.bin payload=goldhen_b19.bin|hen.bin bug=apm",
 
   /* no kernel stage of this file runs on this row */
   k_idt_rsvd: undefined,
@@ -580,7 +577,7 @@ PS4["14.02"] = Object.assign({}, PS4["14.00"], {
   fw_status:
     "state=14.02 webkit=inherited-from-14.00 (checked at runtime) " +
     "kernel=afterglow-apm-UAF (js/afterglow.js: 14.02 tables from mansoor0x/sps) " +
-    "kpatch=1402.bin payload=goldhen_1402.bin|hen_1404.bin bug=apm",
+    "kpatch=1402.bin payload=goldhen_b19.bin|hen_1404.bin bug=apm",
   kpatch: "1402.bin",
   payload: undefined,
 });
@@ -597,7 +594,7 @@ PS4["14.04"] = {
     "state=14.04-hen (saudid0s/1404hen) shares=14.00-userland " +
     "webkit=byte-identical-to-13.50/14.00/14.02 " +
     "kernel=afunix+01_fire_bh (js/chain_afunix.js + js/stages/) " +
-    "payload=goldhen_1404.bin|hen_1404.bin",
+    "payload=goldhen_b19.bin|hen_1404.bin",
   wk_expm1_builtin: 0x2586880,
   wk_JSFunction_m_function: 0x28,
   wk_POP_RDI_RET: 0x5c480,
@@ -737,9 +734,8 @@ export function offsetsFor(uaString) {
 
   // DYNAMIC PAYLOAD INJECTION
   if (off && window.selectedPayload) {
-      // By checking window.selectedPayload from load.html, 
-      // we swap the file path dynamically.
-      off.payload = "bin/" + window.selectedPayload + ".bin";
+      // load.html selects between the shared B19 payload and PS4-HEN.
+      off.payload = window.selectedPayload === "goldhen" ? GOLDHEN_BIN : HEN_BIN;
   }
 
   return { key, off };
