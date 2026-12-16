@@ -1,370 +1,319 @@
-<!doctype html>
-<html lang="en" dir="ltr">
+﻿<!DOCTYPE html>
+<html lang="it" manifest="cache.appcache">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#080c12">
-<meta name="description" content="b33goldhen — static host for PS4 firmware 14.04: one-click GoldHEN, entirely from the console browser.">
-<title>b33goldhen — PS4 14.04 GoldHEN</title>
-<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/site.css?v=b33-1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0d0b">
+<title>B33 GOLDHEN | PS4 Host</title>
+<style>
+:root{color-scheme:dark;--bg:#0a0d0b;--panel:#111613;--panel2:#151c17;--line:#263129;--text:#f1f5ee;--muted:#879188;--soft:#59645b;--lime:#c8f079;--gold:#e4c96f;--mono:"Courier New",Courier,monospace;--sans:"Segoe UI",Arial,sans-serif}
+*{box-sizing:border-box}html,body{min-height:100%;margin:0;background:var(--bg);color:var(--text);font:14px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+body{background:radial-gradient(ellipse at 75% 8%,rgba(163,197,92,.10),transparent 35%),linear-gradient(135deg,#0b0f0c,#090c0a 60%,#0d100c);}
+a{color:inherit;text-decoration:none}.shell{width:min(1120px,calc(100% - 48px));margin:0 auto}
+.topbar{height:74px;padding:0 clamp(22px,6vw,82px);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.07);background:rgba(9,12,10,.78)}
+.brand{display:flex;align-items:center;gap:12px}.brand-mark{width:34px;height:34px;display:grid;place-items:center;border:1px solid rgba(200,240,121,.58);border-radius:10px 3px 10px 3px;color:var(--lime);font:bold 14px var(--mono);transform:rotate(-5deg)}.brand-mark span{transform:rotate(5deg)}
+.brand-title{font:11px var(--mono);letter-spacing:.18em;color:#aab3a9}.brand-title b{color:var(--text);font-weight:600}.top-meta{display:flex;align-items:center;gap:12px;color:#8b958c;font:9px var(--mono);letter-spacing:.12em}.live-dot{width:6px;height:6px;border-radius:50%;background:var(--lime);box-shadow:0 0 12px rgba(200,240,121,.5)}
+main{position:relative;z-index:1}.hero{padding:70px 0 55px;display:grid;grid-template-columns:1fr minmax(390px,490px);gap:clamp(34px,7vw,100px);align-items:center}.eyebrow,.card-kicker,.field-label,.caption,.footer{font-family:var(--mono);letter-spacing:.12em;text-transform:uppercase}.eyebrow{margin:0 0 20px;color:var(--lime);font-size:9px}.eyebrow i{display:inline-block;width:25px;height:1px;margin:0 9px 3px 0;background:var(--lime)}
+h1{margin:0;font-size:clamp(48px,6.6vw,82px);line-height:.96;letter-spacing:-.065em;font-weight:650}h1 span{display:block;color:var(--lime)}.lede{max-width:455px;margin:23px 0 0;color:#9aa39a;font-size:14px;line-height:1.85}.hero-foot{margin-top:30px;display:flex;align-items:center;gap:10px;color:#737e74;font:9px var(--mono);letter-spacing:.08em}.hero-foot b{color:#c4cbbf;font-weight:500}.hero-foot .sep{width:1px;height:13px;background:var(--line);margin:0 4px}
+.console-card{position:relative;padding:26px 26px 22px;background:linear-gradient(145deg,rgba(23,30,24,.97),rgba(15,20,16,.98));border:1px solid #303a31;border-radius:11px;box-shadow:0 28px 80px rgba(0,0,0,.32),inset 0 1px rgba(255,255,255,.025)}.console-card:before{content:"";position:absolute;top:-1px;left:25px;width:78px;height:2px;background:linear-gradient(90deg,var(--lime),var(--gold));box-shadow:0 0 14px rgba(200,240,121,.3)}
+.card-head{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:21px}.card-kicker{margin:0 0 8px;color:#8d978d;font-size:8px}.card-head h2{margin:0;font-size:20px;letter-spacing:-.03em;font-weight:550}.card-step{color:#687368;font:9px var(--mono)}.card-step b{color:var(--lime);font-weight:500}
+.status-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:20px}.status-cell{min-height:55px;padding:10px 12px;border:1px solid rgba(255,255,255,.065);border-radius:5px;background:rgba(7,10,8,.35)}.lbl{display:block;color:#707a71;font:8px var(--mono);letter-spacing:.11em;text-transform:uppercase}.val{display:block;margin-top:3px;color:#dfe6dc;font:11px var(--mono);word-break:break-word}.val.ok{color:var(--lime)}.val.warn{color:var(--gold)}.val.err{color:#ff8078}.val.dim{color:#7d877d}
+.firmware-row{display:flex;align-items:flex-end;justify-content:space-between;gap:15px;margin-top:3px}.field-label{display:block;margin-bottom:8px;color:#8d978d;font-size:8px}.firmware-select-wrap{position:relative;max-width:185px;width:48%}.firmware-select-wrap:after{content:"⌄";position:absolute;right:13px;top:7px;color:var(--lime);font-size:18px;pointer-events:none}select{appearance:none;width:100%;height:43px;padding:0 34px 0 12px;background:#0d120e;border:1px solid rgba(200,240,121,.28);border-radius:5px;color:var(--text);font:13px var(--mono);outline:none}select:focus{border-color:var(--lime);box-shadow:0 0 0 3px rgba(200,240,121,.12)}select option{background:#121812;color:var(--text)}.selected-value{text-align:right}.selected-value .val{font-size:13px;color:var(--lime)}.selection-note{min-height:17px;margin:8px 0 15px;font:9px var(--mono);letter-spacing:.015em}.selection-note.ok{color:#a7d969}.selection-note.warn{color:var(--gold)}.selection-note.dim{color:#697469}
+#picker{display:none;margin-top:6px;padding-top:17px;border-top:1px solid var(--line)}.ptitle{margin:0 0 11px;color:#a8b2a7;text-align:center;font:9px var(--mono);letter-spacing:.15em;text-transform:uppercase}.btns{display:flex;gap:10px}.btn{flex:1;min-height:47px;padding:0 14px;border:1px solid var(--lime);border-radius:5px;background:var(--lime);color:#10150c;font:bold 10px var(--mono);letter-spacing:.1em;text-transform:uppercase;text-align:center;cursor:pointer;transition:background .16s ease,transform .16s ease,border-color .16s ease}.btn:hover:not(:disabled){background:#d9f9a0;transform:translateY(-1px)}.btn.ghost{background:transparent;color:var(--text);border-color:#445047}.btn.ghost:hover:not(:disabled){border-color:var(--lime);color:var(--lime)}.btn:focus-visible{outline:2px solid #fff;outline-offset:3px}.btn:disabled{opacity:.38;cursor:not-allowed;transform:none}
+#note{min-height:17px;margin:12px 0 0;text-align:center;color:#8e988d;font:9px var(--mono);letter-spacing:.02em}
+.info-strip{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid rgba(255,255,255,.075);border-bottom:1px solid rgba(255,255,255,.075)}.info-item{display:flex;gap:13px;align-items:flex-start;padding:21px 20px;border-right:1px solid rgba(255,255,255,.075)}.info-item:first-child{padding-left:0}.info-item:last-child{padding-right:0;border-right:0}.info-num{color:#687368;font:8px var(--mono);padding-top:2px}.info-icon{color:var(--lime);font-size:15px;line-height:1}.info-item h3{margin:0 0 5px;font-size:11px;font-weight:550}.info-item p{margin:0;color:#879188;font-size:10px;line-height:1.55}
+.notice{margin:25px 0 28px;padding:16px 18px;display:grid;grid-template-columns:23px 1fr auto;align-items:center;gap:12px;border:1px solid rgba(228,201,111,.18);border-radius:7px;background:rgba(228,201,111,.035)}.notice-icon{width:19px;height:19px;display:grid;place-items:center;border:1px solid rgba(228,201,111,.45);border-radius:50%;color:var(--gold);font:11px Georgia,serif}.notice p{margin:0;color:#9ba397;font-size:10px;line-height:1.65}.notice a{color:#cdd4c7;font:8px var(--mono);letter-spacing:.08em;white-space:nowrap}.notice a span{color:var(--gold)}
+.footer{min-height:59px;padding:0 clamp(22px,6vw,82px);display:flex;justify-content:space-between;align-items:center;gap:15px;border-top:1px solid rgba(255,255,255,.07);color:#707a71;font-size:8px}.footer a{color:#a3aca2}.footer b{color:var(--lime);font-weight:500}
+@media(max-width:850px){.shell{width:min(620px,calc(100% - 38px))}.hero{padding:56px 0 42px;grid-template-columns:1fr;gap:30px}.hero-copy{max-width:560px}.console-card{width:100%}.info-item{padding-inline:12px;gap:8px}.notice{grid-template-columns:23px 1fr}.notice a{grid-column:2;padding-top:4px}}
+@media(max-width:560px){.topbar{height:64px;padding-inline:18px}.top-meta{font-size:8px;gap:8px}.shell{width:calc(100% - 34px)}.hero{padding:43px 0 32px}.eyebrow{font-size:8px}h1{font-size:clamp(46px,13vw,68px)}.lede{font-size:13px}.console-card{padding:21px 17px 18px}.status-grid{gap:6px}.status-cell{padding:9px}.firmware-row{align-items:flex-end}.firmware-select-wrap{max-width:none;width:58%}.info-strip{grid-template-columns:1fr}.info-item,.info-item:first-child,.info-item:last-child{min-height:64px;padding:15px 3px;border-right:0;border-bottom:1px solid rgba(255,255,255,.075)}.info-item:last-child{border-bottom:0}.notice{padding:14px;align-items:start}.footer{padding:17px 18px;flex-wrap:wrap;font-size:7px}.footer .foot-mid{display:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important}}
+</style>
 </head>
 <body>
 <header class="topbar">
-  <div class="topbar-inner">
-    <div class="brand">
-      <div class="logo">B33</div>
-      <div>
-        <div class="brand-text">b33<em>goldhen</em></div>
-        <span class="brand-sub">static PS4 host</span>
-      </div>
-    </div>
-    <nav class="topnav" aria-label="Navigation">
-      <a href="#guide">Guide</a>
-      <a href="#credits">Credits</a>
-      <span class="fw-pill">PS4 · FW 14.04</span>
-    </nav>
-  </div>
+  <a class="brand" href="./index.html" aria-label="B33 GOLDHEN">
+    <span class="brand-mark" aria-hidden="true"><span>B33</span></span>
+    <span class="brand-title">B33 <b>GOLDHEN</b></span>
+  </a>
+  <div class="top-meta"><i class="live-dot" aria-hidden="true"></i><span>PS4 HOMEbrew HOST</span><span>·</span><span>10.01 — 14.04</span></div>
 </header>
-
-<div class="wrap">
-  <div class="cols">
-    <div class="col-main">
-      <section class="panel hero" aria-labelledby="title">
-        <div class="eyebrow">PS4 <span class="dim">/</span> firmware 14.04 <span class="dim">/</span> goldhen</div>
-        <h1 id="title">GoldHEN <em>one-click</em></h1>
-        <p class="lede">The whole sequence runs inside the console browser. No PC, no server, no files to sideload: open this page, press <b>JB</b> once, and let the seven steps run.</p>
-
-        <button id="gobtn" type="button" disabled>WAIT</button>
-
-        <div class="rail" aria-hidden="true"><div id="fill"></div></div>
-        <div id="gostat" class="status" role="status" aria-live="polite">Starting the engine in the browser…</div>
-
-        <div class="engine-line">
-          <span class="pulse" aria-hidden="true"></span>
-          <span id="state">engine: waiting</span>
-        </div>
-      </section>
+<main class="shell">
+  <section class="hero" aria-labelledby="page-title">
+    <div class="hero-copy">
+      <p class="eyebrow"><i></i> CONSOLE ENVIRONMENT / B33 EDITION</p>
+      <h1 id="page-title">B33 <span>GOLDHEN.</span></h1>
+      <p class="lede">Un accesso ordinato al loader per PS4. Controlla il firmware della console, scegli il payload e segui lo stato della cache prima dell’avvio.</p>
+      <div class="hero-foot"><b>GOLDHEN</b><span class="sep"></span><span>HEN</span><span class="sep"></span><span>OFFLINE CACHE</span></div>
     </div>
 
-    <div class="col-side">
-      <section class="panel" aria-labelledby="steps-title">
-        <div class="panel-head">
-          <span id="steps-title">Boot path</span>
-          <span class="meta">7 STEPS</span>
+    <section class="console-card" aria-labelledby="console-title">
+      <div class="card-head">
+        <div><p class="card-kicker">CONFIGURAZIONE CONSOLE</p><h2 id="console-title">Host PS4</h2></div>
+        <span class="card-step"><b>01</b> / 02</span>
+      </div>
+      <div class="status-grid" aria-live="polite">
+        <div class="status-cell"><span class="lbl">Firmware rilevato</span><span class="val" id="v-fw">Rilevamento…</span></div>
+        <div class="status-cell"><span class="lbl">Compatibilità host</span><span class="val" id="v-sup">—</span></div>
+        <div class="status-cell"><span class="lbl">Stato loader</span><span class="val" id="v-st">Controllo firmware…</span></div>
+        <div class="status-cell"><span class="lbl">Cache offline</span><span class="val" id="v-cache">—</span></div>
+      </div>
+
+      <div class="firmware-row">
+        <div class="firmware-select-wrap">
+          <label class="field-label" for="fw-select">SELEZIONA FIRMWARE</label>
+          <select id="fw-select" name="firmware" aria-describedby="selection-note">
+            <option value="" selected disabled>Seleziona firmware</option>
+            <option value="10.01">10.01</option><option value="11.00">11.00</option>
+            <option value="11.50">11.50</option><option value="11.52">11.52</option>
+            <option value="12.00">12.00</option><option value="12.02">12.02</option>
+            <option value="12.50">12.50</option><option value="12.52">12.52</option>
+            <option value="13.00">13.00</option><option value="13.02">13.02</option>
+            <option value="13.04">13.04</option><option value="13.50">13.50</option>
+            <option value="13.52">13.52</option><option value="14.00">14.00</option>
+            <option value="14.02">14.02</option><option value="14.04">14.04</option>
+          </select>
         </div>
-        <ol class="steps" id="steps">
-          <li class="step" id="st1"><span class="dot"></span><span class="num">01</span><span class="name">Kernel chain + .text patches</span><span class="st" id="tg1">wait</span></li>
-          <li class="step" id="st2"><span class="dot"></span><span class="num">02</span><span class="name">Safe-exit gate</span><span class="st" id="tg2">wait</span></li>
-          <li class="step" id="st3"><span class="dot"></span><span class="num">03</span><span class="name">HEN loader</span><span class="st" id="tg3">wait</span></li>
-          <li class="step" id="st4"><span class="dot"></span><span class="num">04</span><span class="name">Payload allowlist</span><span class="st" id="tg4">wait</span></li>
-          <li class="step" id="st5"><span class="dot"></span><span class="num">05</span><span class="name">Map RWX + copy</span><span class="st" id="tg5">wait</span></li>
-          <li class="step" id="st6"><span class="dot"></span><span class="num">06</span><span class="name">Byte read-back</span><span class="st" id="tg6">wait</span></li>
-          <li class="step" id="st7"><span class="dot"></span><span class="num">07</span><span class="name">Launch HEN</span><span class="st" id="tg7">wait</span></li>
-        </ol>
-      </section>
+        <div class="selected-value"><span class="field-label">SCELTO</span><span class="val" id="v-selected">—</span></div>
+      </div>
+      <p id="selection-note" class="selection-note dim" aria-live="polite">Il loader verifica la versione installata sulla console.</p>
 
-      <section class="panel" aria-labelledby="log-title">
-        <div class="panel-head">
-          <span id="log-title">Live log</span>
-          <span class="meta">CONSOLE</span>
-        </div>
-        <div id="out" aria-label="Exploit log"></div>
-      </section>
-    </div>
-  </div>
-
-  <h2 class="section-title" id="guide">How it works</h2>
-  <div class="info-grid">
-    <article class="panel info-card">
-      <div class="kicker">PS4 14.04 ONLY</div>
-      <h2>The right firmware, no aliases</h2>
-      <p>This page is built for PS4 firmware <b>14.04</b>. Do not use it on other versions and do not confuse it with PS5 firmware.</p>
-    </article>
-    <article class="panel info-card">
-      <div class="kicker">ONE PRESS, ONE BOOT</div>
-      <h2>A single press per boot</h2>
-      <p>Press <b>JB</b> once after a cold boot. A second attempt in the same boot is not supported: power the console off and on again.</p>
-    </article>
-    <article class="panel info-card">
-      <div class="kicker">STEP 07</div>
-      <h2>HEN launches, SceShellUI restarts</h2>
-      <p>When step 7 passes, HEN launches and SceShellUI restarts: the screen blinks and this page closes. That is the expected result.</p>
-    </article>
-  </div>
-
-  <section class="panel notes" aria-labelledby="notes-title">
-    <h2 id="notes-title">Before pressing JB</h2>
-    <ul>
-      <li>The PS4 needs an active internet connection: the page and its files are downloaded from GitHub Pages.</li>
-      <li>While the sequence is running, <b>do not reload</b> the page, do not go back, and do not close the browser.</li>
-      <li>Each step checks the console response against a gate: if a gate fails, the sequence stops immediately and does not advance to the next step.</li>
-      <li>Step 1 can take several minutes: the progress bar and log update when the console returns the result.</li>
-      <li>No files are deleted from the console: <span class="mono">/data/hen</span>, <span class="mono">hen.ini</span>, plugins, and settings stay where they are.</li>
-    </ul>
-    <div class="warnbox"><b>Note:</b> the 7-step sequence is the one already completed successfully on hardware on 2026-12-05 through the Python runner; this static build only moves orchestration into the browser. The first real test from GitHub Pages must be done on a PS4 14.04 with a cold boot. Research and homebrew on your own console, at your own risk.</div>
+      <div id="picker" aria-live="polite">
+        <div class="ptitle" id="picker-title">Pronto</div>
+        <div class="btns" id="btn-container"></div>
+      </div>
+      <div id="note" aria-live="polite"></div>
+    </section>
   </section>
 
-  <footer class="footer" id="credits">
-    <div class="foot-block">
-      <b>b33goldhen</b> · static host for PS4 14.04, with no local server.<br>
-      Credits: saudiD0s (14.04) · Mansour · SiSTRo · GoldHEN · Scene-Collective/ps4-hen.
-    </div>
-    <div>
-      Not affiliated with or endorsed by Sony.<br>
-      For research and homebrew on your own console only.
-    </div>
-  </footer>
-</div>
+  <section class="info-strip" aria-label="Funzioni host">
+    <article class="info-item"><span class="info-num">01</span><span class="info-icon" aria-hidden="true">◈</span><div><h3>Rilevamento firmware</h3><p>La versione effettiva viene letta dal browser PS4.</p></div></article>
+    <article class="info-item"><span class="info-num">02</span><span class="info-icon" aria-hidden="true">◎</span><div><h3>GoldHEN o HEN</h3><p>Scegli il payload disponibile per il flusso rilevato.</p></div></article>
+    <article class="info-item"><span class="info-num">03</span><span class="info-icon" aria-hidden="true">▱</span><div><h3>Cache offline</h3><p>Stato e aggiornamenti della cache sono mostrati qui.</p></div></article>
+  </section>
 
-<script>
-/* Configuration read by chain_afunix.js and core.js before the module loads.
-   The parameters must be in the URL when the module starts: they are added
-   via history.replaceState (no navigation) and removed as soon as the engine
-   is ready. slots=5000000 is the value measured for PS4 14.04. */
+  <aside class="notice">
+    <span class="notice-icon" aria-hidden="true">i</span>
+    <p>La scelta firmware è un controllo visivo: non sostituisce il rilevamento della console né modifica gli offset. Usa il loader solo sulla tua PS4. B33 GOLDHEN non è affiliato a Sony o al team GamerReady.</p>
+    <a href="https://github.com/GamerReady/op1" target="_blank" rel="noreferrer">SORGENTE ORIGINALE <span>↗</span></a>
+  </aside>
+</main>
+<footer class="footer"><span>© <span id="year"></span> B33 GOLDHEN</span><span class="foot-mid">PS4 BROWSER HOST · COMMUNITY</span><span>DERIVATO DA <a href="https://github.com/GamerReady/op1" target="_blank" rel="noreferrer"><b>GAMERREADY / OP1</b></a></span></footer><script>
 (function () {
-  window.__B33_STATIC__ = true;
-  var Q = "h1=1&verbose=1&slots=5000000&primattempts=3";
-  var BARE = location.pathname;
-  function set(q) {
-    try { history.replaceState(null, "", q ? (BARE + "?" + q) : BARE); } catch (e) { }
-  }
-  if (location.search.indexOf("slots=") < 0) set(Q);
-  window.__cleanBar = function () { set(""); };
-
-  /* Payload preload. H4.load() used to fetch the 574 KB HEN blob with a
-     synchronous XHR and decode responseText into a second Uint8Array. On
-     the console's small WebProcess heap that temporary copy is exactly the
-     kind of peak that fails with "out of memory" after the fire stage has
-     fragmented the heap. Fetch it as an ArrayBuffer right after the
-     primitive is ready (arm()) so H4.load() can use this single view. */
-  var P = window.__B33_PAYLOAD = { state: "idle", bytes: null, error: null };
-  window.__B33Preload = function () {
-    if (P.state === "loading" || P.state === "ready") return;
-    P.state = "loading"; P.error = null;
-    var url = "patches/hen_1404_v2.bin?v=b33-1";
-    function fail(msg) { P.bytes = null; P.state = "failed"; P.error = msg || "network error"; }
-    try {
-      var x = new XMLHttpRequest();
-      x.open("GET", url, true);
-      x.responseType = "arraybuffer";
-      x.onreadystatechange = function () {
-        if (x.readyState !== 4) return;
-        if (x.status >= 200 && x.status < 300 && x.response
-            && x.response.byteLength > 0) {
-          try { P.bytes = new Uint8Array(x.response); P.state = "ready"; }
-          catch (e) { fail(e && e.message); }
-        } else fail("HTTP " + x.status);
-      };
-      x.onerror = function () { fail("network error"); };
-      x.ontimeout = function () { fail("timeout"); };
-      x.send(null);
-    } catch (e) { fail(e && e.message); }
-  };
-})();
-</script>
-
-<script>
-/* UI: deliberately ES5, runs even before the engine module loads. The runner
-   in the chain calls __B33UI.arm/stage/gate/fail/done; clicking JB calls
-   window.__b33Run() exactly once. */
-(function () {
-  var total = 7;
-  var btn = document.getElementById("gobtn");
-  var statusEl = document.getElementById("gostat");
-  var fill = document.getElementById("fill");
-  var stateEl = document.getElementById("state");
-  var armed = false, pressed = false, finished = false;
-  var waitSecs = 0, waitTimer = null;
-
-  function setStep(n, cls, tag) {
-    var el = document.getElementById("st" + n);
-    if (el) el.className = "step" + (cls ? " " + cls : "");
-    var t = document.getElementById("tg" + n);
-    if (t) t.textContent = tag;
-  }
-
-  function resetSteps() {
-    for (var i = 1; i <= total; i++) setStep(i, "", "wait");
-  }
-
-  function setProgress(percent, cls) {
-    if (!fill) return;
-    fill.style.width = percent + "%";
-    fill.className = cls || "";
-  }
-
-  function setStatus(text, cls) {
-    if (!statusEl) return;
-    statusEl.textContent = text == null ? "" : String(text);
-    statusEl.className = cls || "";
-  }
-
-  function stopWaiting() {
-    if (waitTimer) { clearInterval(waitTimer); waitTimer = null; }
-  }
-
-  function isMemoryMessage(msg) {
-    return /memory|memoria|out of memory|allocat/i.test(msg);
-  }
-
-  function moduleProblem(msg) {
-    if (finished || pressed) return;
-    finished = true;
-    stopWaiting();
-    btn.disabled = true;
-    btn.className = "bad";
-    btn.textContent = "STOP";
-    setStatus(msg || "Engine unavailable. Reload the page.", "bad");
-  }
-
-  function arm() {
-    if (armed || pressed || finished) return;
-    armed = true;
-    stopWaiting();
-    btn.disabled = false;
-    btn.className = "";
-    btn.textContent = "JB";
-    setStatus("Ready. Press JB to start the 7 steps.", "");
-    try { if (typeof window.__B33Preload === "function") window.__B33Preload(); } catch (e) { }
-    try { btn.focus(); } catch (e) { }
-  }
-
-  function start(n) {
-    if (finished) return;
-    pressed = true;
-    armed = true;
-    stopWaiting();
-    total = n || total;
-    resetSteps();
-    btn.disabled = true;
-    btn.className = "running";
-    btn.textContent = "RUN";
-    setProgress(0, "");
-    setStatus("Starting sequence…", "");
-  }
-
-  function stage(n, tot, label) {
-    if (finished) return;
-    total = tot || total;
-    btn.textContent = "RUN " + n + "/" + total;
-    setProgress(Math.round(((n - 1) / total) * 100), "");
-    setStep(n, "running", "running");
-    setStatus("Step " + n + "/" + total + " — " + label, "");
-  }
-
-  function gate(n, tot, label) {
-    if (finished) return;
-    total = tot || total;
-    setStep(n, "ok", "ok");
-    setProgress(Math.round((n / total) * 100), "");
-    if (n < total) setStatus("Step " + n + "/" + total + " passed — " + label, "ok");
-    else setStatus("Step " + n + "/" + total + " passed.", "ok");
-  }
-
-  function fail(n, tot, label, detail) {
-    if (finished) return;
-    finished = true;
-    total = tot || total;
-    if (n >= 1 && n <= total) setStep(n, "bad", "stop");
-    setProgress(n >= 1 ? Math.round((n / total) * 100) : 0, "bad");
-    btn.disabled = true;
-    btn.className = "bad";
-    btn.textContent = "STOP";
-    var msg = detail || ((label || "Step") + " failed.");
-    if (isMemoryMessage(String(msg))) {
-      msg = String(msg) + " - close all apps and other tabs, cold boot the PS4, then reload.";
+    function $(id) { return document.getElementById(id); }
+    function set(id, txt, cls) {
+        var e = $(id);
+        if (e) {
+            e.textContent = txt;
+            e.className = "val" + (cls ? " " + cls : "");
+        }
     }
-    setStatus(msg, "bad");
-  }
-
-  function done(tot) {
-    if (finished) return;
-    finished = true;
-    total = tot || total;
-    for (var i = 1; i <= total; i++) setStep(i, "ok", "ok");
-    setProgress(100, "done");
-    btn.disabled = true;
-    btn.className = "done";
-    btn.textContent = "DONE";
-    setStatus("HEN launched. SceShellUI is restarting: this page will close.", "ok");
-  }
-
-  function moduleError() {
-    moduleProblem("Could not load chain_afunix.js. Check your connection and reload the page.");
-  }
-
-  window.__B33UI = {
-    arm: arm,
-    start: start,
-    stage: stage,
-    gate: gate,
-    fail: fail,
-    done: done,
-    moduleError: moduleError
-  };
-
-  btn.onclick = function () {
-    if (btn.disabled || pressed || finished) return;
-    if (!armed) return;
-    if (typeof window.__b33Run !== "function") {
-      moduleProblem("Runner unavailable: the engine was not initialized.");
-      return;
+    function setState(t, c) {
+        var cls = c === "warn" ? "warn" : c === "bad" ? "err" : c === "ok" ? "ok" : "";
+        set("v-st", t, cls);
     }
-    pressed = true;
-    btn.disabled = true;
-    btn.className = "running";
-    btn.textContent = "RUN";
-    setStatus("Starting sequence…", "");
-    try {
-      var r = window.__b33Run();
-      if (r && typeof r.then === "function") {
-        r.then(function (res) {
-          if (res && res.ok === false && !finished) {
-            fail(res.step || 0, total, "runner", res.detail || "Step failed.");
-          }
-        }, function (err) {
-          if (!finished) fail(0, total, "runner", (err && err.message) ? err.message : String(err));
-        });
-      }
-    } catch (err) {
-      if (!finished) fail(0, total, "runner", (err && err.message) ? err.message : String(err));
+    function setCache(t, ok) {
+        set("v-cache", t, ok ? "ok" : "dim");
     }
-  };
 
-  /* The engine becomes armable only after the primitive is ready: the chain
-     calls arm(). If the engine writes a "bad" state (e.g. wrong firmware) or
-     never arrives within 240 s, the UI reports it instead of staying on WAIT
-     forever. */
-  waitTimer = setInterval(function () {
-    if (armed || pressed || finished) { stopWaiting(); return; }
-    waitSecs++;
-    if (stateEl && stateEl.className && stateEl.className.indexOf("bad") >= 0) {
-      stopWaiting();
-      var emsg = String(stateEl.textContent || "unknown");
-      moduleProblem("Engine error: " + emsg
-        + (isMemoryMessage(emsg)
-          ? " - close all apps and other tabs, cold boot the PS4, then reload."
-          : " - reload after a cold boot."));
-      return;
-    }
-    if (waitSecs >= 240) {
-      stopWaiting();
-      moduleProblem("The engine did not start within 240 s. Cold boot the PS4 and reload the page.");
-    }
-  }, 1000);
-})();
-</script>
+    var params = new URLSearchParams(location.search);
+    var yearNode = $("year"); if (yearNode) yearNode.textContent = new Date().getFullYear();
+    /* Every row js/ps4_offsets.js carries, and which kernel stage drives it:
+         10.01-12.02  lapse      (js/chain_lapse.js, 11.52 aliases 11.50)
+         12.50-12.52  poops      (js/chain_poops.js)
+         13.00-13.52  this page  (js/jb.js)
+         14.00-14.02  afterglow  (js/afterglow.js, 14.02 uses goldhen_1402.bin / hen_1404.bin)
+         14.04        afunix     (js/chain_afunix.js + js/stages/, goldhen_1404.bin / hen_1404.bin)
+       13.00 is not poops here: its row has the full kernel table and is
+       proven through the aio chain this page already runs.
+       12.20-12.49 are absent on purpose -- lapse ends at 12.02 and poops
+       starts at 12.50, so nothing drives them. */
+    var SUPPORTED = {
+        1001: 1, 1100: 1, 1150: 1, 1152: 1, 1200: 1, 1202: 1,
+        1250: 1, 1252: 1,
+        1300: 1, 1302: 1, 1304: 1, 1350: 1, 1352: 1, 1400: 1, 1402: 1, 1404: 1,
+    };
 
-<script>
-(function () {
-  var m = document.createElement("script");
-  m.type = "module";
-  m.src = "./chain_afunix.js?v=b33-5";
-  m.onerror = function () {
-    if (window.__B33UI && window.__B33UI.moduleError) window.__B33UI.moduleError();
-  };
-  document.body.appendChild(m);
+    var key = null, fwnum = null;
+    var m = /PlayStation\s+4[\/ ](\d+)\.(\d+)/.exec(navigator.userAgent);
+    if (m) {
+        var ms = parseInt(m[2], 16).toString(16);
+        if (ms.length < 2) ms = "0" + ms;
+        key = m[1] + "." + ms;
+        fwnum = parseInt(m[1], 10) * 100 + parseInt(ms, 10);
+    }
+
+    var forced = params.get("force") === "1";
+    var supported = forced || (fwnum !== null && SUPPORTED[fwnum] === 1);
+    var fwSelect = $("fw-select");
+    var firmwareOptions = ["10.01", "11.00", "11.50", "11.52", "12.00", "12.02", "12.50", "12.52", "13.00", "13.02", "13.04", "13.50", "13.52", "14.00", "14.02", "14.04"];
+    var savedFirmware = null;
+    try { savedFirmware = localStorage.getItem("b33-goldhen-firmware"); } catch (e) {}
+    if (key && firmwareOptions.indexOf(key) !== -1) fwSelect.value = key;
+    else if (savedFirmware && firmwareOptions.indexOf(savedFirmware) !== -1) fwSelect.value = savedFirmware;
+
+    function updateFirmwareChoice() {
+        var selected = fwSelect.value;
+        set("v-selected", selected || "—", selected ? "ok" : "dim");
+        var mismatch = !!(key && supported && selected !== key);
+        var hint = $("selection-note");
+        if (mismatch) {
+            hint.textContent = "La scelta non coincide con il firmware rilevato sulla console.";
+            hint.className = "selection-note warn";
+        } else if (key && selected === key) {
+            hint.textContent = "La selezione coincide con il firmware rilevato.";
+            hint.className = "selection-note ok";
+        } else {
+            hint.textContent = "Il loader verifica nuovamente la versione installata prima dell’avvio.";
+            hint.className = "selection-note dim";
+        }
+        var buttons = $("btn-container").querySelectorAll("button");
+        for (var i = 0; i < buttons.length; i++) buttons[i].disabled = mismatch;
+        if (mismatch) setState("Firmware selezionato diverso", "warn");
+        else if (supported && $("picker").style.display === "block") setState("Pronto", "ok");
+        try { localStorage.setItem("b33-goldhen-firmware", selected); } catch (e) {}
+    }
+    fwSelect.addEventListener("change", updateFirmwareChoice, false);
+
+    set("v-fw", key || "Non PS4", key ? "ok" : "err");
+    set("v-sup", supported ? "Supportato" : "Non supportato", supported ? "ok" : "err");
+    updateFirmwareChoice();
+
+    function go(payload) {
+        setState("Avvio del loader...", "warn");
+        var options = new URLSearchParams(location.search || location.hash.slice(1));
+        if (payload) options.set("payload", payload);
+        var query = options.toString();
+        location.replace("load.html" + (query ? "#" + query : ""));
+    }
+
+    function showPicker(isSupported) {
+        var picker = $("picker");
+        var container = $("btn-container");
+        var ptitle = $("picker-title");
+
+        picker.style.display = "block";
+        container.innerHTML = "";
+
+        if (!isSupported) {
+            setState("Firmware non supportato", "err");
+            ptitle.textContent = "Non verificato (" + (key || "sconosciuto") + ")";
+
+            var btn = document.createElement("button");
+            btn.className = "btn ghost";
+            btn.textContent = "Avvia comunque";
+            btn.onclick = function () { go(); };
+            container.appendChild(btn);
+            btn.focus();
+        } else {
+            setState("Ready", "ok");
+            ptitle.textContent = "Scegli payload (premi X)";
+
+            /* ── GoldHEN (default, always focused first) ── */
+            var btnGH = document.createElement("button");
+            btnGH.className = "btn";
+            btnGH.textContent = "GoldHEN";
+            btnGH.setAttribute("tabindex", "1");
+            btnGH.onclick = function () { go("goldhen"); };
+
+            /* ── HEN (only reachable by navigating right / sliding pad) ── */
+            var btnHen = document.createElement("button");
+            btnHen.className = "btn ghost";
+            btnHen.textContent = "HEN";
+            btnHen.setAttribute("tabindex", "2");
+            btnHen.onclick = function () { go("hen"); };
+
+            container.appendChild(btnGH);
+            container.appendChild(btnHen);
+            updateFirmwareChoice();
+
+            /*
+             * Focus GoldHEN immediately. Pressing X on the PS4 controller
+             * fires the focused button immediately.
+             */
+            btnGH.focus();
+
+            var note = $("note");
+            if (note) { note.textContent = ""; }
+
+            /*
+             * Keyboard trap: arrow-key / D-pad navigation between
+             * the two buttons so the PS4 controller works correctly.
+             */
+            function handleNav(e) {
+                var focused = document.activeElement;
+                if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+                    e.preventDefault();
+                    if (focused === btnGH && !btnHen.disabled) { btnHen.focus(); }
+                } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+                    e.preventDefault();
+                    if (focused === btnHen && !btnGH.disabled) { btnGH.focus(); }
+                }
+            }
+
+            btnGH.addEventListener("keydown", handleNav);
+            btnHen.addEventListener("keydown", handleNav);
+        }
+    }
+
+    function promptReload() {
+        setState("Aggiornamento pronto", "warn");
+        var picker = $("picker");
+        var container = $("btn-container");
+        var ptitle = $("picker-title");
+
+        picker.style.display = "block";
+        ptitle.textContent = "Cache aggiornata";
+        container.innerHTML = "";
+
+        var btn = document.createElement("button");
+        btn.className = "btn";
+        btn.textContent = "Ricarica pagina";
+        btn.onclick = function () { location.reload(); };
+        container.appendChild(btn);
+        btn.focus();
+    }
+
+    var ac = window.applicationCache;
+
+    function cacheReady() {
+        setCache("cache pronta offline", true);
+        showPicker(supported);
+    }
+    function cacheError() {
+        if (ac.status === ac.IDLE) return cacheReady();
+        setCache("cache non disponibile — riconnetti e ricarica", false);
+        showPicker(supported);
+    }
+    function cacheUpdated() {
+        try { ac.swapCache(); } catch (e) {}
+        setCache("update downloaded", true);
+        promptReload();
+    }
+    function cacheDownloading() {
+        setCache("salvataggio cache offline...", false);
+        $("picker").style.display = "none";
+    }
+
+    if (!ac) {
+        setCache("cache offline non supportata", false);
+        showPicker(supported);
+    } else {
+        ac.addEventListener("downloading", cacheDownloading, false);
+        ac.addEventListener("progress", function (e) {
+            if (e && e.total) setCache("cache offline " + Math.round(e.loaded / e.total * 100) + "%", false);
+        }, false);
+        ac.addEventListener("cached",      cacheReady,    false);
+        ac.addEventListener("noupdate",    cacheReady,    false);
+        ac.addEventListener("updateready", cacheUpdated,  false);
+        ac.addEventListener("error",       cacheError,    false);
+        ac.addEventListener("obsolete",    cacheError,    false);
+
+        if      (ac.status === ac.UPDATEREADY)  cacheUpdated();
+        else if (ac.status === ac.IDLE)         cacheReady();
+        else if (ac.status === ac.DOWNLOADING)  cacheDownloading();
+        else if (!navigator.onLine || ac.status === ac.OBSOLETE) cacheError();
+        else setCache("controllo cache...", false);
+    }
 })();
 </script>
 </body>
