@@ -1,39 +1,39 @@
 # b33goldhen
 
-Host **statico** per PS4 firmware **14.04**: avvia GoldHEN dal browser della
-console con un solo tasto, senza PC e senza server locale.
+**Static** host for PS4 firmware **14.04**: launch GoldHEN from the console
+browser with a single button, with no PC and no local server.
 
-Questa è la versione GitHub Pages di `1404hen-main`: la sequenza a 7 step che
-prima veniva pilotata da `serve_1404.py` tramite `/cmd` e `/result` ora gira
-interamente nella pagina, dentro lo stesso scope della primitiva exploit.
+This is the GitHub Pages version of `1404hen-main`: the 7-step sequence that
+used to be driven by `serve_1404.py` through `/cmd` and `/result` now runs
+entirely inside the page, in the same scope as the exploit primitive.
 
-## Come si usa
+## How to use
 
-1. Apri sul browser della PS4:
-   `https://ere645m7n5.github.io/b33goldhen/`
-2. Aspetta che il pulsante grande passi da **WAIT** a **JB**.
-3. Premi **JB** una sola volta.
-4. Lascia lavorare i 7 step. Quando lo step 7 passa, HEN parte e SceShellUI si
-   riavvia: lo schermo lampeggia e la pagina si chiude. È il risultato atteso.
+1. Open this address in the PS4 browser:
+   `https://b33goldhen.github.io/b33goldhen/`
+2. Wait for the big button to change from **WAIT** to **JB**.
+3. Press **JB** once.
+4. Let the 7 steps run. When step 7 passes, HEN launches and SceShellUI
+   restarts: the screen blinks and the page closes. This is the expected result.
 
-Regole importanti:
+Important rules:
 
-- **Una pressione per boot.** Un secondo tentativo nello stesso avvio non è
-  supportato: fai un cold boot della PS4.
-- **Non ricaricare e non tornare indietro** mentre la sequenza è in corso.
-- La PS4 deve avere accesso a internet per scaricare pagina, script e blob da
+- **One press per boot.** A second attempt in the same boot is not supported:
+  cold boot the PS4.
+- **Do not reload and do not go back** while the sequence is running.
+- The PS4 needs internet access to download the page, scripts, and blobs from
   GitHub Pages.
-- Funziona solo su PS4 con firmware **14.04**. Non è per PS5 e non è per altri
-  firmware PS4.
+- Only works on PS4 firmware **14.04**. It is not for PS5 and not for other PS4
+  firmware versions.
 
-## Cosa fa il pulsante JB
+## What the JB button does
 
-Gli step, l'ordine e i gate sono gli stessi di `JB_STAGES` in
-`serve_1404.py` / `README-1404.md`:
+The steps, order, and gates are the same as `JB_STAGES` in `serve_1404.py` /
+`README-1404.md`:
 
-| # | step | sorgente / comando | gate nella risposta della console |
-|---|------|--------------------|-----------------------------------|
-| 1 | kernel chain + `.text` patches | `stages/01_fire_bh.js` | `"JLE":true` e `"bad":0,"sy_call":true` |
+| # | step | source / command | gate in the console response |
+|---|------|------------------|------------------------------|
+| 1 | kernel chain + `.text` patches | `stages/01_fire_bh.js` | `"JLE":true` and `"bad":0,"sy_call":true` |
 | 2 | safe-exit gate | `JSON.stringify({safe:…, verdict:…})` | `"verdict":"SAFE-TO-DIE"` |
 | 3 | HEN loader | `stages/02_hen_def.js` | `H4 ready` |
 | 4 | payload allowlist | `H4.load()` | `"passed":true` |
@@ -41,45 +41,44 @@ Gli step, l'ordine e i gate sono gli stessi di `JB_STAGES` in
 | 6 | byte read-back | `H4.check()` | `"ready":true` |
 | 7 | launch | `H4.go('LAUNCH')` | `"started":true` |
 
-Se un gate non è presente nella risposta, il runner si ferma e mostra il
-dettaglio nello stato; gli step successivi non vengono eseguiti.
+If a gate is missing from the response, the runner stops and shows the detail
+in the status line; subsequent steps are not executed.
 
-## Differenze rispetto a `1404hen-main`
+## Differences from `1404hen-main`
 
-- `index.html`: nuova interfaccia, con pulsante JB, barra di avanzamento,
-  checklist dei 7 step, stato del motore e log live. UI in ES5 e CSS compatibile
-  con WebKit vecchi; nessuna dipendenza esterna.
+- `index.html`: new interface with the JB button, progress bar, 7-step
+  checklist, engine state, and live log. ES5 UI and old-WebKit-friendly CSS;
+  no external dependencies.
 - `chain_afunix.js`:
-  - aggiunto il runner statico locale (`window.__b33Run`) subito prima del
-    vecchio ramo REPL; usa `fetch` per i due stage, `eval` nello stesso scope
-    della primitiva e gli stessi gate del server;
-  - `post()` non invia più log a `/t` (non esiste su GitHub Pages);
-  - il bootstrap e la primitiva non sono stati riscritti.
-- `stages/01_fire_bh.js`: la funzione `CK()` incrementa ancora il contatore ma
-  non fa più la XHR sincrona verso `/t`.
-- `stages/02_hen_def.js`: la XHR di log verso `/t` è stata rimossa e
-  `URL4` è ora relativo (`patches/hen_1404_v2.bin`) per funzionare sotto il
-  sottopath `/b33goldhen/` di GitHub Pages.
-- Aggiunti `assets/site.css`, `assets/favicon.svg`, `404.html`, `.nojekyll`.
-- `h.html` è un alias della stessa pagina di `index.html`.
+  - added the local static runner (`window.__b33Run`) just before the old REPL
+    branch; it uses `fetch` for the two stages, `eval` in the same scope as the
+    primitive, and the same gates as the server;
+  - `post()` no longer sends logs to `/t` (which does not exist on GitHub Pages);
+  - the bootstrap and the primitive were not rewritten.
+- `stages/01_fire_bh.js`: `CK()` still increments the counter but no longer
+  performs the synchronous XHR to `/t`.
+- `stages/02_hen_def.js`: the logging XHR to `/t` was removed and `URL4` is now
+  relative (`patches/hen_1404_v2.bin`) so it works under the GitHub Pages
+  subpath `/b33goldhen/`.
+- Added `assets/site.css`, `assets/favicon.svg`, `404.html`, `.nojekyll`.
+- `h.html` is an alias of the same page as `index.html`.
 
-I file binari (`patches/hen_1404_v2.bin`, `hen.bin`, `kpayload.bin`,
-`payload.bin`, `patches/1404patch.bin`) e i moduli non modificati
-(`core.js`, `mem.js`, `int64.js`, `ps4_offsets.js`, `rpc_worker.js`) sono copie
-byte-per-byte dell'originale. `.gitattributes` disattiva la conversione dei
-line ending.
+The binary files (`patches/hen_1404_v2.bin`, `hen.bin`, `kpayload.bin`,
+`payload.bin`, `patches/1404patch.bin`) and the unmodified modules (`core.js`,
+`mem.js`, `int64.js`, `ps4_offsets.js`, `rpc_worker.js`) are byte-for-byte
+copies of the originals. `.gitattributes` disables line-ending conversion.
 
-## Struttura
+## Layout
 
 ```text
 b33goldhen/
-├── index.html                 # host one-button (nuova UI)
-├── h.html                     # alias di index.html
+├── index.html                 # one-button host (new UI)
+├── h.html                     # alias of index.html
 ├── 404.html
 ├── assets/
 │   ├── site.css
 │   └── favicon.svg
-├── chain_afunix.js            # bootstrap + runner statico locale
+├── chain_afunix.js            # bootstrap + local static runner
 ├── core.js
 ├── mem.js
 ├── int64.js
@@ -99,58 +98,58 @@ b33goldhen/
 └── README.md
 ```
 
-## Repository e GitHub Pages
+## Repository and GitHub Pages
 
-- Repository: <https://github.com/ere645m7n5/b33goldhen>
-- Sito: <https://ere645m7n5.github.io/b33goldhen/>
+- Repository: <https://github.com/B33goldhen/b33goldhen>
+- Site: <https://b33goldhen.github.io/b33goldhen/>
 
-GitHub Pages è configurato con **Deploy from a branch → main / (root)**.
-Sono tutti file statici: non serve alcun workflow o server e `.nojekyll` evita
-l'elaborazione Jekyll.
+GitHub Pages is configured with **Deploy from a branch → main / (root)**.
+Everything is static: no workflow or server is needed, and `.nojekyll` avoids
+Jekyll processing.
 
-Per pubblicare una modifica basta commit e push su `main`:
+To publish a change, commit and push to `main`:
 
 ```bash
 cd b33goldhen
 git add .
-git commit -m "aggiornamento"
+git commit -m "update"
 git push
 ```
 
-### Cache e aggiornamenti
+### Cache and updates
 
-GitHub Pages/CDN può cachare i file per alcuni minuti. Le URL degli asset
-principali hanno già un parametro di versione (`?v=b33-1`); se modifichi
-`index.html`, `chain_afunix.js`, gli stage o `core.js`, incrementa la versione
-corrispondente (es. `b33-2`) per forzare il download sulla PS4.
+GitHub Pages/CDN may cache files for a few minutes. The main asset URLs already
+carry a version parameter (`?v=b33-2` for `chain_afunix.js`, `?v=b33-1` for
+`assets/site.css`); if you modify `index.html`, `chain_afunix.js`, the stages,
+or `core.js`, bump the corresponding version (e.g. `b33-3`) to force the PS4 to
+download the new file.
 
-## Test e stato
+## Test and status
 
-- La pagina è stata provata in un browser desktop: layout, caricamento del
-  modulo, messaggio di firmware non supportato e stati della UI.
-- La logica del runner statico replica 1:1 i 7 comandi e i gate del runner
-  Python già usato con successo su hardware il 05/12/2026.
-- **Il primo avvio reale da GitHub Pages su una PS4 14.04 non è ancora stato
-  eseguito.** Il runner Python originale, inoltre, era stato provato contro una
-  console finta (happy path e gate forzato), non ancora con un test reale del
-  pulsante. Il primo test su PS4 va fatto con un cold boot.
+- The page was tested in a desktop browser: layout, module loading, unsupported
+  firmware message, and UI states.
+- The static runner logic mirrors 1:1 the 7 commands and gates of the Python
+  runner already completed successfully on hardware on 2026-12-05.
+- **The first real launch from GitHub Pages on a PS4 14.04 has not been
+  performed yet.** The original Python runner was also tested against a fake
+  console (happy path and forced gate), not yet with a real button test. The
+  first PS4 test must be done from a cold boot.
 
-## Avvertenze
+## Warnings
 
-- Ricerca e homebrew sulla propria console, a proprio rischio. I patch al
-  kernel possono mandare la console in panic.
-- La sequenza lascia blocchi DMEM e un po' di VA allocati fino al reboot;
-  è normale in una sessione HEN.
-- Nulla su `/data/hen`, `hen.ini`, plugin o impostazioni viene cancellato.
-- Nessuna affiliazione con Sony.
+- Research and homebrew on your own console, at your own risk. Kernel patches
+  can panic the console.
+- The sequence leaves DMEM blocks and some VA allocated until reboot; this is
+  normal in a HEN session.
+- Nothing in `/data/hen`, `hen.ini`, plugins, or settings is deleted.
+- Not affiliated with Sony.
 
-## Crediti
+## Credits
 
-- **saudiD0s** — exploit 14.04
-- **Dids** — porta GoldHEN 14.04
+- **saudiD0s** — 14.04 exploit
 - **Mansour** — [x.com/iiMansourrr](https://x.com/iiMansourrr)
 - **SiSTRo** — [ko-fi.com/sistro/shop](https://ko-fi.com/sistro/shop)
 - **GoldHEN** — [github.com/GoldHEN](https://github.com/GoldHEN/)
 - **Scene-Collective/ps4-hen** — [github.com/Scene-Collective/ps4-hen](https://github.com/Scene-Collective/ps4-hen/tree/main)
 
-Grazie a tutti quelli che hanno contribuito e supportato il progetto.
+Thanks to everyone who contributed to and supported the project.

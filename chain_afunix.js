@@ -906,9 +906,9 @@ function makeRpc(worker) {
                         }
                         if (missing.length) {
                             const detail = "step " + stepNo + " (" + st.label
-                                + "): risposta senza " + missing.join(" / ")
-                                + (thrown ? " — errore: " + thrown : "")
-                                + " — risposta: " + b33Preview(out);
+                                + "): response missing " + missing.join(" / ")
+                                + (thrown ? " - error: " + thrown : "")
+                                + " - response: " + b33Preview(out);
                             window.__b33Running = false;
                             b33Notify("fail", stepNo, total, st.label, detail);
                             return { ok: false, step: stepNo, detail: detail };
@@ -927,8 +927,8 @@ function makeRpc(worker) {
                     return { ok: false, step: stepNo, detail: detail };
                 }
             };
-            mark("B33-STATIC", "runner locale pronto: 7 step, gate identici a serve_1404.py");
-            state("engine pronto", "ok");
+            mark("B33-STATIC", "local runner ready: 7 steps, gates identical to serve_1404.py");
+            state("engine ready", "ok");
             b33Notify("arm");
             if (typeof window.__cleanBar === "function") {
                 try { window.__cleanBar(); } catch (e) { }
