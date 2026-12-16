@@ -131,6 +131,36 @@
   }
   if (location.search.indexOf("slots=") < 0) set(Q);
   window.__cleanBar = function () { set(""); };
+
+  /* Payload preload. H4.load() used to fetch the 574 KB HEN blob with a
+     synchronous XHR and decode responseText into a second Uint8Array. On
+     the console's small WebProcess heap that temporary copy is exactly the
+     kind of peak that fails with "out of memory" after the fire stage has
+     fragmented the heap. Fetch it as an ArrayBuffer right after the
+     primitive is ready (arm()) so H4.load() can use this single view. */
+  var P = window.__B33_PAYLOAD = { state: "idle", bytes: null, error: null };
+  window.__B33Preload = function () {
+    if (P.state === "loading" || P.state === "ready") return;
+    P.state = "loading"; P.error = null;
+    var url = "patches/hen_1404_v2.bin?v=b33-1";
+    function fail(msg) { P.bytes = null; P.state = "failed"; P.error = msg || "network error"; }
+    try {
+      var x = new XMLHttpRequest();
+      x.open("GET", url, true);
+      x.responseType = "arraybuffer";
+      x.onreadystatechange = function () {
+        if (x.readyState !== 4) return;
+        if (x.status >= 200 && x.status < 300 && x.response
+            && x.response.byteLength > 0) {
+          try { P.bytes = new Uint8Array(x.response); P.state = "ready"; }
+          catch (e) { fail(e && e.message); }
+        } else fail("HTTP " + x.status);
+      };
+      x.onerror = function () { fail("network error"); };
+      x.ontimeout = function () { fail("timeout"); };
+      x.send(null);
+    } catch (e) { fail(e && e.message); }
+  };
 })();
 </script>
 
@@ -192,6 +222,7 @@
     btn.className = "";
     btn.textContent = "JB";
     setStatus("Ready. Press JB to start the 7 steps.", "");
+    try { if (typeof window.__B33Preload === "function") window.__B33Preload(); } catch (e) { }
     try { btn.focus(); } catch (e) { }
   }
 
@@ -317,7 +348,7 @@
 (function () {
   var m = document.createElement("script");
   m.type = "module";
-  m.src = "./chain_afunix.js?v=b33-2";
+  m.src = "./chain_afunix.js?v=b33-3";
   m.onerror = function () {
     if (window.__B33UI && window.__B33UI.moduleError) window.__B33UI.moduleError();
   };

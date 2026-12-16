@@ -863,6 +863,26 @@ function makeRpc(worker) {
                 { label: "launch", code: "H4.go('LAUNCH')",
                   gates: ['"started":true'] }
             ];
+            // Wait for the ArrayBuffer preload started when the page armed.
+            // If it failed, H4.load() falls back to its synchronous XHR; if it
+            // is still in flight, give it a short window before letting the
+            // fallback run.
+            const b33WaitPayload = function () {
+                return new Promise(function (resolve) {
+                    let P = null;
+                    try { P = window.__B33_PAYLOAD || null; } catch (e) { }
+                    if (!P || P.state === "ready" || P.state === "failed"
+                        || typeof window.__B33Preload !== "function") return resolve();
+                    try { window.__B33Preload(); } catch (e) { return resolve(); }
+                    const t0 = Date.now();
+                    const iv = setInterval(function () {
+                        if (P.state === "ready" || P.state === "failed"
+                            || Date.now() - t0 > 20000) {
+                            clearInterval(iv); resolve();
+                        }
+                    }, 100);
+                });
+            };
             window.__b33Done = false;
             window.__b33Running = false;
             window.__b33Run = async function () {
@@ -877,9 +897,10 @@ function makeRpc(worker) {
                         const st = b33Stages[i];
                         stepNo = i + 1;
                         b33Notify("stage", stepNo, total, st.label);
-                        let code;
+                        if (st.code === "H4.load()") await b33WaitPayload();
+                        let code = null;
                         if (st.src) {
-                            const rsp = await fetch(st.src + "?v=b33-1");
+                            const rsp = await fetch(st.src + "?v=b33-2");
                             if (!rsp.ok)
                                 throw new Error("fetch " + st.src + " HTTP " + rsp.status);
                             code = await rsp.text();
@@ -894,7 +915,13 @@ function makeRpc(worker) {
                             thrown = e && e.message ? e.message : String(e);
                             out = "ERR:" + thrown;
                         }
+                        // Drop the stage source before the next step; eval()
+                        // keeps its own compiled copy.
+                        code = null;
                         const cands = b33Cands(out);
+                        // The raw stage-1 result is a big object graph that is
+                        // no longer needed once its JSON form is in cands.
+                        out = null;
                         const missing = [];
                         for (let g = 0; g < st.gates.length; g++) {
                             const gate = st.gates[g];
@@ -908,11 +935,12 @@ function makeRpc(worker) {
                             const detail = "step " + stepNo + " (" + st.label
                                 + "): response missing " + missing.join(" / ")
                                 + (thrown ? " - error: " + thrown : "")
-                                + " - response: " + b33Preview(out);
+                                + " - response: " + b33Preview(cands[0]);
                             window.__b33Running = false;
                             b33Notify("fail", stepNo, total, st.label, detail);
                             return { ok: false, step: stepNo, detail: detail };
                         }
+                        cands.length = 0;
                         b33Notify("gate", stepNo, total, st.label);
                     }
                     window.__b33Running = false;

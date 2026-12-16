@@ -50,7 +50,7 @@ in the status line; subsequent steps are not executed.
   checklist, engine state, and live log. ES5 UI and old-WebKit-friendly CSS;
   no external dependencies.
 - `chain_afunix.js`:
-  - added the local static runner (`window.__b33Run`) just before the old REPL
+  - added the local static runner (`window.__B33Run`) just before the old REPL
     branch; it uses `fetch` for the two stages, `eval` in the same scope as the
     primitive, and the same gates as the server;
   - `post()` no longer sends logs to `/t` (which does not exist on GitHub Pages);
@@ -59,7 +59,10 @@ in the status line; subsequent steps are not executed.
   performs the synchronous XHR to `/t`.
 - `stages/02_hen_def.js`: the logging XHR to `/t` was removed and `URL4` is now
   relative (`patches/hen_1404_v2.bin`) so it works under the GitHub Pages
-  subpath `/b33goldhen/`.
+  subpath `/b33goldhen/`. `H4.load()` uses the payload that `index.html`
+  preloads as an `ArrayBuffer` when the page arms, so it no longer builds a
+  574 KB `responseText` string plus a second copy right after the fire stage;
+  the synchronous XHR remains only as a fallback.
 - Added `assets/site.css`, `assets/favicon.svg`, `404.html`, `.nojekyll`.
 - `h.html` is an alias of the same page as `index.html`.
 
@@ -119,9 +122,9 @@ git push
 ### Cache and updates
 
 GitHub Pages/CDN may cache files for a few minutes. The main asset URLs already
-carry a version parameter (`?v=b33-2` for `chain_afunix.js`, `?v=b33-1` for
+carry a version parameter (`?v=b33-3` for `chain_afunix.js`, `?v=b33-1` for
 `assets/site.css`); if you modify `index.html`, `chain_afunix.js`, the stages,
-or `core.js`, bump the corresponding version (e.g. `b33-3`) to force the PS4 to
+or `core.js`, bump the corresponding version (e.g. `b33-4`) to force the PS4 to
 download the new file.
 
 ## Test and status

@@ -60,13 +60,24 @@
                    a.push(s.charCodeAt(i) & 0xff); return a; }
 
   H.load = function () {
-    var x = new XMLHttpRequest();
-    x.open("GET", URL4 + "?v=" + (+new Date()), false);
-    x.overrideMimeType("text/plain; charset=x-user-defined");
-    x.send(null);
-    var t = x.responseText, n = t.length;
-    var b = new Uint8Array(n);
-    for (var i = 0; i < n; i++) b[i] = t.charCodeAt(i) & 0xff;
+    var b = null, n = 0;
+    // Prefer the ArrayBuffer fetched when the page armed: it avoids the
+    // synchronous XHR responseText string plus a second 574 KB Uint8Array
+    // copy at the exact moment the WebProcess heap is tightest.
+    var pre = null;
+    try { pre = window.__B33_PAYLOAD || null; } catch (e) { }
+    if (pre && pre.bytes && typeof pre.bytes.length === "number"
+        && pre.bytes.length > 0) {
+      b = pre.bytes; n = b.length;
+    } else {
+      var x = new XMLHttpRequest();
+      x.open("GET", URL4 + "?v=" + (+new Date()), false);
+      x.overrideMimeType("text/plain; charset=x-user-defined");
+      x.send(null);
+      var t = x.responseText; n = t.length;
+      b = new Uint8Array(n);
+      for (var i = 0; i < n; i++) b[i] = t.charCodeAt(i) & 0xff;
+    }
     H.bin = b;
     var rel = (b[1] | (b[2] << 8) | (b[3] << 16) | (b[4] << 24)) | 0;
     H.entry = (5 + rel) >>> 0;
