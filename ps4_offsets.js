@@ -889,7 +889,8 @@ PS4["14.04"] = Object.assign({}, PS4["14.00"], {
 });
 
 export function offsetsFor(uaString) {
-    const m = (uaString || "").match(/PlayStation\s+4[\/ ](\d+)\.(\d+)/);
+    const m = (uaString || "").match(
+        /PlayStation\s*(?:\(R\)|®)?\s*4(?:\s*Pro)?\s*[\/\s(]*(\d+)\.(\d+)/i);
     if (!m) return { key: null, off: null };
 
     const key = m[1] + "." + parseInt(m[2], 16).toString(16).padStart(2, "0");

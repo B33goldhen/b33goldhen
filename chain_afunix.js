@@ -4,7 +4,7 @@
 import { establishPrimitive, fakeCellReleased } from "./core.js?v=10";
 import { installWindowP, pairStatus } from "./mem.js";
 import { int64 } from "./int64.js";
-import { offsetsFor } from "./ps4_offsets.js?v=fw1404_01";
+import { offsetsFor } from "./ps4_offsets.js?v=fw1404_02";
 
 const outEl = document.getElementById("out");
 const stateEl = document.getElementById("state");
@@ -297,6 +297,8 @@ function makeRpc(worker) {
 
         const ua = navigator.userAgent;
         const { key, off } = offsetsFor(ua);
+        try { window.__B33_DETECT = { ua: ua, key: key || null }; } catch (e) { }
+        mark("UA", ua);
         mark("FW", key || "(not a PS4 UA)");
         // ---- alias-resolved offsets identity -------------------------------
         // `key` is what the console reports (e.g. "14.02") and is what gets
@@ -316,7 +318,13 @@ function makeRpc(worker) {
             mark("FW-ALIAS", key + " uses the " + off.alias_of
                 + " offset table (alias_of); all firmware gates compare "
                 + "against " + off.alias_of);
-        if (!off) { state("no offsets for this firmware", "bad"); return; }
+        if (!off || key !== "14.04") {
+            state(key
+                ? ("unsupported firmware " + key + " (this host is for PS4 14.04 only)")
+                : "firmware not detected from browser UA (this host is for PS4 14.04 only)",
+                "bad");
+            return;
+        }
 
         mark("FW-STATUS", key + " -- " + (off.fw_status
             || "no status recorded in the offsets block."));
@@ -22270,9 +22278,11 @@ function makeRpc(worker) {
         }
 
     } catch (e) {
-        mark("STEP4D-FAILED", (e && e.message) ? e.message : String(e));
+        const emsgFull = (e && e.message) ? e.message : String(e);
+        const emsg = emsgFull.length > 160 ? (emsgFull.slice(0, 160) + "...") : emsgFull;
+        mark("STEP4D-FAILED", emsgFull);
         mark("PROOF-SUMMARY", "pass=" + passCount + " fail=" + failCount);
-        state("FAILED -- see log", "bad");
+        state("engine error: " + emsg, "bad");
     } finally {
 
         const teardown = !committed || repaired;

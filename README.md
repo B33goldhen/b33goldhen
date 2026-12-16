@@ -66,10 +66,19 @@ in the status line; subsequent steps are not executed.
 - Added `assets/site.css`, `assets/favicon.svg`, `404.html`, `.nojekyll`.
 - `h.html` is an alias of the same page as `index.html`.
 
-The binary files (`patches/hen_1404_v2.bin`, `hen.bin`, `kpayload.bin`,
-`payload.bin`, `patches/1404patch.bin`) and the unmodified modules (`core.js`,
-`mem.js`, `int64.js`, `ps4_offsets.js`, `rpc_worker.js`) are byte-for-byte
-copies of the originals. `.gitattributes` disables line-ending conversion.
+- `ps4_offsets.js`: `offsetsFor()` accepts the PS4 UA variants
+  (`PlayStation 4 14.04`, `PlayStation(R)4`, `PlayStation®4`, `4/14.04`), and
+  the chain now rejects any firmware other than `14.04` explicitly.
+- `chain_afunix.js` logs the exact browser `UA` and stores it in
+  `window.__B33_DETECT`; the top-level error state now reports the real engine
+  error instead of a generic failure.
+- `index.html` no longer labels every pre-arm engine error as "a PS4 on FW
+  14.04 is required": it shows the actual engine state and adds a memory hint
+  when the error looks like an allocation/OOM failure.
+- The binary files (`patches/hen_1404_v2.bin`, `hen.bin`, `kpayload.bin`,
+  `payload.bin`, `patches/1404patch.bin`) and the unmodified modules (`core.js`,
+  `mem.js`, `int64.js`, `rpc_worker.js`) are byte-for-byte copies of the
+  originals. `.gitattributes` disables line-ending conversion.
 
 ## Layout
 
@@ -122,10 +131,11 @@ git push
 ### Cache and updates
 
 GitHub Pages/CDN may cache files for a few minutes. The main asset URLs already
-carry a version parameter (`?v=b33-3` for `chain_afunix.js`, `?v=b33-1` for
-`assets/site.css`); if you modify `index.html`, `chain_afunix.js`, the stages,
-or `core.js`, bump the corresponding version (e.g. `b33-4`) to force the PS4 to
-download the new file.
+carry a version parameter (`?v=b33-4` for `chain_afunix.js`, `?v=b33-1` for
+`assets/site.css`, `?v=fw1404_02` for `ps4_offsets.js`); if you modify
+`index.html`, `chain_afunix.js`, the stages, `ps4_offsets.js`, or `core.js`,
+bump the corresponding version (e.g. `b33-5`) to force the PS4 to download the
+new file.
 
 ## Test and status
 

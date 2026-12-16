@@ -204,6 +204,10 @@
     if (waitTimer) { clearInterval(waitTimer); waitTimer = null; }
   }
 
+  function isMemoryMessage(msg) {
+    return /memory|memoria|out of memory|allocat/i.test(msg);
+  }
+
   function moduleProblem(msg) {
     if (finished || pressed) return;
     finished = true;
@@ -267,7 +271,11 @@
     btn.disabled = true;
     btn.className = "bad";
     btn.textContent = "STOP";
-    setStatus(detail || ((label || "Step") + " failed."), "bad");
+    var msg = detail || ((label || "Step") + " failed.");
+    if (isMemoryMessage(String(msg))) {
+      msg = String(msg) + " - close all apps and other tabs, cold boot the PS4, then reload.";
+    }
+    setStatus(msg, "bad");
   }
 
   function done(tot) {
@@ -333,7 +341,11 @@
     waitSecs++;
     if (stateEl && stateEl.className && stateEl.className.indexOf("bad") >= 0) {
       stopWaiting();
-      moduleProblem("Engine: " + (stateEl.textContent || "error") + " — a PS4 on FW 14.04 is required.");
+      var emsg = String(stateEl.textContent || "unknown");
+      moduleProblem("Engine error: " + emsg
+        + (isMemoryMessage(emsg)
+          ? " - close all apps and other tabs, cold boot the PS4, then reload."
+          : " - reload after a cold boot."));
       return;
     }
     if (waitSecs >= 240) {
@@ -348,7 +360,7 @@
 (function () {
   var m = document.createElement("script");
   m.type = "module";
-  m.src = "./chain_afunix.js?v=b33-3";
+  m.src = "./chain_afunix.js?v=b33-4";
   m.onerror = function () {
     if (window.__B33UI && window.__B33UI.moduleError) window.__B33UI.moduleError();
   };
