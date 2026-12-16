@@ -1673,7 +1673,7 @@ async function attempt(ctx, opts) {
   STATE.retry = false;
   /* No " -- " and no ". " in here: this page's logger folds those away as
      prose, and the one line that says what is running should survive it. */
-  say("afterglow kernel stage: firmware " + FW_KEY + " on the GamerReady host");
+  say("afterglow kernel stage: firmware " + FW_KEY + " on B33 GOLDHEN");
 
   const missing = seedStubs();
   if (missing.length) {
