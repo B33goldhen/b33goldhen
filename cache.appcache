@@ -1,5 +1,5 @@
 ﻿CACHE MANIFEST
-# B33 GOLDHEN UI refresh (rev 8)
+# B33 GOLDHEN UI refresh (rev 9)
 
 ./
 index.html
@@ -37,6 +37,8 @@ bin/patches/1350.bin
 bin/patches/1352.bin
 bin/patches/1400.bin
 bin/patches/1402.bin
+assets/b33ai-channel.jpg
+assets/gamerz56k-channel.jpg
 
 NETWORK:
 *
