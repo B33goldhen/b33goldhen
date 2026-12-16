@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="it" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080c12">
+<meta name="description" content="b33goldhen — host statico per PS4 firmware 14.04: GoldHEN one-click, solo dal browser della console.">
+<title>b33goldhen — PS4 14.04 GoldHEN</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/site.css?v=b33-1">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="logo">B33</div>
+      <div>
+        <div class="brand-text">b33<em>goldhen</em></div>
+        <span class="brand-sub">static PS4 host</span>
+      </div>
+    </div>
+    <nav class="topnav" aria-label="Navigazione">
+      <a href="#guida">Guida</a>
+      <a href="#crediti">Crediti</a>
+      <span class="fw-pill">PS4 · FW 14.04</span>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="cols">
+    <div class="col-main">
+      <section class="panel hero" aria-labelledby="title">
+        <div class="eyebrow">PS4 <span class="dim">/</span> firmware 14.04 <span class="dim">/</span> goldhen</div>
+        <h1 id="title">GoldHEN <em>one-click</em></h1>
+        <p class="lede">Tutta la sequenza gira dentro il browser della console. Nessun PC, nessun server e nessun file da caricare a mano: apri questa pagina, premi <b>JB</b> e lascia lavorare i sette step.</p>
+
+        <button id="gobtn" type="button" disabled>WAIT</button>
+
+        <div class="rail" aria-hidden="true"><div id="fill"></div></div>
+        <div id="gostat" class="status" role="status" aria-live="polite">Avvio del motore nel browser…</div>
+
+        <div class="engine-line">
+          <span class="pulse" aria-hidden="true"></span>
+          <span id="state">engine: in attesa</span>
+        </div>
+      </section>
+    </div>
+
+    <div class="col-side">
+      <section class="panel" aria-labelledby="steps-title">
+        <div class="panel-head">
+          <span id="steps-title">Percorso di avvio</span>
+          <span class="meta">7 STEP</span>
+        </div>
+        <ol class="steps" id="steps">
+          <li class="step" id="st1"><span class="dot"></span><span class="num">01</span><span class="name">Kernel chain + patch .text</span><span class="st" id="tg1">attesa</span></li>
+          <li class="step" id="st2"><span class="dot"></span><span class="num">02</span><span class="name">Gate uscita sicura</span><span class="st" id="tg2">attesa</span></li>
+          <li class="step" id="st3"><span class="dot"></span><span class="num">03</span><span class="name">HEN loader</span><span class="st" id="tg3">attesa</span></li>
+          <li class="step" id="st4"><span class="dot"></span><span class="num">04</span><span class="name">Allowlist payload</span><span class="st" id="tg4">attesa</span></li>
+          <li class="step" id="st5"><span class="dot"></span><span class="num">05</span><span class="name">Mappa RWX + copia</span><span class="st" id="tg5">attesa</span></li>
+          <li class="step" id="st6"><span class="dot"></span><span class="num">06</span><span class="name">Byte read-back</span><span class="st" id="tg6">attesa</span></li>
+          <li class="step" id="st7"><span class="dot"></span><span class="num">07</span><span class="name">Avvio HEN</span><span class="st" id="tg7">attesa</span></li>
+        </ol>
+      </section>
+
+      <section class="panel" aria-labelledby="log-title">
+        <div class="panel-head">
+          <span id="log-title">Log live</span>
+          <span class="meta">CONSOLE</span>
+        </div>
+        <div id="out" aria-label="Log exploit"></div>
+      </section>
+    </div>
+  </div>
+
+  <h2 class="section-title" id="guida">Come funziona</h2>
+  <div class="info-grid">
+    <article class="panel info-card">
+      <div class="kicker">SOLO PS4 14.04</div>
+      <h2>Firmware giusto, nessun alias</h2>
+      <p>La pagina è costruita per il firmware <b>14.04</b> della PS4. Non usarla su altre versioni e non confonderla con il firmware della PS5.</p>
+    </article>
+    <article class="panel info-card">
+      <div class="kicker">UN TASTO, UN BOOT</div>
+      <h2>Una sola pressione per avvio</h2>
+      <p>Premi <b>JB</b> una volta sola dopo il cold boot. Un secondo tentativo nello stesso avvio non è supportato: spegni e riaccendi la console.</p>
+    </article>
+    <article class="panel info-card">
+      <div class="kicker">STEP 07</div>
+      <h2>HEN parte, SceShellUI si riavvia</h2>
+      <p>Quando lo step 7 passa, HEN viene avviato e SceShellUI si riavvia: lo schermo lampeggia e questa pagina si chiude. È il risultato atteso.</p>
+    </article>
+  </div>
+
+  <section class="panel notes" aria-labelledby="notes-title">
+    <h2 id="notes-title">Prima di premere JB</h2>
+    <ul>
+      <li>La PS4 deve avere una connessione internet attiva: la pagina e i suoi file vengono scaricati da GitHub Pages.</li>
+      <li>Durante l'esecuzione <b>non ricaricare</b> la pagina, non tornare indietro e non chiudere il browser.</li>
+      <li>Ogni step controlla la risposta della console con un gate: se un gate fallisce la sequenza si ferma subito e non passa allo step successivo.</li>
+      <li>Il tempo dello step 1 può essere di alcuni minuti: la barra e il log si aggiornano quando la console restituisce il risultato.</li>
+      <li>Nessun file viene cancellato dalla console: <span class="mono">/data/hen</span>, <span class="mono">hen.ini</span>, plugin e impostazioni restano dove sono.</li>
+    </ul>
+    <div class="warnbox"><b>Nota:</b> la sequenza a 7 step è quella già eseguita con successo su hardware il 05/12/2026 tramite il runner Python; questa versione statica sposta solo l'orchestrazione nel browser. Il primo test reale da GitHub Pages va fatto su una PS4 14.04, con un cold boot. Ricerca e homebrew sulla propria console, a proprio rischio.</div>
+  </section>
+
+  <footer class="footer" id="crediti">
+    <div class="foot-block">
+      <b>b33goldhen</b> · host statico per PS4 14.04, senza server locale.<br>
+      Crediti: saudiD0s (14.04) · Dids (porta GoldHEN) · Mansour · SiSTRo · GoldHEN · Scene-Collective/ps4-hen.
+    </div>
+    <div>
+      Progetto non affiliato né approvato da Sony.<br>
+      Solo per ricerca e homebrew sulla propria console.
+    </div>
+  </footer>
+</div>
+
+<script>
+/* Configurazione letta da chain_afunix.js e core.js prima del modulo.
+   I parametri devono essere nell'URL quando parte il modulo: vengono
+   inseriti con history.replaceState (nessuna navigazione) e rimossi appena
+   il motore è pronto. slots=5000000 è il valore misurato per PS4 14.04. */
+(function () {
+  window.__B33_STATIC__ = true;
+  var Q = "h1=1&verbose=1&slots=5000000&primattempts=3";
+  var BARE = location.pathname;
+  function set(q) {
+    try { history.replaceState(null, "", q ? (BARE + "?" + q) : BARE); } catch (e) { }
+  }
+  if (location.search.indexOf("slots=") < 0) set(Q);
+  window.__cleanBar = function () { set(""); };
+})();
+</script>
+
+<script>
+/* UI: ES5 volutamente, gira anche prima che il modulo del motore sia
+   caricato. Il runner nella chain chiama __B33UI.arm/stage/gate/fail/done;
+   il click su JB chiama una sola volta window.__b33Run(). */
+(function () {
+  var total = 7;
+  var btn = document.getElementById("gobtn");
+  var statusEl = document.getElementById("gostat");
+  var fill = document.getElementById("fill");
+  var stateEl = document.getElementById("state");
+  var armed = false, pressed = false, finished = false;
+  var waitSecs = 0, waitTimer = null;
+
+  function setStep(n, cls, tag) {
+    var el = document.getElementById("st" + n);
+    if (el) el.className = "step" + (cls ? " " + cls : "");
+    var t = document.getElementById("tg" + n);
+    if (t) t.textContent = tag;
+  }
+
+  function resetSteps() {
+    for (var i = 1; i <= total; i++) setStep(i, "", "attesa");
+  }
+
+  function setProgress(percent, cls) {
+    if (!fill) return;
+    fill.style.width = percent + "%";
+    fill.className = cls || "";
+  }
+
+  function setStatus(text, cls) {
+    if (!statusEl) return;
+    statusEl.textContent = text == null ? "" : String(text);
+    statusEl.className = cls || "";
+  }
+
+  function stopWaiting() {
+    if (waitTimer) { clearInterval(waitTimer); waitTimer = null; }
+  }
+
+  function moduleProblem(msg) {
+    if (finished || pressed) return;
+    finished = true;
+    stopWaiting();
+    btn.disabled = true;
+    btn.className = "bad";
+    btn.textContent = "STOP";
+    setStatus(msg || "Motore non disponibile. Ricarica la pagina.", "bad");
+  }
+
+  function arm() {
+    if (armed || pressed || finished) return;
+    armed = true;
+    stopWaiting();
+    btn.disabled = false;
+    btn.className = "";
+    btn.textContent = "JB";
+    setStatus("Pronto. Premi JB per avviare i 7 step.", "");
+    try { btn.focus(); } catch (e) { }
+  }
+
+  function start(n) {
+    if (finished) return;
+    pressed = true;
+    armed = true;
+    stopWaiting();
+    total = n || total;
+    resetSteps();
+    btn.disabled = true;
+    btn.className = "running";
+    btn.textContent = "RUN";
+    setProgress(0, "");
+    setStatus("Avvio sequenza…", "");
+  }
+
+  function stage(n, tot, label) {
+    if (finished) return;
+    total = tot || total;
+    btn.textContent = "RUN " + n + "/" + total;
+    setProgress(Math.round(((n - 1) / total) * 100), "");
+    setStep(n, "running", "in corso");
+    setStatus("Step " + n + "/" + total + " — " + label, "");
+  }
+
+  function gate(n, tot, label) {
+    if (finished) return;
+    total = tot || total;
+    setStep(n, "ok", "ok");
+    setProgress(Math.round((n / total) * 100), "");
+    if (n < total) setStatus("Step " + n + "/" + total + " superato — " + label, "ok");
+    else setStatus("Step " + n + "/" + total + " superato.", "ok");
+  }
+
+  function fail(n, tot, label, detail) {
+    if (finished) return;
+    finished = true;
+    total = tot || total;
+    if (n >= 1 && n <= total) setStep(n, "bad", "stop");
+    setProgress(n >= 1 ? Math.round((n / total) * 100) : 0, "bad");
+    btn.disabled = true;
+    btn.className = "bad";
+    btn.textContent = "STOP";
+    setStatus(detail || ((label || "Step") + " fallito."), "bad");
+  }
+
+  function done(tot) {
+    if (finished) return;
+    finished = true;
+    total = tot || total;
+    for (var i = 1; i <= total; i++) setStep(i, "ok", "ok");
+    setProgress(100, "done");
+    btn.disabled = true;
+    btn.className = "done";
+    btn.textContent = "DONE";
+    setStatus("HEN avviato. SceShellUI si sta riavviando: la pagina si chiuderà.", "ok");
+  }
+
+  function moduleError() {
+    moduleProblem("Impossibile caricare chain_afunix.js. Controlla la connessione e ricarica la pagina.");
+  }
+
+  window.__B33UI = {
+    arm: arm,
+    start: start,
+    stage: stage,
+    gate: gate,
+    fail: fail,
+    done: done,
+    moduleError: moduleError
+  };
+
+  btn.onclick = function () {
+    if (btn.disabled || pressed || finished) return;
+    if (!armed) return;
+    if (typeof window.__b33Run !== "function") {
+      moduleProblem("Runner non disponibile: il motore non è stato inizializzato.");
+      return;
+    }
+    pressed = true;
+    btn.disabled = true;
+    btn.className = "running";
+    btn.textContent = "RUN";
+    setStatus("Avvio sequenza…", "");
+    try {
+      var r = window.__b33Run();
+      if (r && typeof r.then === "function") {
+        r.then(function (res) {
+          if (res && res.ok === false && !finished) {
+            fail(res.step || 0, total, "runner", res.detail || "Step fallito.");
+          }
+        }, function (err) {
+          if (!finished) fail(0, total, "runner", (err && err.message) ? err.message : String(err));
+        });
+      }
+    } catch (err) {
+      if (!finished) fail(0, total, "runner", (err && err.message) ? err.message : String(err));
+    }
+  };
+
+  /* Il motore diventa armabile solo dopo la primitiva: la chain chiama arm().
+     Se il motore scrive uno stato "bad" (es. firmware sbagliato) o non arriva
+     entro 240 s, la UI lo dice invece di restare su WAIT per sempre. */
+  waitTimer = setInterval(function () {
+    if (armed || pressed || finished) { stopWaiting(); return; }
+    waitSecs++;
+    if (stateEl && stateEl.className && stateEl.className.indexOf("bad") >= 0) {
+      stopWaiting();
+      moduleProblem("Motore: " + (stateEl.textContent || "errore") + " — serve una PS4 su FW 14.04.");
+      return;
+    }
+    if (waitSecs >= 240) {
+      stopWaiting();
+      moduleProblem("Il motore non è partito entro 240 s. Fai un cold boot della PS4 e ricarica la pagina.");
+    }
+  }, 1000);
+})();
+</script>
+
+<script>
+(function () {
+  var m = document.createElement("script");
+  m.type = "module";
+  m.src = "./chain_afunix.js?v=b33-1";
+  m.onerror = function () {
+    if (window.__B33UI && window.__B33UI.moduleError) window.__B33UI.moduleError();
+  };
+  document.body.appendChild(m);
+})();
+</script>
+</body>
+</html>
