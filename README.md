@@ -55,8 +55,11 @@ in the status line; subsequent steps are not executed.
     primitive, and the same gates as the server;
   - `post()` no longer sends logs to `/t` (which does not exist on GitHub Pages);
   - the bootstrap and the primitive were not rewritten.
-- `stages/01_fire_bh.js`: `CK()` still increments the counter but no longer
-  performs the synchronous XHR to `/t`.
+- `stages/01_fire_bh.js`: `CK()` still increments the counter, performs no
+  network XHR, and now mirrors each checkpoint into the page log (`S1-...`)
+  and `window.__B33_LAST_CK`, so a failure inside step 1 reports the last
+  checkpoint reached. The three 8 MB cache-eviction buffers now share one
+  8 MB allocation instead of keeping 24 MB alive during step 1.
 - `stages/02_hen_def.js`: the logging XHR to `/t` was removed and `URL4` is now
   relative (`patches/hen_1404_v2.bin`) so it works under the GitHub Pages
   subpath `/b33goldhen/`. `H4.load()` uses the payload that `index.html`
@@ -131,11 +134,11 @@ git push
 ### Cache and updates
 
 GitHub Pages/CDN may cache files for a few minutes. The main asset URLs already
-carry a version parameter (`?v=b33-4` for `chain_afunix.js`, `?v=b33-1` for
-`assets/site.css`, `?v=fw1404_02` for `ps4_offsets.js`); if you modify
-`index.html`, `chain_afunix.js`, the stages, `ps4_offsets.js`, or `core.js`,
-bump the corresponding version (e.g. `b33-5`) to force the PS4 to download the
-new file.
+carry a version parameter (`?v=b33-5` for `chain_afunix.js`, `?v=b33-3` for
+`stages/01_fire_bh.js`, `?v=b33-1` for `assets/site.css`, `?v=fw1404_02` for
+`ps4_offsets.js`); if you modify `index.html`, `chain_afunix.js`, the stages,
+`ps4_offsets.js`, or `core.js`, bump the corresponding version (e.g. `b33-6`)
+to force the PS4 to download the new file.
 
 ## Test and status
 

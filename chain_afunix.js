@@ -812,6 +812,17 @@ function makeRpc(worker) {
         if (window.__B33_STATIC__ === true) {
             const b33Notify = function (fn, a, b, c, d) {
                 try {
+                    if (fn === "stage") {
+                        mark("B33-STAGE", a + "/" + b + " " + c);
+                    } else if (fn === "gate") {
+                        mark("B33-GATE", a + "/" + b + " passed " + c);
+                    } else if (fn === "fail") {
+                        mark("B33-FAIL", (a + "/" + b + " " + c + " -- " + d).slice(0, 320));
+                    } else if (fn === "done") {
+                        mark("B33-DONE", "all " + a + " steps passed");
+                    }
+                } catch (e) { }
+                try {
                     const ui = window.__B33UI;
                     if (ui && typeof ui[fn] === "function") ui[fn](a, b, c, d);
                 } catch (e) { }
@@ -897,6 +908,7 @@ function makeRpc(worker) {
                 if (window.__b33Done) return { ok: true, already: true };
                 if (window.__b33Running) return { ok: false, running: true };
                 window.__b33Running = true;
+                window.__B33_LAST_CK = "";
                 const total = b33Stages.length;
                 let stepNo = 0;
                 b33Notify("start", total);
@@ -904,11 +916,12 @@ function makeRpc(worker) {
                     for (let i = 0; i < total; i++) {
                         const st = b33Stages[i];
                         stepNo = i + 1;
+                        window.__B33_LAST_CK = "";
                         b33Notify("stage", stepNo, total, st.label);
                         if (st.code === "H4.load()") await b33WaitPayload();
                         let code = null;
                         if (st.src) {
-                            const rsp = await fetch(st.src + "?v=b33-2");
+                            const rsp = await fetch(st.src + "?v=" + (st.src.indexOf("01_fire") >= 0 ? "b33-3" : "b33-2"));
                             if (!rsp.ok)
                                 throw new Error("fetch " + st.src + " HTTP " + rsp.status);
                             code = await rsp.text();
@@ -940,9 +953,12 @@ function makeRpc(worker) {
                             if (!hit) missing.push(gate);
                         }
                         if (missing.length) {
+                            const lastCk = window.__B33_LAST_CK
+                                ? " - last checkpoint: " + window.__B33_LAST_CK : "";
                             const detail = "step " + stepNo + " (" + st.label
                                 + "): response missing " + missing.join(" / ")
                                 + (thrown ? " - error: " + thrown : "")
+                                + lastCk
                                 + " - response: " + b33Preview(cands[0]);
                             window.__b33Running = false;
                             b33Notify("fail", stepNo, total, st.label, detail);
@@ -957,7 +973,9 @@ function makeRpc(worker) {
                     return { ok: true };
                 } catch (e) {
                     window.__b33Running = false;
-                    const detail = (e && e.message) ? e.message : String(e);
+                    const lastCk = window.__B33_LAST_CK
+                        ? " - last checkpoint: " + window.__B33_LAST_CK : "";
+                    const detail = ((e && e.message) ? e.message : String(e)) + lastCk;
                     const label = (b33Stages[(stepNo || 1) - 1] || {}).label || "runner";
                     b33Notify("fail", stepNo || 1, total, label, detail);
                     return { ok: false, step: stepNo, detail: detail };

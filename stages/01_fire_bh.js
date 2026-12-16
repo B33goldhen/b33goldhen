@@ -328,10 +328,22 @@
   //   (P4 measured freeB 4->0 that way) and only then closed.
   // =====================================================================
   var r = {}, CKN = 0;
+  var b33EvictBuf = null;
+  function b33EvictAlloc() {
+    if (!b33EvictBuf) b33EvictBuf = alloc(8 * 1024 * 1024);
+    return b33EvictBuf;
+  }
   function CK(tag, detail){
-    // b33goldhen static host: no /t log endpoint. Keep the counter; drop the
-    // synchronous XHR that used to report every checkpoint to serve_1404.py.
+    // b33goldhen static host: no /t log endpoint. Keep the counter, mirror
+    // checkpoints into the visible page log and remember the last one so a
+    // runner failure can report where step 1 stopped.
     CKN++;
+    var d = detail == null ? "" : String(detail);
+    if (d.length > 180) d = d.slice(0, 180) + "...";
+    try {
+      window.__B33_LAST_CK = tag + (d ? ": " + d : "");
+      if (typeof mark === "function") mark("S1-" + tag, d);
+    } catch (e) { }
   }
 
   var e = libkernelBase.add32(off.k__error);
@@ -1078,7 +1090,7 @@
   var sr = { ran: false, recs: [], done: {}, VERDICT: "NOT-RUN", SAFE: false };
   var srEV = null;
   var srEvict = function () {
-    if (!srEV) srEV = alloc(8 * 1024 * 1024);
+    if (!srEV) srEV = b33EvictAlloc();
     var u8 = srEV.u8, acc = 0;
     for (var q1 = 0; q1 < u8.length; q1 += 64) acc += u8[q1];
     for (var q2 = 0; q2 < u8.length; q2 += 64) u8[q2] = 1;
@@ -2778,7 +2790,7 @@
                     // all along and a stale clean line was answering.
                     RA.DX.cache = { uid_immediate: RA.ROOT.uid_after };
                     try {
-                      var EVB = alloc(8 * 1024 * 1024);
+                      var EVB = b33EvictAlloc();
                       var ev8 = EVB.u8, evs = 0;
                       for (var ei = 0; ei < ev8.length; ei += 64) evs += ev8[ei];
                       for (var ej = 0; ej < ev8.length; ej += 64) ev8[ej] = 1;
@@ -3670,7 +3682,7 @@
                   //    while a stale clean line kept answering, so a
                   //    read-back before the eviction proves nothing.
                   try {
-                    var KEV = alloc(8 * 1024 * 1024);
+                    var KEV = b33EvictAlloc();
                     var kv8 = KEV.u8, kvs = 0;
                     for (var kxKi = 0; kxKi < kv8.length; kxKi += 64)
                       kvs += kv8[kxKi];
