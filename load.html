@@ -25,11 +25,14 @@
     #success-sub{color:#8f998e;font:9px var(--mono);letter-spacing:.17em;text-transform:uppercase;animation:fadeUp .4s ease .35s both}
     @keyframes popIn{0%{transform:scale(0);opacity:0}100%{transform:scale(1);opacity:1}}@keyframes drawCheck{to{stroke-dashoffset:0}}@keyframes fadeUp{0%{opacity:0;transform:translateY(8px)}100%{opacity:1;transform:translateY(0)}}
     #wrap{display:none;max-width:980px;margin:0 auto;padding:24px}
+    #result{display:none;margin:0 0 14px;padding:13px 15px;border:1px solid var(--line);border-radius:5px;font:bold 11px/1.6 var(--mono);letter-spacing:.08em;text-align:center;text-transform:uppercase}
+    #result.ok{border-color:rgba(200,240,121,.5);background:rgba(200,240,121,.08);color:var(--lime)}#result.bad{border-color:rgba(255,128,120,.45);background:rgba(255,128,120,.07);color:#ffaaa4}
     #state,#out{display:none}.ok{color:var(--lime)}.bad{color:#ff8078}.warn{color:var(--gold)}code{color:#fff;background:#202820;padding:2px 4px;border-radius:3px}
     body.done #spin,body.fail #spin,body.done #loader-hint,body.fail #loader-hint{display:none}
     body.done #success{display:flex}body.fail #msg{display:block}
     body.log #spin,body.log #msg,body.log #success,body.log #loader-hint{display:none}
     body.log #wrap{display:block;margin:34px auto;padding:24px;background:rgba(15,20,16,.92);border:1px solid var(--line);border-radius:9px;box-shadow:0 25px 70px rgba(0,0,0,.24)}
+    body.log #result{display:block}
     body.log #state{display:block;margin:0 0 12px;color:var(--lime);font:bold 11px var(--mono);letter-spacing:.1em;text-transform:uppercase}
     body.log #out{display:block;max-height:calc(100vh - 190px);overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#090c0a;border:1px solid rgba(255,255,255,.07);border-radius:5px;padding:15px;color:#cad3c8;font:11px/1.6 var(--mono)}
     @media(max-width:600px){#brand{height:60px;padding-inline:17px;font-size:9px}#brand .brand-sep{font-size:7px}body.log #wrap{margin:18px 12px;padding:16px}body.log #out{max-height:calc(100vh - 160px);font-size:10px}}
@@ -46,7 +49,7 @@
     <div id="success-label">Avvio completato</div>
     <div id="success-sub">B33 GOLDHEN · CONSOLE PRONTA</div>
   </div>
-  <div id="wrap"><div id="state"></div><div id="out"></div></div><script>
+  <div id="wrap"><div id="result" role="status" aria-live="assertive"></div><div id="state"></div><div id="out"></div></div><script>
       var rawQuery = location.search || location.hash.slice(1);
       var urlParams = new URLSearchParams(rawQuery);
       var payload = urlParams.get("payload");

@@ -61,7 +61,17 @@ function terse(s) {
 const SHOW_LOG = params.get("log") === "1";
 if (SHOW_LOG && document.body) document.body.className = "log";
 function finishUI(ok) {
-  if (SHOW_LOG || !document.body) return;
+  if (!document.body) return;
+  const result = document.getElementById("result");
+  if (SHOW_LOG) {
+    if (result) {
+      result.textContent = ok
+        ? "Avvio completato · GoldHEN avviato con successo"
+        : "Avvio non completato · consulta il log per il punto di arresto";
+      result.className = ok ? "ok" : "bad";
+    }
+    return;
+  }
   if (!ok) {
     const manualDmemSkipped = lines.some((line) =>
       line.indexOf("PRO-DMEM-MANUAL-SKIP") !== -1,
@@ -72,6 +82,8 @@ function finishUI(ok) {
     const webkitCoreFailed = lines.some((line) =>
       line.indexOf("CORE-GIVE-UP") !== -1 || line.indexOf("STEP4D-FAILED") !== -1,
     );
+    const stageState = document.getElementById("state");
+    const stageFailure = stageState ? stageState.textContent : "";
     const msg = document.getElementById("msg");
     if (msg && manualDmemSkipped && dmemPlanMissing) {
       msg.textContent =
@@ -82,6 +94,9 @@ function finishUI(ok) {
     } else if (msg && webkitCoreFailed) {
       msg.textContent =
         "Avvio interrotto nella fase WebKit: il controllo iniziale non è riuscito dopo i tentativi disponibili. Il test DMEM non è stato raggiunto; consulta il log tecnico.";
+    } else if (msg && stageFailure.indexOf("gate failed") !== -1) {
+      msg.textContent =
+        "Avvio interrotto prima del caricamento di GoldHEN: un controllo della catena non è riuscito. Consulta il log tecnico per il dettaglio.";
     } else if (msg) {
       msg.textContent =
         "Avvio non riuscito. Consulta il log tecnico per conoscere il motivo prima di riprovare.";

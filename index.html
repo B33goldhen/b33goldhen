@@ -20,7 +20,7 @@ h1{margin:0;font-size:clamp(48px,6.6vw,82px);line-height:.96;letter-spacing:-.06
 .card-head{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:21px}.card-kicker{margin:0 0 8px;color:#8d978d;font-size:8px}.card-head h2{margin:0;font-size:20px;letter-spacing:-.03em;font-weight:550}.card-step{color:#687368;font:9px var(--mono)}.card-step b{color:var(--lime);font-weight:500}
 .status-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:20px}.status-cell{min-height:55px;padding:10px 12px;border:1px solid rgba(255,255,255,.065);border-radius:5px;background:rgba(7,10,8,.35)}.lbl{display:block;color:#707a71;font:8px var(--mono);letter-spacing:.11em;text-transform:uppercase}.val{display:block;margin-top:3px;color:#dfe6dc;font:11px var(--mono);word-break:break-word}.val.ok{color:var(--lime)}.val.warn{color:var(--gold)}.val.err{color:#ff8078}.val.dim{color:#7d877d}
 .firmware-row{display:flex;align-items:flex-end;justify-content:space-between;gap:15px;margin-top:3px}.field-label{display:block;margin-bottom:8px;color:#8d978d;font-size:8px}.firmware-select-wrap{position:relative;max-width:185px;width:48%}.firmware-select-wrap:after{content:"⌄";position:absolute;right:13px;top:7px;color:var(--lime);font-size:18px;pointer-events:none}select{appearance:none;width:100%;height:43px;padding:0 34px 0 12px;background:#0d120e;border:1px solid rgba(200,240,121,.28);border-radius:5px;color:var(--text);font:13px var(--mono);outline:none}select:focus{border-color:var(--lime);box-shadow:0 0 0 3px rgba(200,240,121,.12)}select option{background:#121812;color:var(--text)}.selected-value{text-align:right}.selected-value .val{font-size:13px;color:var(--lime)}.selection-note{min-height:17px;margin:8px 0 15px;font:9px var(--mono);letter-spacing:.015em}.selection-note.ok{color:#a7d969}.selection-note.warn{color:var(--gold)}.selection-note.dim{color:#697469}
-.model-row{display:none;margin:13px 0 0}.model-row.visible{display:block}.model-row select{max-width:100%}.model-note{margin:6px 0 0;color:#7d877d;font:9px/1.5 var(--mono)}
+.model-row{display:none;margin:13px 0 0}.model-row.visible{display:block}.model-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.model-choice{min-height:43px;border:1px solid rgba(200,240,121,.28);border-radius:5px;background:#0d120e;color:var(--text);font:bold 10px var(--mono);letter-spacing:.08em;text-transform:uppercase;cursor:pointer}.model-choice[aria-pressed="true"]{border-color:var(--lime);background:rgba(200,240,121,.12);color:var(--lime);box-shadow:inset 0 0 0 1px rgba(200,240,121,.25)}.model-choice:focus-visible{outline:2px solid #fff;outline-offset:2px}.model-note{margin:6px 0 0;color:#7d877d;font:9px/1.5 var(--mono)}
 #picker{display:none;margin-top:6px;padding-top:17px;border-top:1px solid var(--line)}.ptitle{margin:0 0 11px;color:#a8b2a7;text-align:center;font:9px var(--mono);letter-spacing:.15em;text-transform:uppercase}.btns{display:flex;gap:10px}.btn{flex:1;min-height:47px;padding:0 14px;border:1px solid var(--lime);border-radius:5px;background:var(--lime);color:#10150c;font:bold 10px var(--mono);letter-spacing:.1em;text-transform:uppercase;text-align:center;cursor:pointer;transition:background .16s ease,transform .16s ease,border-color .16s ease}.btn:hover:not(:disabled){background:#d9f9a0;transform:translateY(-1px)}.btn.ghost{background:transparent;color:var(--text);border-color:#445047}.btn.ghost:hover:not(:disabled){border-color:var(--lime);color:var(--lime)}.btn:focus-visible{outline:2px solid #fff;outline-offset:3px}.btn:disabled{opacity:.38;cursor:not-allowed;transform:none}
 #pro-dmem-card{margin-top:14px;padding:14px;border:1px solid rgba(228,201,111,.25);border-radius:6px;background:rgba(228,201,111,.045)}#pro-dmem-card[hidden]{display:none!important}.pro-dmem-kicker{margin:0 0 5px;color:var(--gold);font:8px var(--mono);letter-spacing:.12em;text-transform:uppercase}.pro-dmem-copy{margin:0;color:#a6afa4;font-size:10px;line-height:1.6}#pro-dmem-test-btn{width:100%;margin-top:11px;flex:none;border-color:rgba(228,201,111,.48);color:var(--gold)}#pro-dmem-test-btn:hover:not(:disabled){border-color:var(--gold);color:#f4df9b}
 #note{min-height:17px;margin:12px 0 0;text-align:center;color:#8e988d;font:9px var(--mono);letter-spacing:.02em}
@@ -80,13 +80,12 @@ h1{margin:0;font-size:clamp(48px,6.6vw,82px);line-height:.96;letter-spacing:-.06
         <div class="selected-value"><span class="field-label">SCELTO</span><span class="val" id="v-selected">—</span></div>
       </div>
       <div class="model-row" id="model-row">
-        <label class="field-label" for="console-model">MODELLO PS4 · DIAGNOSTICA 14.04</label>
-        <select id="console-model" name="console-model" aria-describedby="model-note">
-          <option value="" selected disabled>Seleziona modello</option>
-          <option value="fat">PS4 Fat</option>
-          <option value="slim">PS4 Slim</option>
-          <option value="pro">PS4 Pro</option>
-        </select>
+        <span class="field-label">MODELLO PS4 · SELEZIONA PER CONTINUARE</span>
+        <div class="model-choices" id="model-choices" role="group" aria-label="Seleziona il modello PS4">
+          <button class="model-choice" type="button" data-model="fat" aria-pressed="false">Fat</button>
+          <button class="model-choice" type="button" data-model="slim" aria-pressed="false">Slim</button>
+          <button class="model-choice" type="button" data-model="pro" aria-pressed="false">Pro</button>
+        </div>
         <p class="model-note" id="model-note">Su PS4 Pro 14.04 l’avvio GoldHEN include il test DMEM con conferma esplicita. PS4 Fat e Slim seguono il percorso normale.</p>
       </div>
       <p id="selection-note" class="selection-note dim" aria-live="polite">Il loader verifica la versione installata sulla console.</p>
@@ -189,36 +188,57 @@ h1{margin:0;font-size:clamp(48px,6.6vw,82px);line-height:.96;letter-spacing:-.06
     else if (savedFirmware && firmwareOptions.indexOf(savedFirmware) !== -1) fwSelect.value = savedFirmware;
 
     var modelRow = $("model-row");
-    var modelSelect = $("console-model");
+    var modelChoiceButtons = document.querySelectorAll(".model-choice");
+    var modelValues = ["fat", "slim", "pro"];
+    var selectedModel = "";
     var proDmemCard = $("pro-dmem-card");
     var proDmemTestBtn = $("pro-dmem-test-btn");
     function updateProDmemTest() {
         if (!proDmemCard) return;
         proDmemCard.hidden = !(key === "14.04" && supported
-          && fwSelect.value === "14.04" && modelSelect.value === "pro"
+          && fwSelect.value === "14.04" && selectedModel === "pro"
           && $("picker").style.display === "block");
     }
-    var modelValues = ["fat", "slim", "pro"];
     var savedModel = null;
     try { savedModel = localStorage.getItem("b33-goldhen-console-model"); } catch (e) {}
     var requestedModel = params.get("model");
-    if (modelValues.indexOf(requestedModel) !== -1) modelSelect.value = requestedModel;
-    else if (modelValues.indexOf(savedModel) !== -1) modelSelect.value = savedModel;
-    if (key === "14.04") modelRow.className = "model-row visible";
-    modelSelect.addEventListener("change", function () {
-        try { localStorage.setItem("b33-goldhen-console-model", modelSelect.value); } catch (e) {}
+    if (modelValues.indexOf(requestedModel) !== -1) selectedModel = requestedModel;
+    else if (modelValues.indexOf(savedModel) !== -1) selectedModel = savedModel;
+    function renderModelChoices() {
+        for (var mi = 0; mi < modelChoiceButtons.length; mi++) {
+            var choice = modelChoiceButtons[mi];
+            var active = choice.getAttribute("data-model") === selectedModel;
+            choice.setAttribute("aria-pressed", active ? "true" : "false");
+        }
+    }
+    function chooseModel(value) {
+        if (modelValues.indexOf(value) === -1) return;
+        selectedModel = value;
+        renderModelChoices();
+        try { localStorage.setItem("b33-goldhen-console-model", selectedModel); } catch (e) {}
         updateProDmemTest();
         updateFirmwareChoice();
-    }, false);
+    }
+    if (key === "14.04") modelRow.className = "model-row visible";
+    renderModelChoices();
+    for (var mc = 0; mc < modelChoiceButtons.length; mc++) {
+        modelChoiceButtons[mc].addEventListener("click", function () {
+            chooseModel(this.getAttribute("data-model"));
+        }, false);
+    }
 
     function updateFirmwareChoice() {
         var selected = fwSelect.value;
         updateProDmemTest();
         set("v-selected", selected || "—", selected ? "ok" : "dim");
         var mismatch = !!(key && supported && selected !== key);
+        var modelMissing = key === "14.04" && supported && !selectedModel;
         var hint = $("selection-note");
         if (mismatch) {
             hint.textContent = "La scelta non coincide con il firmware rilevato sulla console.";
+            hint.className = "selection-note warn";
+        } else if (modelMissing) {
+            hint.textContent = "Scegli Fat, Slim o Pro per abilitare l’avvio su firmware 14.04.";
             hint.className = "selection-note warn";
         } else if (key && selected === key) {
             hint.textContent = "La selezione coincide con il firmware rilevato.";
@@ -228,12 +248,13 @@ h1{margin:0;font-size:clamp(48px,6.6vw,82px);line-height:.96;letter-spacing:-.06
             hint.className = "selection-note dim";
         }
         var buttons = $("btn-container").querySelectorAll("button");
-        for (var i = 0; i < buttons.length; i++) buttons[i].disabled = mismatch;
+        for (var i = 0; i < buttons.length; i++) buttons[i].disabled = mismatch || modelMissing;
         if (buttons.length && buttons[0].textContent.indexOf("GoldHEN") === 0) {
-            buttons[0].textContent = key === "14.04" && modelSelect.value === "pro"
+            buttons[0].textContent = key === "14.04" && selectedModel === "pro"
               ? "GoldHEN · DMEM Pro" : "GoldHEN";
         }
         if (mismatch) setState("Firmware selezionato diverso", "warn");
+        else if (modelMissing) setState("Seleziona il modello PS4", "warn");
         else if (supported && $("picker").style.display === "block") setState("Pronto", "ok");
         try { localStorage.setItem("b33-goldhen-firmware", selected); } catch (e) {}
     }
@@ -247,10 +268,10 @@ h1{margin:0;font-size:clamp(48px,6.6vw,82px);line-height:.96;letter-spacing:-.06
         setState("Avvio del loader...", "warn");
         var options = new URLSearchParams(location.search || location.hash.slice(1));
         if (payload) options.set("payload", payload);
-        if (modelSelect.value) options.set("model", modelSelect.value);
+        if (selectedModel) options.set("model", selectedModel);
         else options.delete("model");
         var proDmemPath = payload === "goldhen" && key === "14.04"
-          && supported && fwSelect.value === "14.04" && modelSelect.value === "pro";
+          && supported && fwSelect.value === "14.04" && selectedModel === "pro";
         if (proDmemPath) options.set("pro_dmem_manual", "1");
         else options.delete("pro_dmem_manual");
         var query = options.toString();
@@ -259,7 +280,7 @@ h1{margin:0;font-size:clamp(48px,6.6vw,82px);line-height:.96;letter-spacing:-.06
 
     if (proDmemTestBtn) proDmemTestBtn.addEventListener("click", function () {
         if (!(key === "14.04" && supported && fwSelect.value === "14.04"
-              && modelSelect.value === "pro")) return;
+              && selectedModel === "pro")) return;
         setState("Avvio del test manuale DMEM Pro...", "warn");
         var options = new URLSearchParams(location.search || location.hash.slice(1));
         options.set("payload", "goldhen");
@@ -295,7 +316,7 @@ h1{margin:0;font-size:clamp(48px,6.6vw,82px);line-height:.96;letter-spacing:-.06
             /* ── GoldHEN (default, always focused first) ── */
             var btnGH = document.createElement("button");
             btnGH.className = "btn";
-            btnGH.textContent = key === "14.04" && modelSelect.value === "pro"
+            btnGH.textContent = key === "14.04" && selectedModel === "pro"
               ? "GoldHEN · DMEM Pro" : "GoldHEN";
             btnGH.setAttribute("tabindex", "1");
             btnGH.onclick = function () { go("goldhen"); };
@@ -315,7 +336,9 @@ h1{margin:0;font-size:clamp(48px,6.6vw,82px);line-height:.96;letter-spacing:-.06
              * Focus GoldHEN immediately. Pressing X on the PS4 controller
              * fires the focused button immediately.
              */
-            btnGH.focus();
+            if (key === "14.04" && supported && !selectedModel && modelChoiceButtons.length)
+                modelChoiceButtons[0].focus();
+            else btnGH.focus();
 
             var note = $("note");
             if (note) { note.textContent = ""; }
