@@ -495,45 +495,6 @@
       if (b >= RUNS[rj].lo && (b + n) <= (RUNS[rj].lo + RUNS[rj].n)) return true;
     return false;
   }
-  // Gate-region free map for the extended (Pro) planner. The old code asked
-  // ONE ioctl for the largest free run in 0x60000..0x300000, which on a PS4
-  // Pro returned 0x60000+704 and hid every other free run. Enumerate the whole
-  // gate range needed by q 0x01..0xff instead: 0x5f001 (q=1, bo=0) through
-  // 0x62fb5 (q=0xff, bo=52). Runs are found with the same largest-first
-  // bisection proven for the low DMEM map, and only when the primary search
-  // fails (so working Fat/Slim boots pay zero extra ioctls).
-  var GATE_RUNS = null;
-  function gateRuns(){
-    if (GATE_RUNS !== null) return GATE_RUNS;
-    GATE_RUNS = [];
-    var WLg = [[0x5F000, 0x63000]], guardg = 0;
-    while (WLg.length > 0 && guardg < 600 && GATE_RUNS.length < 128) {
-      guardg++;
-      var sg = WLg.pop();
-      if (sg[1] - sg[0] < 1) continue;
-      var sAg = paOf(sg[0]), eAg = paOf(sg[1]);
-      var qg = dq(sAg.lo, sAg.hi, eAg.lo, eAg.hi, 0x10000);
-      if (qg.rc !== 0 || qg.nblk === 0) continue;
-      if (qg.blk < sg[0] || (qg.blk + qg.nblk) > sg[1]) continue;
-      GATE_RUNS.push({ lo: qg.blk, n: qg.nblk, hi: qg.blk + qg.nblk - 1 });
-      WLg.push([sg[0], qg.blk]);
-      WLg.push([qg.blk + qg.nblk, sg[1]]);
-    }
-    GATE_RUNS.sort(function(a, b){ return a.lo - b.lo; });
-    r.E_gate_runs = { range: [h32(0x5F000), h32(0x63000)], ioctls: guardg,
-      n_runs: GATE_RUNS.length, runs: GATE_RUNS.map(function(x){
-        return { blk: h32(x.lo), nblk: x.n }; }),
-      truncated: GATE_RUNS.length >= 128 || guardg >= 600 };
-    CK("GATE-RUNS", GATE_RUNS.length + " runs in 0x5f000..0x62fff: "
-       + GATE_RUNS.map(function(x){ return h32(x.lo) + "+" + x.n; }).join(" "));
-    return GATE_RUNS;
-  }
-  function gateFree(b){
-    var gr = gateRuns();
-    for (var gi = 0; gi < gr.length; gi++)
-      if (b >= gr[gi].lo && b <= gr[gi].hi) return true;
-    return false;
-  }
 
   // ======= THE SWEEP SIZE IS ADAPTIVE, SO A REBOOT IS NEVER WASTED ========
   // Fire AA needs NEED consecutive free blocks, and NEED grows with the sweep:
@@ -791,84 +752,6 @@
         if (Z < 0) r.E_search.tried.push(h32(zc));
       }
     }
-    // ---- EXTENDED / PRO FALLBACK --------------------------------------
-    // The primary search above only offers q inside Q_LO..Q_HI derived from
-    // the single largest free gate run, and requires the gate block inside
-    // that run. A PS4 Pro boot reported free runs 0x43+29 and 0x1ae0+2656 on
-    // the low map and one gate run 0x60000..0x602bf: prime blocks for the
-    // proven-safe q window 0x41..0x7f DO exist (q=0x6b..0x7f, blocks
-    // 0x1ae0..0x1fff) but their Jg lands at 0x60a81..0x60fb5, outside the
-    // largest run. So only when the primary search found nothing, enumerate
-    // ALL gate runs in 0x5f000..0x63000 and search the real free map, trying
-    // the proven-safe q window first, then the structurally safe extended
-    // q 0x01..0x40 / 0x80..0xff. Every chosen plan still goes through the
-    // same live jFree confirmation and the same assertion gate below.
-    var _fbMode = null;
-    if (Z < 0) {
-      gateRuns();
-      var _fbSearch = function(qLoF, qHiF, tier){
-        for (var qf = qLoF; qf <= qHiF && Z < 0; qf++) {
-          var qBaseF = qf * 64;
-          for (var rf = 0; rf < RUNS.length && Z < 0; rf++) {
-            var rloF = RUNS[rf].lo, rhiF = RUNS[rf].lo + RUNS[rf].n - 1;
-            var bLoF = Math.max(0, Math.max(rloF - qBaseF, R0 - qBaseF));
-            var bHiF = Math.min(52, rhiF - 11 - qBaseF);
-            for (var bf = bLoF; bf <= bHiF && Z < 0; bf++) {
-              var zf = qBaseF + bf;
-              if (!rFree(zf, 12)) continue;
-              var jgf = (((0x17BF + qf) * 64) + bf + 1) >>> 0;
-              if (!gateFree(jgf)) continue;
-              if (!jFree(jgf)) continue;
-              var PWLf = Q_LO * 64, PWHf = Q_HI * 64 + 63;
-              var candRawF = [];
-              for (var crf = 0; crf < RUNS.length; crf++) {
-                candRawF.push(RUNS[crf].lo);
-                if (RUNS[crf].n > NEED)
-                  candRawF.push(RUNS[crf].lo + RUNS[crf].n - NEED);
-              }
-              candRawF.push(qf * 64 + 64);
-              var candF = [], candLateF = [];
-              for (var c1f = 0; c1f < candRawF.length; c1f++) {
-                var cvf = candRawF[c1f];
-                if (cvf < 0) continue;
-                var cvsF = (cvf < R0) ? R0 : cvf;
-                if ((cvsF + NEED) <= PWLf || cvsF > PWHf) candF.push(cvf);
-                else candLateF.push(cvf);
-              }
-              for (var c2f = 0; c2f < candLateF.length; c2f++)
-                candF.push(candLateF[c2f]);
-              for (var cif = 0; cif < candF.length && Z < 0; cif++) {
-                var o0f = candF[cif];
-                if (o0f < 0) continue;
-                if (o0f < R0) o0f = R0;
-                if (!((o0f + NEED) <= zf || o0f > (zf + 11))) continue;
-                if (!rFree(o0f, NEED)) continue;
-                r.E_search.chosen = { q: h32(qf), Z: h32(zf), bit_off: bf,
-                  ORD0: h32(o0f), Vord_end: h32(o0f + NORD - 1),
-                  Jw: h32(o0f + NORD), prime_bit: (zf + 9) & 63,
-                  oob_bit: (zf + 1) & 63, Jgate: h32(jgf),
-                  tier: tier,
-                  from: ((o0f + NEED) <= PWLf || o0f > PWHf)
-                    ? ("fallback " + tier + " outside original prime window")
-                    : ("fallback " + tier + " inside original prime window") };
-                q = qf; Z = zf; ORD0 = o0f; _fbMode = tier;
-              }
-            }
-          }
-        }
-      };
-      _fbSearch(0x41, 0x7F, "q0x41-0x7f");
-      if (Z < 0) {
-        _fbSearch(0x01, 0x40, "q0x01-0x40");
-        if (Z < 0) _fbSearch(0x80, 0xFF, "q0x80-0xff");
-      }
-      if (Z >= 0) {
-        r.E_search.mode = "fallback-" + _fbMode;
-        CK("PLAN-FALLBACK", "q=" + h32(q) + " Z=" + h32(Z) + " ORD0="
-           + h32(ORD0) + " Jgate=" + r.E_search.chosen.Jgate
-           + " tier=" + _fbMode);
-      }
-    }
     PLANTRY.push({ nsweep: NSWEEP, spacing: h32(SPACING),
       spacing_mib: SPACING / 1048576, descstep: DESCSTEP,
       need: NEED, nord: NORD, ndesc: NDESC_PLAN, kmax: KMAX_FORGE,
@@ -917,9 +800,7 @@
       if (!((ORD0 + NEED) <= zc2 || ORD0 > (zc2 + 11))) continue; // no overlap
       if (!rFree(zc2, 12)) continue;
       var jg2 = (idxA * 64 + ((zc2 + 1) & 63)) >>> 0;
-      if (r.E_search.mode) {
-        if (!gateFree(jg2)) continue;
-      } else if (GRUN !== null && (jg2 < GRUN.lo || jg2 > GRUN.hi)) continue;
+      if (GRUN !== null && (jg2 < GRUN.lo || jg2 > GRUN.hi)) continue;
       var gf2 = jFree(jg2);
       r.E_gate_search.n_tried++;
       if (r.E_gate_search.tried.length < 64)
@@ -996,8 +877,7 @@
     idxA: Z < 0 ? null : h32(idxA),
     q_window: h32(Q_LO) + ".." + h32(Q_HI) + " (derived: idxA>>6 == 0x60 keeps "
               + "the gate's lvl1 at A+0x10578, and q>>6 == 1 keeps V's bitmap-A "
-              + "lvl1 at qword 0x1001 bit 1 -- both as in every proven fire)"
-              + (r.E_search.mode ? ("; chosen via " + r.E_search.mode) : ""),
+              + "lvl1 at qword 0x1001 bit 1 -- both as in every proven fire)",
     search: r.E_search, live_free_confirmed: r.E_live_free_confirm,
     NEED_blocks: NEED,
     ORD0: Z < 0 ? null : h32(ORD0),
@@ -1013,18 +893,9 @@
       destructor_ignores_activeB: "82627dea reads only pool+0x48 and pool+0x4C" },
     pairs: PR, gates_free: gFree + "/" + NP,
     f1_window:      Z >= 0,
-    f2_island:      Z >= 0 && q >= 1 && q <= 0xFFF
-                    && idxA >= 0x17C0 && idxA <= 0x27BE
-                    && (0x70 + q * 8 + 8) <= 0x8070,
-    f2_gate_lvl1_path: Z >= 0
-                    && (0x8278 + (0x1000 + (idxA >>> 6)) * 8) >= 0x10480
-                    && (0x8278 + (0x1000 + (idxA >>> 6)) * 8) < 0x14000
-                    && (idxA >>> 12) < 64
-                    && (0x8278 + 0x1040 * 8) < 0x10480,
-    f2_vtree_path:  Z >= 0 && q >= 1 && q <= 0xFFF
-                    && (0x1000 + (q >>> 6)) <= 0x103F
-                    && (q >>> 6) < 64,
-    f2_proven_path: Z >= 0 && (idxA >>> 6) === 0x60 && (q >>> 6) === 1,
+    f2_island:      Z >= 0 && idxA <= IDX_CEIL && idxA >= IDX_FLOOR,
+    f2_gate_lvl1_path: Z >= 0 && (idxA >>> 6) === 0x60,
+    f2_vtree_path:     Z >= 0 && (q >>> 6) === 1,
     f2_path_detail: Z < 0 ? null
       : ("gate lvl1 -> A+0x" + (0x8278 + (0x1000 + (idxA >>> 6)) * 8).toString(16)
          + ", gate lvl2 -> A+0x" + (0x8278 + 0x1040 * 8).toString(16)
