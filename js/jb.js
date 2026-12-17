@@ -62,6 +62,25 @@ const SHOW_LOG = params.get("log") === "1";
 if (SHOW_LOG && document.body) document.body.className = "log";
 function finishUI(ok) {
   if (SHOW_LOG || !document.body) return;
+  if (!ok) {
+    const manualDmemSkipped = lines.some((line) =>
+      line.indexOf("PRO-DMEM-MANUAL-SKIP") !== -1,
+    );
+    const dmemPlanMissing = lines.some((line) =>
+      line.indexOf("PLAN-NONE") !== -1,
+    );
+    const msg = document.getElementById("msg");
+    if (msg && manualDmemSkipped && dmemPlanMissing) {
+      msg.textContent =
+        "PS4 Pro 14.04: nessun piano DMEM sicuro per questo avvio. Nessuna memoria è stata liberata; consulta il log tecnico.";
+    } else if (msg && dmemPlanMissing) {
+      msg.textContent =
+        "Avvio interrotto: la mappa DMEM non è compatibile con il piano disponibile. Consulta il log tecnico prima di riprovare.";
+    } else if (msg) {
+      msg.textContent =
+        "Avvio non riuscito. Consulta il log tecnico per conoscere il motivo prima di riprovare.";
+    }
+  }
   document.body.className = ok ? "done" : "fail";
 }
 /* mark() posts every line with an XMLHttpRequest, which on this console is
