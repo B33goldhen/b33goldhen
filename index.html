@@ -87,7 +87,7 @@ h1{margin:0;font-size:clamp(48px,6.6vw,82px);line-height:.96;letter-spacing:-.06
           <option value="slim">PS4 Slim</option>
           <option value="pro">PS4 Pro</option>
         </select>
-        <p class="model-note" id="model-note">Per i test PS4 Pro, scegli PS4 Pro: il modello entra nei log e non cambia l’exploit.</p>
+        <p class="model-note" id="model-note">Su PS4 Pro 14.04 l’avvio GoldHEN include il test DMEM con conferma esplicita. PS4 Fat e Slim seguono il percorso normale.</p>
       </div>
       <p id="selection-note" class="selection-note dim" aria-live="polite">Il loader verifica la versione installata sulla console.</p>
 
@@ -96,9 +96,9 @@ h1{margin:0;font-size:clamp(48px,6.6vw,82px);line-height:.96;letter-spacing:-.06
         <div class="btns" id="btn-container"></div>
       </div>
       <div id="pro-dmem-card" hidden>
-        <p class="pro-dmem-kicker">Test manuale · PS4 Pro · firmware 14.04</p>
-        <p class="pro-dmem-copy">Test sperimentale DMEM: se confermato, può tentare il rilascio di fino a 12 blocchi da 64 KiB che potrebbero essere usati da un altro processo. Può interrompere video o browser e richiedere il riavvio. La catena GoldHEN prosegue solo se la mappa risultante supera i controlli.</p>
-        <button id="pro-dmem-test-btn" class="btn ghost" type="button">Avvia test manuale DMEM Pro</button>
+        <p class="pro-dmem-kicker">Percorso PS4 Pro · firmware 14.04</p>
+        <p class="pro-dmem-copy">GoldHEN usa il test DMEM Pro. Se viene trovato un candidato, prima di liberare fino a 12 blocchi da 64 KiB che potrebbero appartenere a un altro processo, il loader mostra l’intervallo preciso e chiede conferma. Il test può interrompere video o browser e richiedere il riavvio; se confermato, GoldHEN prosegue solo dopo i controlli della mappa.</p>
+        <button id="pro-dmem-test-btn" class="btn ghost" type="button">Avvia con log dettagliato</button>
       </div>
       <div id="note" aria-live="polite"></div>
     </section>
@@ -208,6 +208,7 @@ h1{margin:0;font-size:clamp(48px,6.6vw,82px);line-height:.96;letter-spacing:-.06
     modelSelect.addEventListener("change", function () {
         try { localStorage.setItem("b33-goldhen-console-model", modelSelect.value); } catch (e) {}
         updateProDmemTest();
+        updateFirmwareChoice();
     }, false);
 
     function updateFirmwareChoice() {
@@ -228,6 +229,10 @@ h1{margin:0;font-size:clamp(48px,6.6vw,82px);line-height:.96;letter-spacing:-.06
         }
         var buttons = $("btn-container").querySelectorAll("button");
         for (var i = 0; i < buttons.length; i++) buttons[i].disabled = mismatch;
+        if (buttons.length && buttons[0].textContent.indexOf("GoldHEN") === 0) {
+            buttons[0].textContent = key === "14.04" && modelSelect.value === "pro"
+              ? "GoldHEN · DMEM Pro" : "GoldHEN";
+        }
         if (mismatch) setState("Firmware selezionato diverso", "warn");
         else if (supported && $("picker").style.display === "block") setState("Pronto", "ok");
         try { localStorage.setItem("b33-goldhen-firmware", selected); } catch (e) {}
@@ -244,6 +249,10 @@ h1{margin:0;font-size:clamp(48px,6.6vw,82px);line-height:.96;letter-spacing:-.06
         if (payload) options.set("payload", payload);
         if (modelSelect.value) options.set("model", modelSelect.value);
         else options.delete("model");
+        var proDmemPath = payload === "goldhen" && key === "14.04"
+          && supported && fwSelect.value === "14.04" && modelSelect.value === "pro";
+        if (proDmemPath) options.set("pro_dmem_manual", "1");
+        else options.delete("pro_dmem_manual");
         var query = options.toString();
         location.replace("load.html" + (query ? "#" + query : ""));
     }
@@ -286,7 +295,8 @@ h1{margin:0;font-size:clamp(48px,6.6vw,82px);line-height:.96;letter-spacing:-.06
             /* ── GoldHEN (default, always focused first) ── */
             var btnGH = document.createElement("button");
             btnGH.className = "btn";
-            btnGH.textContent = "GoldHEN";
+            btnGH.textContent = key === "14.04" && modelSelect.value === "pro"
+              ? "GoldHEN · DMEM Pro" : "GoldHEN";
             btnGH.setAttribute("tabindex", "1");
             btnGH.onclick = function () { go("goldhen"); };
 

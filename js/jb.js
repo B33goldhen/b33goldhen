@@ -69,6 +69,9 @@ function finishUI(ok) {
     const dmemPlanMissing = lines.some((line) =>
       line.indexOf("PLAN-NONE") !== -1,
     );
+    const webkitCoreFailed = lines.some((line) =>
+      line.indexOf("CORE-GIVE-UP") !== -1 || line.indexOf("STEP4D-FAILED") !== -1,
+    );
     const msg = document.getElementById("msg");
     if (msg && manualDmemSkipped && dmemPlanMissing) {
       msg.textContent =
@@ -76,6 +79,9 @@ function finishUI(ok) {
     } else if (msg && dmemPlanMissing) {
       msg.textContent =
         "Avvio interrotto: la mappa DMEM non è compatibile con il piano disponibile. Consulta il log tecnico prima di riprovare.";
+    } else if (msg && webkitCoreFailed) {
+      msg.textContent =
+        "Avvio interrotto nella fase WebKit: il controllo iniziale non è riuscito dopo i tentativi disponibili. Il test DMEM non è stato raggiunto; consulta il log tecnico.";
     } else if (msg) {
       msg.textContent =
         "Avvio non riuscito. Consulta il log tecnico per conoscere il motivo prima di riprovare.";
