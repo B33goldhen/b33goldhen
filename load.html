@@ -51,7 +51,7 @@
       var urlParams = new URLSearchParams(rawQuery);
       var payload = urlParams.get("payload");
       if (payload === "hen" || payload === "goldhen") window.selectedPayload = payload;
-      var consoleModelLabels = { pro: "PS4 Pro", slim: "PS4 Slim", fat: "PS4 Fat", unknown: "Non lo so" };
+      var consoleModelLabels = { pro: "PS4 Pro", slim: "PS4 Slim", fat: "PS4 Fat" };
       var consoleModel = consoleModelLabels[urlParams.get("model")] || "Non indicato";
       var proDmemManualRequested = urlParams.get("pro_dmem_manual") === "1";
       var fwMatch = /PlayStation\s+4[\/ ](\d+)\.(\d+)/.exec(navigator.userAgent);
