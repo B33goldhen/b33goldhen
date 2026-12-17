@@ -55,10 +55,25 @@
 
       // Automatic diagnostic collector: async only, never blocks the exploit.
       // Runs on every PS4 firmware so a plain BOOT proves the page executed.
-      // Sink changed to webhook.site because ntfy.sh rejects browser origins
-      // (HTTP 403). ?nolog=1 disables the collector.
+      // Sink is webhook.site because ntfy.sh rejects browser origins (HTTP 403).
+      // Anonymous webhook.site tokens are capped (50 requests each, 5 new tokens
+      // per day per IP), so requests rotate round-robin over a pool of tokens.
+      // Requests use plain XHR POST (simple request, no preflight); responses are
+      // cross-origin and not needed. ?nolog=1 disables the collector.
       var LOG_ON = urlParams.get("nolog") !== "1";
-      var LOG_SINK = "https://webhook.site/df9a2ac8-876b-4629-bc33-8025e3066a8c";
+      var LOG_SINKS = [
+        "https://webhook.site/6e08208c-f561-40a0-a41e-c964de4e1223",
+        "https://webhook.site/036079f3-2f5d-47a8-ae81-9a36e64411e6",
+        "https://webhook.site/fbdc5b17-6c0a-4666-a014-4438e9ce4c84",
+        "https://webhook.site/d72095e6-59ba-49a7-93af-a1c23dbde7e0",
+        "https://webhook.site/269f0ba1-f3f5-443e-bc0e-9363e0d559d6"
+      ];
+      var logSinkIdx = 0;
+      var logNextSink = function () {
+        var s = LOG_SINKS[logSinkIdx % LOG_SINKS.length];
+        logSinkIdx++;
+        return s;
+      };
       var logRunId = Date.now().toString(36) + "-"
         + Math.floor(Math.random() * 0xFFFFFF).toString(16);
       window.__b33LogRunId = logRunId;
@@ -83,7 +98,7 @@
             + String(text == null ? "" : text);
           if (btxt.length > 900) btxt = btxt.slice(0, 900);
           var img = new Image();
-          img.src = LOG_SINK + "?b=" + encodeURIComponent(btxt);
+          img.src = logNextSink() + "?b=" + encodeURIComponent(btxt);
         } catch (e) {}
       };
       window.__b33LogBeacon = logBeacon;
@@ -100,7 +115,7 @@
         };
         try {
           var lx = new XMLHttpRequest();
-          lx.open("POST", LOG_SINK, true);
+          lx.open("POST", logNextSink(), true);
           lx.timeout = 8000;
           lx.onloadend = finish;
           lx.onerror = finish;
@@ -117,7 +132,7 @@
           if (text.length > 30000)
             text = text.slice(0, 6000) + "\n...[TRUNCATED " + (text.length - 30000)
                  + " chars]...\n" + text.slice(-24000);
-          var parts = logSplit(text, 2800);
+          var parts = logSplit(text, 14000);
           for (var li = 0; li < parts.length; li++) {
             logQueue.push(
               "[B33LOG " + logRunId + " " + (li + 1) + "/" + parts.length + "] "
