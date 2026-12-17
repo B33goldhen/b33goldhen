@@ -1014,6 +1014,58 @@
        + " -> serve " + r.E_plan_impossible.gate_serves_prime_qwords
        + "; intersection " + r.E_plan_impossible.intersection
        + " -- no valid q on this DMEM map, reboot/close the game");
+
+    // ---- PRO GEOMETRY DIAGNOSTIC (read-only; never arms a plan) --------
+    // For prime leaf q and a free gate qword g, the OOB leaf lands correctly
+    // only when A->V = 0x8208 + 8*(g-q). A blockpool object is 0x10480 bytes,
+    // rounded to a 0x14000 KVA allocation; its base is 0x4000-page aligned.
+    // This checks the actual distance demanded by this boot's map against
+    // those allocator constraints, rather than trying an unsafe guessed idx.
+    var _geom = { prime_qwords: _fmtQ(_pq.slice()), gate_qwords: _fmtQ(_gq.slice()),
+      min_A_to_V: h32(0x14000), page_alignment: h32(0x4000),
+      exact_page_aligned: [], supported_pool_strides: [], nearest: null };
+    var _dMin = 0x7FFFFFFF, _dMax = 0, _nearErr = 0x7FFFFFFF;
+    for (var _gqi = 0; _gqi < _gq.length; _gqi++) {
+      for (var _pqi = 0; _pqi < _pq.length; _pqi++) {
+        var _gval = _gq[_gqi], _pval = _pq[_pqi];
+        var _needD = 0x8208 + 8 * (_gval - _pval);
+        if (_needD < _dMin) _dMin = _needD;
+        if (_needD > _dMax) _dMax = _needD;
+        if (_needD >= 0x14000 && (_needD % 0x4000) === 0) {
+          _geom.exact_page_aligned.push({ q: h32(_pval), gate_qword: h32(_gval),
+            A_to_V: h32(_needD) });
+          if ((_needD % 0x14000) === 0 && _needD <= 0x14000 * MAX_SLABS)
+            _geom.supported_pool_strides.push({ q: h32(_pval), gate_qword: h32(_gval),
+              slabs: _needD / 0x14000, A_to_V: h32(_needD) });
+        }
+        var _floorD = Math.floor(_needD / 0x4000) * 0x4000;
+        var _ceilD = Math.ceil(_needD / 0x4000) * 0x4000;
+        var _legalDs = [Math.max(0x14000, _floorD), Math.max(0x14000, _ceilD)];
+        for (var _di = 0; _di < _legalDs.length; _di++) {
+          var _errD = Math.abs(_legalDs[_di] - _needD);
+          if (_errD < _nearErr) {
+            _nearErr = _errD;
+            _geom.nearest = { q: h32(_pval), gate_qword: h32(_gval),
+              required_A_to_V: h32(_needD), nearest_page_aligned: h32(_legalDs[_di]),
+              delta: h32(_errD) };
+          }
+        }
+      }
+    }
+    _geom.required_A_to_V_range = _dMin === 0x7FFFFFFF ? null
+      : [h32(_dMin), h32(_dMax)];
+    _geom.has_page_aligned_geometry = _geom.exact_page_aligned.length > 0;
+    _geom.has_current_pool_geometry = _geom.supported_pool_strides.length > 0;
+    r.E_pro_geometry = _geom;
+    CK("PRO-GEOMETRY", "required A->V="
+       + (_geom.required_A_to_V_range ? _geom.required_A_to_V_range.join("..") : "none")
+       + "; min=0x14000 page=0x4000; exact page-aligned="
+       + _geom.exact_page_aligned.length + "; supported pool strides="
+       + _geom.supported_pool_strides.length + "; nearest="
+       + (_geom.nearest ? ("q=" + _geom.nearest.q + " gate=" + _geom.nearest.gate_qword
+          + " need=" + _geom.nearest.required_A_to_V
+          + " aligned=" + _geom.nearest.nearest_page_aligned
+          + " delta=" + _geom.nearest.delta) : "none"));
   }
   // ---- and now confirm the winner LIVE, the same ioctl count the proven
   // fires already ran: the enumerated runs decided the search, the device
