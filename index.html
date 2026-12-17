@@ -266,6 +266,7 @@ h1{margin:0;font-size:clamp(48px,6.6vw,82px);line-height:.96;letter-spacing:-.06
 
     function go(payload) {
         setState("Avvio del loader...", "warn");
+        try { localStorage.removeItem("b33-goldhen-launch-status"); } catch (e) {}
         var options = new URLSearchParams(location.search || location.hash.slice(1));
         if (payload) options.set("payload", payload);
         if (selectedModel) options.set("model", selectedModel);
@@ -281,6 +282,7 @@ h1{margin:0;font-size:clamp(48px,6.6vw,82px);line-height:.96;letter-spacing:-.06
     if (proDmemTestBtn) proDmemTestBtn.addEventListener("click", function () {
         if (!(key === "14.04" && supported && fwSelect.value === "14.04"
               && selectedModel === "pro")) return;
+        try { localStorage.removeItem("b33-goldhen-launch-status"); } catch (e) {}
         setState("Avvio del test manuale DMEM Pro...", "warn");
         var options = new URLSearchParams(location.search || location.hash.slice(1));
         options.set("payload", "goldhen");

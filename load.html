@@ -56,6 +56,31 @@
       if (payload === "hen" || payload === "goldhen") window.selectedPayload = payload;
       var consoleModelLabels = { pro: "PS4 Pro", slim: "PS4 Slim", fat: "PS4 Fat" };
       var consoleModel = consoleModelLabels[urlParams.get("model")] || "Non indicato";
+      var launchRecovery = null;
+      try {
+        var storedLaunch = localStorage.getItem("b33-goldhen-launch-status");
+        if (storedLaunch) {
+          var parsedLaunch = JSON.parse(storedLaunch);
+          var launchAge = Date.now() - Number(parsedLaunch.time);
+          if ((parsedLaunch.state === "started" || parsedLaunch.state === "launching")
+              && launchAge >= 0 && launchAge < 600000) {
+            launchRecovery = parsedLaunch;
+          }
+          localStorage.removeItem("b33-goldhen-launch-status");
+        }
+      } catch (e) { }
+      if (launchRecovery) {
+        window.__b33RecentLaunch = true;
+        document.body.className = "done";
+        var recoveredPayload = launchRecovery.payload === "hen" ? "HEN" : "GoldHEN";
+        document.getElementById("success-label").textContent =
+          launchRecovery.state === "started"
+            ? recoveredPayload + " avviato con successo" : "Avvio " + recoveredPayload + " in corso";
+        document.getElementById("success-sub").textContent =
+          launchRecovery.state === "started"
+            ? "B33 " + recoveredPayload.toUpperCase() + " · CONSOLE PRONTA"
+            : "B33 " + recoveredPayload.toUpperCase() + " · BROWSER RIAVVIATO DURANTE IL LANCIO";
+      }
       var fwMatch = /PlayStation\s+4[\/ ](\d+)\.(\d+)/.exec(navigator.userAgent);
       var proDmemManualExplicit = urlParams.get("pro_dmem_manual") === "1";
       var proDmemManualAuto = urlParams.get("model") === "pro"
@@ -327,6 +352,14 @@
         }
       }
     </script>
-    <script type="module" src="./js/jb.js" onerror="loaderError()"></script>
+    <script>
+      if (!window.__b33RecentLaunch) {
+        var jbModuleScript = document.createElement("script");
+        jbModuleScript.type = "module";
+        jbModuleScript.src = "./js/jb.js";
+        jbModuleScript.onerror = loaderError;
+        document.body.appendChild(jbModuleScript);
+      }
+    </script>
   </body>
 </html>

@@ -60,17 +60,38 @@ function terse(s) {
 
 const SHOW_LOG = params.get("log") === "1";
 if (SHOW_LOG && document.body) document.body.className = "log";
+function recentPayloadLaunch() {
+  try {
+    const saved = JSON.parse(localStorage.getItem("b33-goldhen-launch-status") || "null");
+    const age = saved ? Date.now() - Number(saved.time) : -1;
+    if (saved && saved.state === "started" && age >= 0 && age < 600000 &&
+        (saved.payload === "hen" || saved.payload === "goldhen")) return saved;
+  } catch (e) {}
+  return null;
+}
 function finishUI(ok) {
   if (!document.body) return;
+  const confirmedLaunch = !ok ? recentPayloadLaunch() : null;
+  if (confirmedLaunch) ok = true;
   const result = document.getElementById("result");
   if (SHOW_LOG) {
     if (result) {
+      const payloadName = (confirmedLaunch ? confirmedLaunch.payload : window.selectedPayload) === "hen"
+        ? "HEN" : "GoldHEN";
       result.textContent = ok
-        ? "Avvio completato · GoldHEN avviato con successo"
+        ? "Avvio completato · " + payloadName + " avviato con successo"
         : "Avvio non completato · consulta il log per il punto di arresto";
       result.className = ok ? "ok" : "bad";
     }
     return;
+  }
+  if (ok) {
+    const successLabel = document.getElementById("success-label");
+    if (successLabel) {
+      successLabel.textContent =
+        (window.selectedPayload === "hen" ? "HEN" : "GoldHEN")
+        + " avviato con successo";
+    }
   }
   if (!ok) {
     const manualDmemSkipped = lines.some((line) =>

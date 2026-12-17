@@ -269,14 +269,31 @@
     if (pb !== 0x55 && pb !== 0xf3)
       return "pthread_create prologue 0x" + hx2(pb) + " -- refusing";
     var hbuf = alloc(64); hbuf.u8.fill(0);
+    var launchStatusKey = "b33-goldhen-launch-status";
+    var launchAt = Date.now();
+    try {
+      localStorage.setItem(launchStatusKey, JSON.stringify({
+        state: "launching", time: launchAt, payload: H.kind
+      }));
+    } catch (e) { }
     var rc = callAddr(pthr, hbuf.addr, new int64(0, 0),
                       H.map, new int64(0, 0)).i32 | 0;
     var handle = new int64(hbuf.dv.getUint32(0, true),
                            hbuf.dv.getUint32(4, true));
     H.started = (rc === 0);
+    try {
+      if (H.started) {
+        localStorage.setItem(launchStatusKey, JSON.stringify({
+          state: "started", time: Date.now(), payload: H.kind
+        }));
+      } else {
+        localStorage.removeItem(launchStatusKey);
+      }
+    } catch (e) { }
     L("GO", "pthread_create @" + pthr + " prologue 0x" + hx2(pb)
       + " rc " + rc + " handle " + handle + " entry 0x"
-      + H.entry.toString(16) + " STARTED=" + H.started);
+      + H.entry.toString(16) + " STARTED=" + H.started
+      + " recovery-marker=" + (H.started ? "saved" : "cleared"));
     return JSON.stringify({ step: "go", rc: rc, handle: String(handle),
       pthread: String(pthr), entry: "0x" + H.entry.toString(16),
       started: H.started, errno: rc ? E() : 0 });
