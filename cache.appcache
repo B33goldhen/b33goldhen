@@ -1,5 +1,5 @@
 ﻿CACHE MANIFEST
-# B33 GOLDHEN UI refresh (rev 15 - diagnostics collector token pool + 14k log chunks)
+# B33 GOLDHEN UI refresh (rev 16 - diagnostics collector on dual ntfy instances, 3200-char chunks)
 
 ./
 index.html
