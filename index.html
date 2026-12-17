@@ -80,13 +80,13 @@ h1{margin:0;font-size:clamp(48px,6.6vw,82px);line-height:.96;letter-spacing:-.06
         <div class="selected-value"><span class="field-label">SCELTO</span><span class="val" id="v-selected">—</span></div>
       </div>
       <div class="model-row" id="model-row">
-        <span class="field-label">MODELLO PS4 · SELEZIONA PER CONTINUARE</span>
+        <span class="field-label">MODELLO PS4</span>
         <div class="model-choices" id="model-choices" role="group" aria-label="Seleziona il modello PS4">
           <button class="model-choice" type="button" data-model="fat" aria-pressed="false">Fat</button>
           <button class="model-choice" type="button" data-model="slim" aria-pressed="false">Slim</button>
           <button class="model-choice" type="button" data-model="pro" aria-pressed="false">Pro</button>
         </div>
-        <p class="model-note" id="model-note">Su PS4 Pro 14.04 l’avvio GoldHEN include il test DMEM con conferma esplicita. PS4 Fat e Slim seguono il percorso normale.</p>
+        <p class="model-note" id="model-note">Seleziona Fat, Slim o Pro. Su PS4 Pro 14.04 GoldHEN usa il percorso DMEM con conferma esplicita.</p>
       </div>
       <p id="selection-note" class="selection-note dim" aria-live="polite">Il loader verifica la versione installata sulla console.</p>
 
@@ -219,7 +219,7 @@ h1{margin:0;font-size:clamp(48px,6.6vw,82px);line-height:.96;letter-spacing:-.06
         updateProDmemTest();
         updateFirmwareChoice();
     }
-    if (key === "14.04") modelRow.className = "model-row visible";
+    if (key) modelRow.className = "model-row visible";
     renderModelChoices();
     for (var mc = 0; mc < modelChoiceButtons.length; mc++) {
         modelChoiceButtons[mc].addEventListener("click", function () {
