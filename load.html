@@ -53,7 +53,12 @@
       if (payload === "hen" || payload === "goldhen") window.selectedPayload = payload;
       var consoleModelLabels = { pro: "PS4 Pro", slim: "PS4 Slim", fat: "PS4 Fat", unknown: "Non lo so" };
       var consoleModel = consoleModelLabels[urlParams.get("model")] || "Non indicato";
+      var proDmemManualRequested = urlParams.get("pro_dmem_manual") === "1";
       var fwMatch = /PlayStation\s+4[\/ ](\d+)\.(\d+)/.exec(navigator.userAgent);
+      if (proDmemManualRequested) {
+        document.getElementById("loader-hint").textContent =
+          "TEST DMEM PRO · nessuna memoria verrà liberata senza conferma esplicita";
+      }
 
       // Automatic diagnostic collector: async only, never blocks the exploit.
       // Runs on every PS4 firmware so a plain BOOT proves the page executed.
@@ -150,6 +155,7 @@
         logEnqueue("BOOT", "UA: " + navigator.userAgent
           + "\nURL: " + location.pathname
           + "\nConsole model (manual): " + consoleModel
+          + "\nPro DMEM manual test requested: " + (proDmemManualRequested ? "1" : "0")
           + "\nPayload: " + (payload || "default")
           + "\nOnline: " + (navigator.onLine === false ? "0" : "1"));
         logBeacon("BOOT-BEACON", "UA: " + navigator.userAgent

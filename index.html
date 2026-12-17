@@ -22,6 +22,7 @@ h1{margin:0;font-size:clamp(48px,6.6vw,82px);line-height:.96;letter-spacing:-.06
 .firmware-row{display:flex;align-items:flex-end;justify-content:space-between;gap:15px;margin-top:3px}.field-label{display:block;margin-bottom:8px;color:#8d978d;font-size:8px}.firmware-select-wrap{position:relative;max-width:185px;width:48%}.firmware-select-wrap:after{content:"⌄";position:absolute;right:13px;top:7px;color:var(--lime);font-size:18px;pointer-events:none}select{appearance:none;width:100%;height:43px;padding:0 34px 0 12px;background:#0d120e;border:1px solid rgba(200,240,121,.28);border-radius:5px;color:var(--text);font:13px var(--mono);outline:none}select:focus{border-color:var(--lime);box-shadow:0 0 0 3px rgba(200,240,121,.12)}select option{background:#121812;color:var(--text)}.selected-value{text-align:right}.selected-value .val{font-size:13px;color:var(--lime)}.selection-note{min-height:17px;margin:8px 0 15px;font:9px var(--mono);letter-spacing:.015em}.selection-note.ok{color:#a7d969}.selection-note.warn{color:var(--gold)}.selection-note.dim{color:#697469}
 .model-row{display:none;margin:13px 0 0}.model-row.visible{display:block}.model-row select{max-width:100%}.model-note{margin:6px 0 0;color:#7d877d;font:9px/1.5 var(--mono)}
 #picker{display:none;margin-top:6px;padding-top:17px;border-top:1px solid var(--line)}.ptitle{margin:0 0 11px;color:#a8b2a7;text-align:center;font:9px var(--mono);letter-spacing:.15em;text-transform:uppercase}.btns{display:flex;gap:10px}.btn{flex:1;min-height:47px;padding:0 14px;border:1px solid var(--lime);border-radius:5px;background:var(--lime);color:#10150c;font:bold 10px var(--mono);letter-spacing:.1em;text-transform:uppercase;text-align:center;cursor:pointer;transition:background .16s ease,transform .16s ease,border-color .16s ease}.btn:hover:not(:disabled){background:#d9f9a0;transform:translateY(-1px)}.btn.ghost{background:transparent;color:var(--text);border-color:#445047}.btn.ghost:hover:not(:disabled){border-color:var(--lime);color:var(--lime)}.btn:focus-visible{outline:2px solid #fff;outline-offset:3px}.btn:disabled{opacity:.38;cursor:not-allowed;transform:none}
+#pro-dmem-card{margin-top:14px;padding:14px;border:1px solid rgba(228,201,111,.25);border-radius:6px;background:rgba(228,201,111,.045)}#pro-dmem-card[hidden]{display:none!important}.pro-dmem-kicker{margin:0 0 5px;color:var(--gold);font:8px var(--mono);letter-spacing:.12em;text-transform:uppercase}.pro-dmem-copy{margin:0;color:#a6afa4;font-size:10px;line-height:1.6}#pro-dmem-test-btn{width:100%;margin-top:11px;flex:none;border-color:rgba(228,201,111,.48);color:var(--gold)}#pro-dmem-test-btn:hover:not(:disabled){border-color:var(--gold);color:#f4df9b}
 #note{min-height:17px;margin:12px 0 0;text-align:center;color:#8e988d;font:9px var(--mono);letter-spacing:.02em}
 .info-strip{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid rgba(255,255,255,.075);border-bottom:1px solid rgba(255,255,255,.075)}.info-item{display:flex;gap:13px;align-items:flex-start;padding:21px 20px;border-right:1px solid rgba(255,255,255,.075)}.info-item:first-child{padding-left:0}.info-item:last-child{padding-right:0;border-right:0}.info-num{color:#687368;font:8px var(--mono);padding-top:2px}.info-icon{color:var(--lime);font-size:15px;line-height:1}.info-item h3{margin:0 0 5px;font-size:11px;font-weight:550}.info-item p{margin:0;color:#879188;font-size:10px;line-height:1.55}
 .notice{margin:25px 0 28px;padding:16px 18px;display:grid;grid-template-columns:23px 1fr auto;align-items:center;gap:12px;border:1px solid rgba(228,201,111,.18);border-radius:7px;background:rgba(228,201,111,.035)}.notice-icon{width:19px;height:19px;display:grid;place-items:center;border:1px solid rgba(228,201,111,.45);border-radius:50%;color:var(--gold);font:11px Georgia,serif}.notice p{margin:0;color:#9ba397;font-size:10px;line-height:1.65}.notice a{color:#cdd4c7;font:8px var(--mono);letter-spacing:.08em;white-space:nowrap}.notice a span{color:var(--gold)}
@@ -94,6 +95,11 @@ h1{margin:0;font-size:clamp(48px,6.6vw,82px);line-height:.96;letter-spacing:-.06
       <div id="picker" aria-live="polite">
         <div class="ptitle" id="picker-title">Pronto</div>
         <div class="btns" id="btn-container"></div>
+      </div>
+      <div id="pro-dmem-card" hidden>
+        <p class="pro-dmem-kicker">Test manuale · PS4 Pro · firmware 14.04</p>
+        <p class="pro-dmem-copy">Test sperimentale DMEM: se confermato, può tentare il rilascio di fino a 12 blocchi da 64 KiB che potrebbero essere usati da un altro processo. Può interrompere video o browser e richiedere il riavvio. La catena GoldHEN prosegue solo se la mappa risultante supera i controlli.</p>
+        <button id="pro-dmem-test-btn" class="btn ghost" type="button">Avvia test manuale DMEM Pro</button>
       </div>
       <div id="note" aria-live="polite"></div>
     </section>
@@ -185,6 +191,14 @@ h1{margin:0;font-size:clamp(48px,6.6vw,82px);line-height:.96;letter-spacing:-.06
 
     var modelRow = $("model-row");
     var modelSelect = $("console-model");
+    var proDmemCard = $("pro-dmem-card");
+    var proDmemTestBtn = $("pro-dmem-test-btn");
+    function updateProDmemTest() {
+        if (!proDmemCard) return;
+        proDmemCard.hidden = !(key === "14.04" && supported
+          && fwSelect.value === "14.04" && modelSelect.value === "pro"
+          && $("picker").style.display === "block");
+    }
     var modelValues = ["pro", "slim", "fat", "unknown"];
     var savedModel = null;
     try { savedModel = localStorage.getItem("b33-goldhen-console-model"); } catch (e) {}
@@ -194,10 +208,12 @@ h1{margin:0;font-size:clamp(48px,6.6vw,82px);line-height:.96;letter-spacing:-.06
     if (key === "14.04") modelRow.className = "model-row visible";
     modelSelect.addEventListener("change", function () {
         try { localStorage.setItem("b33-goldhen-console-model", modelSelect.value); } catch (e) {}
+        updateProDmemTest();
     }, false);
 
     function updateFirmwareChoice() {
         var selected = fwSelect.value;
+        updateProDmemTest();
         set("v-selected", selected || "—", selected ? "ok" : "dim");
         var mismatch = !!(key && supported && selected !== key);
         var hint = $("selection-note");
@@ -233,12 +249,25 @@ h1{margin:0;font-size:clamp(48px,6.6vw,82px);line-height:.96;letter-spacing:-.06
         location.replace("load.html" + (query ? "#" + query : ""));
     }
 
+    if (proDmemTestBtn) proDmemTestBtn.addEventListener("click", function () {
+        if (!(key === "14.04" && supported && fwSelect.value === "14.04"
+              && modelSelect.value === "pro")) return;
+        setState("Avvio del test manuale DMEM Pro...", "warn");
+        var options = new URLSearchParams(location.search || location.hash.slice(1));
+        options.set("payload", "goldhen");
+        options.set("model", "pro");
+        options.set("pro_dmem_manual", "1");
+        options.set("log", "1");
+        location.replace("load.html#" + options.toString());
+    }, false);
+
     function showPicker(isSupported) {
         var picker = $("picker");
         var container = $("btn-container");
         var ptitle = $("picker-title");
 
         picker.style.display = "block";
+        updateProDmemTest();
         container.innerHTML = "";
 
         if (!isSupported) {
@@ -288,17 +317,23 @@ h1{margin:0;font-size:clamp(48px,6.6vw,82px);line-height:.96;letter-spacing:-.06
              */
             function handleNav(e) {
                 var focused = document.activeElement;
+                var testVisible = proDmemTestBtn && proDmemCard && !proDmemCard.hidden;
                 if (e.key === "ArrowRight" || e.key === "ArrowDown") {
                     e.preventDefault();
                     if (focused === btnGH && !btnHen.disabled) { btnHen.focus(); }
+                    else if (focused === btnHen && testVisible) { proDmemTestBtn.focus(); }
+                    else if (focused === proDmemTestBtn) { btnGH.focus(); }
                 } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
                     e.preventDefault();
                     if (focused === btnHen && !btnGH.disabled) { btnGH.focus(); }
+                    else if (focused === btnGH && testVisible) { proDmemTestBtn.focus(); }
+                    else if (focused === proDmemTestBtn) { btnHen.focus(); }
                 }
             }
 
             btnGH.addEventListener("keydown", handleNav);
             btnHen.addEventListener("keydown", handleNav);
+            if (proDmemTestBtn) proDmemTestBtn.addEventListener("keydown", handleNav);
         }
     }
 

@@ -340,6 +340,18 @@
   function E(){ var qq = callAddr(e); return p.read4(new int64(qq.lo, qq.hi))|0; }
   function h32(v){ return "0x" + (v >>> 0).toString(16); }
   function hx(hi,lo){ return "0x"+(hi>>>0).toString(16)+("00000000"+(lo>>>0).toString(16)).slice(-8); }
+  var PRO_DMEM_MANUAL_REQUESTED = false, PRO_DMEM_MANUAL = false;
+  try {
+    var _dmemQuery = window.__gr1404Query || location.search || location.hash.slice(1) || "";
+    var _dmemParams = new URLSearchParams(_dmemQuery);
+    PRO_DMEM_MANUAL_REQUESTED = _dmemParams.get("pro_dmem_manual") === "1";
+    var _dmemFw = /PlayStation\s+4[\/ ](\d+)\.(\d+)/.exec(navigator.userAgent || "");
+    PRO_DMEM_MANUAL = PRO_DMEM_MANUAL_REQUESTED
+      && _dmemParams.get("model") === "pro"
+      && !!_dmemFw && _dmemFw[1] === "14" && parseInt(_dmemFw[2], 16) === 4;
+  } catch (_dmemParamErr) { }
+  if (PRO_DMEM_MANUAL_REQUESTED && !PRO_DMEM_MANUAL)
+    CK("PRO-DMEM-MANUAL-SKIP", "requires selected model=pro and browser firmware 14.04; no foreign memory touched");
   function veneerAt(rva){
     var a = libkernelBase.add32(rva>>>0), v = p.read8(a);
     if ((v.low & 0x00ffffff) !== 0xc0c748 || (v.hi >>> 24) !== 0x49) return null;
@@ -394,6 +406,133 @@
     var a = paOf(J);
     var z = dq(a.lo, a.hi, (a.lo + 0x10000) >>> 0, a.hi, 0x10000);
     return (z.rc === 0) && (z.blk === J);
+  }
+
+  // Explicit PS4 Pro 14.04 experiment. The default GoldHEN path never enters
+  // this branch. It only targets q=0x41, the address range observed in the
+  // attached DMEM report, and only after the user chose the test button and
+  // accepted the on-console warning. Every candidate page must be non-free
+  // and have no owner record for this WebProcess; each 64 KiB release is
+  // checked live before another one is attempted. The experiment is capped
+  // at one 12-block prime window (768 KiB) and halts on any mismatch.
+  if (PRO_DMEM_MANUAL) {
+    var _manualGateBits = [];
+    for (var _mgb = 1; _mgb <= 53; _mgb++)
+      if (jFree(0x1800 * 64 + _mgb)) _manualGateBits.push(_mgb);
+    if (!_manualGateBits.length) {
+      CK("PRO-DMEM-MANUAL-SKIP", "gate qword 0x1800 has no free supported bit; no memory released");
+    } else {
+      var _manualFree = [], _manualOwnerMissing = [], _manualPrimeMax = 0;
+      for (var _mb = 0; _mb < 64; _mb++) {
+        var _block = 0x1040 + _mb;
+        _manualFree[_mb] = jFree(_block);
+        _manualOwnerMissing[_mb] = false;
+        if (_manualFree[_mb]) continue;
+        Q.u8.fill(0);
+        var _ownerPa = paOf(_block);
+        Q.dv.setUint32(0, _ownerPa.lo, true);
+        Q.dv.setUint32(4, _ownerPa.hi, true);
+        var _ownerRc = callAddr(WANT[54].addr, dfd, 0xC0208004, Q.addr).i32|0;
+        var _ownerErr = _ownerRc === 0 ? 0 : E();
+        _manualOwnerMissing[_mb] = _ownerRc === -1 && _ownerErr === 2;
+      }
+      for (var _ms = 0; _ms < 64; _ms++) {
+        var _mc = 0;
+        while (_ms + _mc < 64 && _manualFree[_ms + _mc]) _mc++;
+        if (_mc > _manualPrimeMax) _manualPrimeMax = _mc;
+      }
+      if (_manualPrimeMax >= 12) {
+        CK("PRO-DMEM-MANUAL-SKIP", "q=0x41 already has " + _manualPrimeMax
+           + " consecutive free blocks; no foreign memory touched");
+      } else {
+        var _manualBestStart = -1, _manualBestBlocks = null;
+        for (var _mstart = 0; _mstart <= 52; _mstart++) {
+          var _mrelease = [], _mok = true;
+          for (var _mi = 0; _mi < 12; _mi++) {
+            var _midx = _mstart + _mi;
+            if (_manualFree[_midx]) continue;
+            if (!_manualOwnerMissing[_midx]) { _mok = false; break; }
+            _mrelease.push(0x1040 + _midx);
+          }
+          if (_mok && _mrelease.length > 0
+              && (_manualBestBlocks === null || _mrelease.length < _manualBestBlocks.length)) {
+            _manualBestStart = _mstart;
+            _manualBestBlocks = _mrelease;
+          }
+        }
+        if (_manualBestStart < 0 || !_manualBestBlocks) {
+          CK("PRO-DMEM-MANUAL-SKIP", "no 12-block window has a safe owner-query result; no memory released");
+        } else {
+          var _manualStartBlk = 0x1040 + _manualBestStart;
+          var _manualEndBlk = _manualStartBlk + 12;
+          var _manualStartPa = paOf(_manualStartBlk), _manualEndPa = paOf(_manualEndBlk);
+          var _manualBytes = _manualBestBlocks.length * 0x10000;
+          CK("PRO-DMEM-MANUAL-READY", "candidate " + hx(_manualStartPa.hi, _manualStartPa.lo)
+             + ".." + hx(_manualEndPa.hi, _manualEndPa.lo) + "; release pages="
+             + _manualBestBlocks.length + "/12; max=768 KiB; gate bits=" + _manualGateBits.length);
+          var _manualAccepted = false;
+          try {
+            _manualAccepted = typeof window.confirm === "function" && window.confirm(
+              "B33 GOLDHEN — TEST MANUALE DMEM PS4 PRO 14.04\n\n"
+              + "La mappa ha meno di 12 blocchi liberi consecutivi in q=0x41. "
+              + "Il test proverà a liberare " + _manualBestBlocks.length + " blocchi da 64 KiB "
+              + "(" + Math.floor(_manualBytes / 1024) + " KiB) nel range "
+              + hx(_manualStartPa.hi, _manualStartPa.lo) + " .. "
+              + hx(_manualEndPa.hi, _manualEndPa.lo) + ".\n\n"
+              + "Questi blocchi risultano occupati e senza record del processo browser; "
+              + "possono appartenere al decoder video o a un altro processo. Il video può "
+              + "fermarsi e il browser/XMB può bloccarsi. Se il rilascio riesce, la catena "
+              + "GoldHEN proseguirà automaticamente solo dopo i controlli della mappa. "
+              + "Potrebbe essere necessario riavviare la console.\n\n"
+              + "Confermi il test manuale? Annulla per non liberare memoria."
+            );
+          } catch (_manualConfirmErr) { _manualAccepted = false; }
+          if (!_manualAccepted) {
+            CK("PRO-DMEM-MANUAL-CANCEL", "user cancelled; no foreign memory released");
+          } else {
+            // Revalidate the whole proposed span before the first write.
+            var _manualValidated = true, _manualNowBlocks = [];
+            for (var _mv = 0; _mv < _manualBestBlocks.length; _mv++) {
+              var _mvBlk = _manualBestBlocks[_mv];
+              if (jFree(_mvBlk)) continue;
+              Q.u8.fill(0);
+              var _mvPa = paOf(_mvBlk);
+              Q.dv.setUint32(0, _mvPa.lo, true);
+              Q.dv.setUint32(4, _mvPa.hi, true);
+              var _mvRc = callAddr(WANT[54].addr, dfd, 0xC0208004, Q.addr).i32|0;
+              var _mvErr = _mvRc === 0 ? 0 : E();
+              if (_mvRc !== -1 || _mvErr !== 2) { _manualValidated = false; break; }
+              _manualNowBlocks.push(_mvBlk);
+            }
+            if (!_manualValidated || !_manualNowBlocks.length) {
+              CK("PRO-DMEM-MANUAL-HALT", "target changed during confirmation; no release attempted");
+            } else {
+              for (var _mr = 0; _mr < _manualNowBlocks.length; _mr++) {
+                var _mrBlk = _manualNowBlocks[_mr], _mrPa = paOf(_mrBlk);
+                Q.u8.fill(0);
+                Q.dv.setUint32(0, _mrPa.lo, true);
+                Q.dv.setUint32(4, _mrPa.hi, true);
+                Q.dv.setUint32(8, 0x10000, true);
+                var _releaseRc = callAddr(WANT[54].addr, dfd, 0x80108015, Q.addr).i32|0;
+                var _releaseErr = _releaseRc === 0 ? 0 : E();
+                if (_releaseRc !== 0 || !jFree(_mrBlk)) {
+                  CK("PRO-DMEM-MANUAL-HALT", "release/check failed at block " + h32(_mrBlk)
+                     + " rc=" + _releaseRc + " errno=" + _releaseErr
+                     + "; stop before pools/kernel writes; restart console before retry");
+                  r.HALTED = "manual Pro DMEM test failed; restart console before retry";
+                  callAddr(WANT[6].addr, dfd);
+                  return r;
+                }
+                CK("PRO-DMEM-MANUAL-RELEASED", "block " + h32(_mrBlk)
+                   + " address=" + hx(_mrPa.hi, _mrPa.lo) + " size=64 KiB; verified free");
+              }
+              CK("PRO-DMEM-MANUAL-DONE", _manualNowBlocks.length
+                 + " blocks verified free; continue with fresh read-only map enumeration");
+            }
+          }
+        }
+      }
+    }
   }
 
   // ===== 0xC0208016 RETURNS THE *LARGEST* FREE RUN, NOT THE FIRST ========
