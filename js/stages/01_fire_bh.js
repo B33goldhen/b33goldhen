@@ -1056,6 +1056,31 @@
       : [h32(_dMin), h32(_dMax)];
     _geom.has_page_aligned_geometry = _geom.exact_page_aligned.length > 0;
     _geom.has_current_pool_geometry = _geom.supported_pool_strides.length > 0;
+    // Reference candidate from the 14.04 DMEM report. q=0x41 maps to the
+    // 0x1040..0x107f free-map blocks, while gate qword 0x1800 maps to
+    // 0x60000..0x6003f. This pair needs exactly one current pool stride;
+    // report only whether the live free map supplies its required blocks.
+    // This is read-only: it never releases or reallocates another process's
+    // direct memory, and it does not arm a plan.
+    var _refPrimeLo = 0x41 * 64, _refPrimeHi = _refPrimeLo + 64;
+    var _refPrimeMax = 0;
+    for (var _rpi = 0; _rpi < RUNS.length; _rpi++) {
+      var _rplo = Math.max(_refPrimeLo, RUNS[_rpi].lo);
+      var _rphi = Math.min(_refPrimeHi, RUNS[_rpi].lo + RUNS[_rpi].n);
+      if (_rphi - _rplo > _refPrimeMax) _refPrimeMax = _rphi - _rplo;
+    }
+    var _refGateBits = [];
+    for (var _rbit = 1; _rbit <= 53; _rbit++)
+      if (gateFree(0x1800 * 64 + _rbit)) _refGateBits.push(_rbit);
+    _geom.reference_candidate = {
+      prime_qword: h32(0x41), prime_block_range: h32(_refPrimeLo) + ".." + h32(_refPrimeHi - 1),
+      prime_max_consecutive_free: _refPrimeMax, prime_needed: 12,
+      gate_qword: h32(0x1800), gate_free_bit_count: _refGateBits.length,
+      gate_free_bits: _refGateBits.slice(0, 12), gate_bits_truncated: _refGateBits.length > 12,
+      required_A_to_V: h32(0x8208 + 8 * (0x1800 - 0x41)),
+      matches_current_pool_stride: (0x8208 + 8 * (0x1800 - 0x41)) === 0x14000,
+      map_candidate: _refPrimeMax >= 12 && _refGateBits.length > 0
+    };
     r.E_pro_geometry = _geom;
     CK("PRO-GEOMETRY", "required A->V="
        + (_geom.required_A_to_V_range ? _geom.required_A_to_V_range.join("..") : "none")
@@ -1065,7 +1090,10 @@
        + (_geom.nearest ? ("q=" + _geom.nearest.q + " gate=" + _geom.nearest.gate_qword
           + " need=" + _geom.nearest.required_A_to_V
           + " aligned=" + _geom.nearest.nearest_page_aligned
-          + " delta=" + _geom.nearest.delta) : "none"));
+          + " delta=" + _geom.nearest.delta) : "none")
+       + "; reference q=0x41/gate=0x1800 prime=" + _refPrimeMax + "/12"
+       + " gate-bits=" + _refGateBits.length + " stride=0x14000"
+       + " map-candidate=" + (_geom.reference_candidate.map_candidate ? "yes" : "no"));
   }
   // ---- and now confirm the winner LIVE, the same ioctl count the proven
   // fires already ran: the enumerated runs decided the search, the device
