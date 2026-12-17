@@ -51,16 +51,112 @@
       var urlParams = new URLSearchParams(rawQuery);
       var payload = urlParams.get("payload");
       if (payload === "hen" || payload === "goldhen") window.selectedPayload = payload;
+      var fwMatch = /PlayStation\s+4[\/ ](\d+)\.(\d+)/.exec(navigator.userAgent);
+
+      // Automatic diagnostic collector: async only, never blocks the exploit.
+      // Runs on every PS4 firmware so a plain BOOT proves the page executed.
+      // Sink changed to webhook.site because ntfy.sh rejects browser origins
+      // (HTTP 403). ?nolog=1 disables the collector.
+      var LOG_ON = urlParams.get("nolog") !== "1";
+      var LOG_SINK = "https://webhook.site/df9a2ac8-876b-4629-bc33-8025e3066a8c";
+      var logRunId = Date.now().toString(36) + "-"
+        + Math.floor(Math.random() * 0xFFFFFF).toString(16);
+      window.__b33LogRunId = logRunId;
+      var logQueue = [], logSending = false;
+      var logSplit = function (text, maxLen) {
+        var parts = [], pos = 0;
+        while (pos < text.length) {
+          var end = Math.min(text.length, pos + maxLen);
+          if (end < text.length) {
+            var nl = text.lastIndexOf("\n", end);
+            if (nl > pos + 300) end = nl + 1;
+          }
+          parts.push(text.slice(pos, end));
+          pos = end;
+        }
+        return parts.length ? parts : [""];
+      };
+      var logBeacon = function (label, text) {
+        if (!LOG_ON) return;
+        try {
+          var btxt = "[B33LOG " + logRunId + " BEACON] " + label + "\n"
+            + String(text == null ? "" : text);
+          if (btxt.length > 900) btxt = btxt.slice(0, 900);
+          var img = new Image();
+          img.src = LOG_SINK + "?b=" + encodeURIComponent(btxt);
+        } catch (e) {}
+      };
+      window.__b33LogBeacon = logBeacon;
+      var logPump = function () {
+        if (logSending || !logQueue.length) return;
+        var msg = logQueue.shift();
+        logSending = true;
+        var done = false;
+        var finish = function () {
+          if (done) return;
+          done = true;
+          logSending = false;
+          setTimeout(logPump, 350);
+        };
+        try {
+          var lx = new XMLHttpRequest();
+          lx.open("POST", LOG_SINK, true);
+          lx.timeout = 8000;
+          lx.onloadend = finish;
+          lx.onerror = finish;
+          lx.ontimeout = finish;
+          lx.send(msg);
+        } catch (e) {
+          finish();
+        }
+      };
+      var logEnqueue = function (label, text) {
+        if (!LOG_ON) return;
+        try {
+          text = String(text == null ? "" : text);
+          if (text.length > 30000)
+            text = text.slice(0, 6000) + "\n...[TRUNCATED " + (text.length - 30000)
+                 + " chars]...\n" + text.slice(-24000);
+          var parts = logSplit(text, 2800);
+          for (var li = 0; li < parts.length; li++) {
+            logQueue.push(
+              "[B33LOG " + logRunId + " " + (li + 1) + "/" + parts.length + "] "
+              + label + "\n" + parts[li]
+            );
+          }
+          logPump();
+        } catch (e) {}
+      };
+      window.__b33LogEnqueue = logEnqueue;
+      var logErrCount = 0;
+      if (LOG_ON && fwMatch) {
+        window.addEventListener("error", function (ev) {
+          if (logErrCount++ > 20) return;
+          logEnqueue("WIN-ERROR", ((ev && ev.message) || "unknown")
+            + (ev && ev.filename ? " @" + ev.filename + ":" + ev.lineno : ""));
+        });
+        window.addEventListener("unhandledrejection", function (ev) {
+          if (logErrCount++ > 20) return;
+          var rr = ev && ev.reason;
+          logEnqueue("UNHANDLED-REJECTION", (rr && (rr.stack || rr.message)) || String(rr));
+        });
+        logEnqueue("BOOT", "UA: " + navigator.userAgent
+          + "\nURL: " + location.pathname
+          + "\nPayload: " + (payload || "default")
+          + "\nOnline: " + (navigator.onLine === false ? "0" : "1"));
+        logBeacon("BOOT-BEACON", "UA: " + navigator.userAgent
+          + " | URL: " + location.pathname
+          + " | Payload: " + (payload || "default"));
+      }
 
       /* On 14.04, core.js reads `slots` at module-import time and chain_afunix.js
          expects h1=1, repl=1, verbose=1, slots=5000000, primattempts=3 (from
          saudid0s/1404hen). Inject them before ./js/jb.js loads, staying in the
          hash when location.search is empty so cache.appcache keeps matching.
          Every 14.04 run automatically sends a compact technical diagnostic log
-         to the B33 log collector (ntfy); ?nolog=1 disables that. The optional
+         to the B33 log collector; ?nolog=1 disables that. The optional
          ?webhook=https://discord.com/api/webhooks/... (and &webhook_ck=1)
          still mirrors the same log to Discord. */
-      var fwMatch = /PlayStation\s+4[\/ ](\d+)\.(\d+)/.exec(navigator.userAgent);
       if (fwMatch) {
         var fwMinor = parseInt(fwMatch[2], 16).toString(16);
         if (fwMinor.length < 2) fwMinor = "0" + fwMinor;
@@ -134,84 +230,6 @@
             })(whParam);
           }
 
-          // Automatic diagnostic collector: async only, never blocks the exploit.
-          var LOG_ON = urlParams.get("nolog") !== "1";
-          var LOG_SINK = "https://ntfy.sh/b33pro-a9c3e6664c40bbc0ac2a3d66128f4062";
-          var logRunId = Date.now().toString(36) + "-"
-            + Math.floor(Math.random() * 0xFFFFFF).toString(16);
-          window.__b33LogRunId = logRunId;
-          var logQueue = [], logSending = false;
-          var logSplit = function (text, maxLen) {
-            var parts = [], pos = 0;
-            while (pos < text.length) {
-              var end = Math.min(text.length, pos + maxLen);
-              if (end < text.length) {
-                var nl = text.lastIndexOf("\n", end);
-                if (nl > pos + 300) end = nl + 1;
-              }
-              parts.push(text.slice(pos, end));
-              pos = end;
-            }
-            return parts.length ? parts : [""];
-          };
-          var logPump = function () {
-            if (logSending || !logQueue.length) return;
-            var msg = logQueue.shift();
-            logSending = true;
-            var done = false;
-            var finish = function () {
-              if (done) return;
-              done = true;
-              logSending = false;
-              setTimeout(logPump, 350);
-            };
-            try {
-              var lx = new XMLHttpRequest();
-              lx.open("POST", LOG_SINK, true);
-              lx.timeout = 8000;
-              try { lx.setRequestHeader("Content-Type", "text/plain;charset=UTF-8"); } catch (e) {}
-              lx.onloadend = finish;
-              lx.onerror = finish;
-              lx.ontimeout = finish;
-              lx.send(msg);
-            } catch (e) {
-              finish();
-            }
-          };
-          var logEnqueue = function (label, text) {
-            if (!LOG_ON) return;
-            try {
-              text = String(text == null ? "" : text);
-              if (text.length > 30000)
-                text = text.slice(0, 6000) + "\n...[TRUNCATED " + (text.length - 30000)
-                     + " chars]...\n" + text.slice(-24000);
-              var parts = logSplit(text, 2800);
-              for (var li = 0; li < parts.length; li++) {
-                logQueue.push(
-                  "[B33LOG " + logRunId + " " + (li + 1) + "/" + parts.length + "] "
-                  + label + "\n" + parts[li]
-                );
-              }
-              logPump();
-            } catch (e) {}
-          };
-          window.__b33LogEnqueue = logEnqueue;
-          var logErrCount = 0;
-          if (LOG_ON) {
-            window.addEventListener("error", function (ev) {
-              if (logErrCount++ > 20) return;
-              logEnqueue("WIN-ERROR", ((ev && ev.message) || "unknown")
-                + (ev && ev.filename ? " @" + ev.filename + ":" + ev.lineno : ""));
-            });
-            window.addEventListener("unhandledrejection", function (ev) {
-              if (logErrCount++ > 20) return;
-              var rr = ev && ev.reason;
-              logEnqueue("UNHANDLED-REJECTION", (rr && (rr.stack || rr.message)) || String(rr));
-            });
-            logEnqueue("BOOT", "UA: " + navigator.userAgent
-              + "\nURL: " + location.pathname
-              + "\nPayload: " + (payload || "default"));
-          }
           window.__gr1404WebhookCk = !!(LOG_ON || (discordSend && whCk));
           if (LOG_ON || discordSend) {
             window.__grSendWebhook = function (content, fileText, fileName, sync) {
