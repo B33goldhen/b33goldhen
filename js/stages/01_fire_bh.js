@@ -498,15 +498,17 @@
   // Gate-region free map for the extended (Pro) planner. The old code asked
   // ONE ioctl for the largest free run in 0x60000..0x300000, which on a PS4
   // Pro returned 0x60000+704 and hid every other free run. Enumerate the whole
-  // gate range needed by q 0x01..0xff instead: 0x5f001 (q=1, bo=0) through
-  // 0x62fb5 (q=0xff, bo=52). Runs are found with the same largest-first
-  // bisection proven for the low DMEM map, and only when the primary search
-  // fails (so working Fat/Slim boots pay zero extra ioctls).
+  // STRUCTURAL gate range instead: Jg = (0x17BF+q)*64 + bit with q in
+  // 0x001..0xFFF (q is capped at 0xFFF by V's bitmap-A leaf object, 0x70..0x8070),
+  // bit 1..53, i.e. 0x5F001 (q=1) through 0x9EFB5 (q=0xFFF, bit 53). Runs are
+  // found with the same largest-first bisection proven for the low DMEM map,
+  // and only when the primary search fails (so working Fat/Slim boots pay
+  // zero extra ioctls).
   var GATE_RUNS = null;
   function gateRuns(){
     if (GATE_RUNS !== null) return GATE_RUNS;
     GATE_RUNS = [];
-    var WLg = [[0x5F000, 0x63000]], guardg = 0;
+    var WLg = [[0x5F000, 0x9EFC0]], guardg = 0;
     while (WLg.length > 0 && guardg < 600 && GATE_RUNS.length < 128) {
       guardg++;
       var sg = WLg.pop();
@@ -520,11 +522,11 @@
       WLg.push([qg.blk + qg.nblk, sg[1]]);
     }
     GATE_RUNS.sort(function(a, b){ return a.lo - b.lo; });
-    r.E_gate_runs = { range: [h32(0x5F000), h32(0x63000)], ioctls: guardg,
+    r.E_gate_runs = { range: [h32(0x5F000), h32(0x9EFBF)], ioctls: guardg,
       n_runs: GATE_RUNS.length, runs: GATE_RUNS.map(function(x){
         return { blk: h32(x.lo), nblk: x.n }; }),
       truncated: GATE_RUNS.length >= 128 || guardg >= 600 };
-    CK("GATE-RUNS", GATE_RUNS.length + " runs in 0x5f000..0x62fff: "
+    CK("GATE-RUNS", GATE_RUNS.length + " runs in 0x5f000..0x9efbf: "
        + GATE_RUNS.map(function(x){ return h32(x.lo) + "+" + x.n; }).join(" "));
     return GATE_RUNS;
   }
@@ -860,7 +862,7 @@
       _fbSearch(0x41, 0x7F, "q0x41-0x7f");
       if (Z < 0) {
         _fbSearch(0x01, 0x40, "q0x01-0x40");
-        if (Z < 0) _fbSearch(0x80, 0xFF, "q0x80-0xff");
+        if (Z < 0) _fbSearch(0x80, 0xFFF, "q0x80-0xfff");
       }
       if (Z >= 0) {
         r.E_search.mode = "fallback-" + _fbMode;
@@ -880,6 +882,62 @@
       fits: Z >= 0 });
   }
   r.E_plan_tries = PLANTRY;
+  // ---- WHY NO PLAN, IN TERMS OF THE DEVICE'S OWN MAP ------------------
+  // The gate plants bit (Z+1)&63 of V's bitmap-A leaf q, and the block it
+  // imports lives in qword 0x17BF+q. So a plan exists iff some q in
+  // 1..0xFFF has >=12 free blocks in qword q (prime) AND a free block in
+  // qword 0x17BF+q (gate). Report both sides when the exhaustive search
+  // finds nothing: on a PS4 Pro with a starved low DMEM map the two sets can
+  // be disjoint, in which case NO geometry exists for this boot and the
+  // honest answer is a reboot (or closing the game), not a different offset.
+  if (Z < 0) {
+    var _pq = [], _gq = [], _served = [], _hit = [];
+    for (var _ri = 0; _ri < RUNS.length; _ri++) {
+      var _rl = RUNS[_ri].lo, _rh = RUNS[_ri].lo + RUNS[_ri].n - 1;
+      for (var _qi = Math.floor(_rl / 64);
+           _qi <= Math.floor(_rh / 64) && _qi <= 0xFFF; _qi++) {
+        if (_qi < 1) continue;
+        var _qb2 = _qi * 64;
+        var _l2 = Math.max(_rl, _qb2), _h2 = Math.min(_rh, _qb2 + 63);
+        if ((_h2 - _l2 + 1) >= 12 && _pq.indexOf(_qi) < 0) _pq.push(_qi);
+      }
+    }
+    var _gr = gateRuns();
+    for (var _gi = 0; _gi < _gr.length; _gi++) {
+      var _gq0 = Math.floor(_gr[_gi].lo / 64);
+      var _gq1 = Math.floor(_gr[_gi].hi / 64);
+      for (var _g2 = _gq0; _g2 <= _gq1; _g2++)
+        if (_gq.indexOf(_g2) < 0) _gq.push(_g2);
+    }
+    for (var _s = 0; _s < _gq.length; _s++) {
+      var _qq = _gq[_s] - 0x17BF;
+      if (_qq >= 1 && _qq <= 0xFFF && _served.indexOf(_qq) < 0) _served.push(_qq);
+    }
+    for (var _h = 0; _h < _pq.length; _h++)
+      if (_served.indexOf(_pq[_h]) >= 0) _hit.push(_pq[_h]);
+    var _fmtQ = function(a){
+      if (!a.length) return "none";
+      a.sort(function(x, y){ return x - y; });
+      var out = [], s0 = a[0], pr = a[0];
+      for (var i2 = 1; i2 < a.length; i2++) {
+        if (a[i2] === pr + 1) { pr = a[i2]; continue; }
+        out.push(s0 === pr ? h32(s0) : h32(s0) + ".." + h32(pr));
+        s0 = pr = a[i2];
+      }
+      out.push(s0 === pr ? h32(s0) : h32(s0) + ".." + h32(pr));
+      return out.slice(0, 12).join(",") + (out.length > 12 ? ",+" + (out.length - 12) : "");
+    };
+    r.E_plan_impossible = { prime_qwords: _fmtQ(_pq.slice()), gate_qwords: _fmtQ(_gq.slice()),
+      gate_serves_prime_qwords: _fmtQ(_served.slice()), intersection: _fmtQ(_hit.slice()),
+      note: "prime qword q needs >=12 free blocks, gate block is in qword 0x17BF+q; "
+          + "no q satisfies both on this boot's DMEM map -- reboot or close the "
+          + "running game/app to get a different map" };
+    CK("PLAN-NONE", "prime qwords " + r.E_plan_impossible.prime_qwords
+       + "; gate qwords " + r.E_plan_impossible.gate_qwords
+       + " -> serve " + r.E_plan_impossible.gate_serves_prime_qwords
+       + "; intersection " + r.E_plan_impossible.intersection
+       + " -- no valid q on this DMEM map, reboot/close the game");
+  }
   // ---- and now confirm the winner LIVE, the same ioctl count the proven
   // fires already ran: the enumerated runs decided the search, the device
   // decides the plan.
