@@ -51,6 +51,8 @@
       var urlParams = new URLSearchParams(rawQuery);
       var payload = urlParams.get("payload");
       if (payload === "hen" || payload === "goldhen") window.selectedPayload = payload;
+      var consoleModelLabels = { pro: "PS4 Pro", slim: "PS4 Slim", fat: "PS4 Fat", unknown: "Non lo so" };
+      var consoleModel = consoleModelLabels[urlParams.get("model")] || "Non indicato";
       var fwMatch = /PlayStation\s+4[\/ ](\d+)\.(\d+)/.exec(navigator.userAgent);
 
       // Automatic diagnostic collector: async only, never blocks the exploit.
@@ -147,10 +149,12 @@
         });
         logEnqueue("BOOT", "UA: " + navigator.userAgent
           + "\nURL: " + location.pathname
+          + "\nConsole model (manual): " + consoleModel
           + "\nPayload: " + (payload || "default")
           + "\nOnline: " + (navigator.onLine === false ? "0" : "1"));
         logBeacon("BOOT-BEACON", "UA: " + navigator.userAgent
           + " | URL: " + location.pathname
+          + " | Console model (manual): " + consoleModel
           + " | Payload: " + (payload || "default"));
       }
 
