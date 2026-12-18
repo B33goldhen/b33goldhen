@@ -151,6 +151,7 @@ let identityResult = 0;
 let compositionState = 0;
 let compositionLength = 0;
 let compositionError = null;
+let compositionPhase = "attempt-init";
 
 let liveCandidate = null;
 let fakeReleased = false;
@@ -425,7 +426,7 @@ function scheduleSafeRetry(reason) {
     return;
   }
   if (ceilingReached()) {
-    giveUp("attempt-ceiling");
+    giveUp("attempt-ceiling-" + reason);
     return;
   }
 
@@ -532,6 +533,7 @@ function resetAttemptState() {
   compositionState = 0;
   compositionLength = 0;
   compositionError = null;
+  compositionPhase = "attempt-init";
   liveCandidate = null;
   resetProfile();
   rwHeader.fill(0);
@@ -1037,6 +1039,7 @@ function loadHistoryCritical() {
     clearPredecessor();
     compositionState = 1;
   } catch (error) {
+    compositionPhase = "history-state-processing";
     retrySafe =
       candidate === null &&
       result === null &&
@@ -1069,6 +1072,7 @@ function loadHistoryCritical() {
 }
 
 function runGroomAndLoad() {
+  compositionPhase = "messagechannel-grooming";
   try {
     emit("SSV-GROOM-ENTER", `n=${DRAIN_COUNT}`);
     const channel = new MessageChannel();
@@ -1235,10 +1239,17 @@ function beginComposition() {
 
 function reportComposition() {
   if (compositionState < 0) {
+    let stack = "";
+    try {
+      stack = compositionError && compositionError.stack
+        ? String(compositionError.stack).replace(/\s+/g, " ").slice(0, 160)
+        : "";
+    } catch (e) { }
     emit(
       retrySafe ? "SSV-PLACEMENT-MISS" : "LOAD-THREW",
       `${compositionError?.name}:` +
-        String(compositionError?.message).slice(0, 80),
+        String(compositionError?.message).slice(0, 80) +
+        `-phase=${compositionPhase}` + (stack ? `-stack=${stack}` : ""),
     );
     if (!retrySafe) failed();
     else scheduleSafeRetry("placement-throw");
