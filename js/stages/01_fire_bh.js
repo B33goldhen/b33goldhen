@@ -4470,7 +4470,11 @@
 
   srRun(srLeft, "post-teardown");
 
+  try { window.__SR_SAFE = !!sr.SAFE; window.__SR = sr; } catch (srFinalErr) { }
   r.Z = out; r.Z_teardown = td;
+  if (sr.SAFE === false && sr.VERDICT !== "NOT-RUN")
+    r.HALTED = "uscita non sicura: " + (sr.HALT || sr.VERDICT)
+      + "; non chiudere il browser o terminare il processo della pagina";
   CK("END", "fire BH complete, GATE=" + (out.F_GATE ? "pass" : "none")
      + " TRIPLE=" + (out.G_triple ? out.G_triple.TRIPLE : "n/a")
      + " SAFE-RELEASE=" + sr.VERDICT
