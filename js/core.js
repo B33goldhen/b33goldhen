@@ -1015,7 +1015,7 @@ function loadHistoryCritical() {
       functionScope % 8 === 0 &&
       executableAddress > 0x100000000 &&
       executableAddress <= 0xffffffffffff &&
-      executableAddress % 0x10 === 0 &&
+      executableAddress % 0x08 === 0 &&
       (executableAddress & 1) === 0;
 
     if (!functionHeaderOK) {
@@ -1026,6 +1026,7 @@ function loadHistoryCritical() {
         `-scope=${hex(functionScope)}` +
         `-exec=${hex(executableAddress)}` +
         `-target-align16=${nativeTargetAddress % 0x10 === 0}` +
+        `-exec-align8=${executableAddress % 0x08 === 0}` +
         `-exec-align16=${executableAddress % 0x10 === 0}` +
         `-header=${dumpHex(targetHeader, FUNCTION_BYTES)}`;
       proveRestoredCarrier(candidate);
