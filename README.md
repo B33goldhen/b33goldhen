@@ -1,6 +1,5 @@
 ﻿# B33 GOLDHEN
 
-Restyled, responsive PS4 browser host based on [GamerReady/op1](https://github.com/GamerReady/op1). The original firmware flows, payloads, scripts, and offline cache are included.
 
 ## Features
 
