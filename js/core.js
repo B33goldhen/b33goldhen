@@ -356,7 +356,15 @@ function ceilingReached() {
 
 function giveUp(reason) {
   stopped = true;
-  emit("CORE-GIVE-UP", `reason=${reason}-attempts=${attemptNumber}`);
+  emit(
+    "CORE-GIVE-UP",
+    `reason=${reason}-attempts=${attemptNumber}` +
+      `-phase=${compositionPhase}-state=${compositionState}` +
+      `-retry-safe=${retrySafe}-safe-state=${safeRetryState()}` +
+      `-candidate-seen=${candidateEverReturned}` +
+      `-candidate-mutated=${candidateMutationStarted}` +
+      `-attempt-persisted=${attemptPersisted}`,
+  );
   const reject = settleReject;
   settleResolve = null;
   settleReject = null;
