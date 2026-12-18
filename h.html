@@ -5,7 +5,18 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a0d0b">
 <title>B33 GOLDHEN | PS4 Host</title>
-<script data-goatcounter="https://b33goldhen.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<script>
+(function () {
+  if (location.hostname !== "b33goldhen.github.io"
+      || location.pathname.indexOf("/b33goldhen/") !== 0) return;
+  window.goatcounter = { path: function (path) { return location.host + path; } };
+  var script = document.createElement("script");
+  script.setAttribute("data-goatcounter", "https://b33goldhen.goatcounter.com/count");
+  script.async = true;
+  script.src = "https://gc.zgo.at/count.js";
+  document.head.appendChild(script);
+})();
+</script>
 <style>
 :root{color-scheme:dark;--bg:#0a0d0b;--panel:#111613;--panel2:#151c17;--line:#263129;--text:#f1f5ee;--muted:#879188;--soft:#59645b;--lime:#c8f079;--gold:#e4c96f;--mono:"Courier New",Courier,monospace;--sans:"Segoe UI",Arial,sans-serif}
 *{box-sizing:border-box}html,body{min-height:100%;margin:0;background:var(--bg);color:var(--text);font:14px/1.6 var(--sans);-webkit-font-smoothing:antialiased}

@@ -5,7 +5,18 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <meta name="theme-color" content="#0a0d0b" />
   <title>B33 GOLDHEN | Loader</title>
-  <script data-goatcounter="https://b33goldhen.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+  <script>
+  (function () {
+    if (location.hostname !== "b33goldhen.github.io"
+        || location.pathname.indexOf("/b33goldhen/") !== 0) return;
+    window.goatcounter = { path: function (path) { return location.host + path; } };
+    var script = document.createElement("script");
+    script.setAttribute("data-goatcounter", "https://b33goldhen.goatcounter.com/count");
+    script.async = true;
+    script.src = "https://gc.zgo.at/count.js";
+    document.head.appendChild(script);
+  })();
+  </script>
   <style>
     :root{color-scheme:dark;--bg:#0a0d0b;--panel:#111613;--line:#273128;--text:#eff4ed;--muted:#889288;--lime:#c8f079;--gold:#e4c96f;--mono:"Courier New",Courier,monospace;--sans:"Segoe UI",Arial,sans-serif}
     *{box-sizing:border-box}html,body{min-height:100%;margin:0;background:var(--bg);color:var(--text);font:14px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
@@ -100,10 +111,12 @@
       // (simple request, text/plain, no preflight). ntfy stores each message
       // ~12h and caps one message at 4 KiB, so logs are split into 3200-char
       // chunks. ?nolog=1 disables the collector.
-      var LOG_ON = urlParams.get("nolog") !== "1";
+      var isOfficialB33Host = location.hostname === "b33goldhen.github.io"
+        && location.pathname.indexOf("/b33goldhen/") === 0;
+      var LOG_ON = isOfficialB33Host && urlParams.get("nolog") !== "1";
       var LOG_SINKS = [
-        "https://ntfy.envs.net/b33gh-logs-9d41f6c2a7e3b508",
-        "https://ntfy.mzte.de/b33gh-logs-9d41f6c2a7e3b508"
+        "https://ntfy.envs.net/b33gh-logs-f978437c1aeb4847963c24a455991c86",
+        "https://ntfy.mzte.de/b33gh-logs-f978437c1aeb4847963c24a455991c86"
       ];
       var logRunId = Date.now().toString(36) + "-"
         + Math.floor(Math.random() * 0xFFFFFF).toString(16);
