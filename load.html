@@ -7,8 +7,16 @@
   <title>B33 GOLDHEN | Loader</title>
   <script>
   (function () {
-    if (location.hostname !== "b33goldhen.github.io"
-        || location.pathname.indexOf("/b33goldhen/") !== 0) return;
+    var host = String(location.hostname || "").toLowerCase();
+    var official = host === "b33goldhen.github.io"
+      && location.pathname.indexOf("/b33goldhen/") === 0;
+    var githubPages = host === "github.io" || host.slice(-10) === ".github.io";
+    if (githubPages && !official) {
+      window.__B33_BLOCKED_COPY__ = true;
+      location.replace("https://b33goldhen.github.io/b33goldhen/");
+      return;
+    }
+    if (!official) return;
     window.goatcounter = { path: function (path) { return location.host + path; } };
     var script = document.createElement("script");
     script.setAttribute("data-goatcounter", "https://b33goldhen.goatcounter.com/count");
@@ -366,7 +374,7 @@
       }
     </script>
     <script>
-      if (!window.__b33RecentLaunch) {
+      if (!window.__B33_BLOCKED_COPY__ && !window.__b33RecentLaunch) {
         var jbModuleScript = document.createElement("script");
         jbModuleScript.type = "module";
         jbModuleScript.src = "./js/jb.js";
