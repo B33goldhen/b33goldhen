@@ -153,6 +153,7 @@ let identityResult = 0;
 let compositionState = 0;
 let compositionLength = 0;
 let compositionError = null;
+let compositionDiagnostic = "";
 let compositionPhase = "attempt-init";
 
 let liveCandidate = null;
@@ -561,6 +562,7 @@ function resetAttemptState() {
   compositionState = 0;
   compositionLength = 0;
   compositionError = null;
+  compositionDiagnostic = "";
   compositionPhase = "attempt-init";
   liveCandidate = null;
   resetProfile();
@@ -1017,6 +1019,13 @@ function loadHistoryCritical() {
       (executableAddress & 1) === 0;
 
     if (!functionHeaderOK) {
+      compositionDiagnostic =
+        `function-sid=${hex(functionStructureID)}` +
+        `-type=${hex(targetHeader[5])}-flags=${hex(targetHeader[6])}` +
+        `-butterfly=${hex(functionButterfly)}` +
+        `-scope=${hex(functionScope)}` +
+        `-exec=${hex(executableAddress)}` +
+        `-header=${dumpHex(targetHeader, FUNCTION_BYTES)}`;
       proveRestoredCarrier(candidate);
       candidate = null;
       clearPredecessor();
@@ -1055,6 +1064,12 @@ function loadHistoryCritical() {
       nativeFunctionAddress !== nativeConstructorAddress;
 
     if (!nativeExecutableHeaderOK) {
+      compositionDiagnostic =
+        `native-sid=${hex(nativeExecutableStructureID)}` +
+        `-type=${hex(targetHeader[5])}-flags=${hex(targetHeader[6])}` +
+        `-function=${hex(nativeFunctionAddress)}` +
+        `-constructor=${hex(nativeConstructorAddress)}` +
+        `-header=${dumpHex(targetHeader, NATIVE_EXECUTABLE_BYTES)}`;
       restoreCarrier(candidate);
       rwVectorTouched = false;
       candidate = null;
@@ -1330,7 +1345,8 @@ function reportComposition() {
         `-identity=${identityResult}` +
         `-carrier-restored=${candidateRestoreProved}` +
         `-safe-state=${safeRetryState()}` +
-        `-hex=${dumpHex(rwHeader, CELL_BYTES)}`,
+        `-hex=${dumpHex(rwHeader, CELL_BYTES)}` +
+        (compositionDiagnostic ? `-diag=${compositionDiagnostic}` : ""),
     );
     if (!retrySafe && !candidateRestoreProved) failed();
     else
