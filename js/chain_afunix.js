@@ -315,6 +315,8 @@ function makeRpc(worker) {
         const primitiveAttemptsText = params.get("primattempts") || "";
         const primitiveAttempts = /^[1-6]$/.test(primitiveAttemptsText)
             ? parseInt(primitiveAttemptsText, 10) : 6;
+        const proSafeExtraAttempt = params.get("model") === "pro"
+            && primitiveAttempts > 3;
         const wantGoldhen = params.get("payload") === "goldhen" || window.selectedPayload === "goldhen";
         const payloadKind = wantGoldhen ? "goldhen" : "hen";
         const payloadLabel = wantGoldhen ? "GoldHEN" : "HEN";
@@ -432,7 +434,8 @@ function makeRpc(worker) {
 
         await new Promise(function (r) { setTimeout(r, 0); });
         const carrier = await establishPrimitive({
-            maxAttempts: primitiveAttempts,
+            maxAttempts: proSafeExtraAttempt ? 3 : primitiveAttempts,
+            safeMaxAttempts: proSafeExtraAttempt ? primitiveAttempts : 0,
 
             onEvent: function (tag, detail, attempt) {
                 mark(tag, (attempt != null ? '[' + attempt + '] ' : '')

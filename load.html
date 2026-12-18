@@ -219,8 +219,9 @@
       }
 
       /* On 14.04, core.js reads `slots` at module-import time and chain_afunix.js
-         expects h1=1, repl=1, verbose=1, slots=5000000, and a model-specific
-         primitive retry ceiling. Inject them before ./js/jb.js loads, staying in the
+         expects h1=1, repl=1, verbose=1, slots=5000000, and 3 attempts by default
+         (4 on Pro, with the extra attempt restricted to safe WebKit misses). Inject
+         them before ./js/jb.js loads, staying in the
          hash when location.search is empty so cache.appcache keeps matching.
          Every 14.04 run automatically sends a compact technical diagnostic log
          to the B33 log collector; ?nolog=1 disables that. The optional

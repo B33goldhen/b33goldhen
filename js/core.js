@@ -79,6 +79,7 @@ const identityBytes = new Uint8Array(8);
 
 let attemptNumber = 0;
 let attemptCeiling = 0;
+let safeAttemptCeiling = 0;
 let keepIndex = 0;
 let stopped = false;
 let keepAlive = null;
@@ -334,8 +335,23 @@ function runIdentityProof(candidate) {
   return identityResult === 1;
 }
 
+function safeRetryState() {
+  const candidateStateSafe =
+    !candidateEverReturned || (zeroHeaderMiss && !candidateMutationStarted);
+  return (
+    retrySafe &&
+    candidateStateSafe &&
+    !candidateMutationStarted &&
+    attemptPersisted
+  );
+}
+
 function ceilingReached() {
-  return attemptCeiling > 0 && attemptNumber >= attemptCeiling;
+  const ceiling =
+    safeAttemptCeiling > 0 && safeRetryState()
+      ? safeAttemptCeiling
+      : attemptCeiling;
+  return ceiling > 0 && attemptNumber >= ceiling;
 }
 
 function giveUp(reason) {
@@ -407,12 +423,7 @@ function scheduleSafeRetry(reason) {
   const candidateStateSafe =
     !candidateEverReturned || (zeroHeaderMiss && !candidateMutationStarted);
 
-  if (
-    !retrySafe ||
-    !candidateStateSafe ||
-    candidateMutationStarted ||
-    !attemptPersisted
-  ) {
+  if (!safeRetryState()) {
     emit(
       "AUTO-RETRY-NOT-SCHEDULED",
       `reason=${reason}` +
@@ -553,7 +564,9 @@ function startAttempt() {
   emit(
     "ATTEMPT-START",
     `attempt-persisted=${attemptPersisted}` +
-      `-capture-ms=${CAPTURE_DELAY_MS}-compose-ms=${COMPOSE_DELAY_MS}`,
+      `-capture-ms=${CAPTURE_DELAY_MS}-compose-ms=${COMPOSE_DELAY_MS}` +
+      `-max-attempts=${attemptCeiling || 0}` +
+      `-safe-max-attempts=${safeAttemptCeiling || 0}`,
   );
   try {
     buildAndStoreGraph();
@@ -1454,6 +1467,10 @@ export function establishPrimitive(options) {
   attemptCeiling =
     typeof opts.maxAttempts === "number" && opts.maxAttempts > 0
       ? opts.maxAttempts
+      : 0;
+  safeAttemptCeiling =
+    typeof opts.safeMaxAttempts === "number" && opts.safeMaxAttempts > 0
+      ? opts.safeMaxAttempts
       : 0;
 
   running = true;
