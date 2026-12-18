@@ -117,10 +117,7 @@
       }
       var fwMatch = /PlayStation\s+4[\/ ](\d+)\.(\d+)/.exec(navigator.userAgent);
       var proDmemManualExplicit = urlParams.get("pro_dmem_manual") === "1";
-      var proDmemManualAuto = urlParams.get("model") === "pro"
-        && payload === "goldhen" && !!fwMatch && fwMatch[1] === "14"
-        && parseInt(fwMatch[2], 16) === 4;
-      var proDmemManualRequested = proDmemManualExplicit || proDmemManualAuto;
+      var proDmemManualRequested = proDmemManualExplicit;
       if (proDmemManualRequested) {
         document.getElementById("loader-hint").textContent =
           "TEST DMEM PRO · nessuna memoria verrà liberata senza conferma esplicita";
@@ -225,7 +222,7 @@
           + "\nURL: " + location.pathname
           + "\nConsole model (manual): " + consoleModel
           + "\nPro DMEM manual test requested: " + (proDmemManualRequested ? "1" : "0")
-          + "\nPro DMEM route: " + (proDmemManualExplicit ? "explicit" : (proDmemManualAuto ? "Pro 14.04 GoldHEN" : "normal"))
+          + "\nPro DMEM route: " + (proDmemManualExplicit ? "explicit" : "normal")
           + "\nPayload: " + (payload || "default")
           + "\nOnline: " + (navigator.onLine === false ? "0" : "1"));
         logBeacon("BOOT-BEACON", "UA: " + navigator.userAgent
@@ -344,7 +341,6 @@
           var q1404 = new URLSearchParams(rawQuery);
           q1404.delete("webhook");
           q1404.delete("webhook_ck");
-          if (proDmemManualAuto) q1404.set("pro_dmem_manual", "1");
           if (!q1404.has("h1")) q1404.set("h1", "1");
           if (!q1404.has("repl")) q1404.set("repl", "1");
           if (!q1404.has("verbose")) q1404.set("verbose", "1");

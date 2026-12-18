@@ -291,10 +291,9 @@ h1{margin:0;font-size:clamp(48px,6.6vw,82px);line-height:.96;letter-spacing:-.06
         if (payload) options.set("payload", payload);
         if (selectedModel) options.set("model", selectedModel);
         else options.delete("model");
-        var proDmemPath = payload === "goldhen" && key === "14.04"
-          && supported && fwSelect.value === "14.04" && selectedModel === "pro";
-        if (proDmemPath) options.set("pro_dmem_manual", "1");
-        else options.delete("pro_dmem_manual");
+        // The foreign-DMEM experiment must only run from its dedicated test button.
+        // A normal Pro/14.04 GoldHEN launch must never opt into it automatically.
+        options.delete("pro_dmem_manual");
         options.set("launch", "1");
         var query = options.toString();
         location.replace("load.html" + (query ? "#" + query : ""));
