@@ -219,8 +219,8 @@
       }
 
       /* On 14.04, core.js reads `slots` at module-import time and chain_afunix.js
-         expects h1=1, repl=1, verbose=1, slots=5000000, primattempts=3 (from
-         saudid0s/1404hen). Inject them before ./js/jb.js loads, staying in the
+         expects h1=1, repl=1, verbose=1, slots=5000000, and a model-specific
+         primitive retry ceiling. Inject them before ./js/jb.js loads, staying in the
          hash when location.search is empty so cache.appcache keeps matching.
          Every 14.04 run automatically sends a compact technical diagnostic log
          to the B33 log collector; ?nolog=1 disables that. The optional
@@ -332,7 +332,8 @@
           if (!q1404.has("repl")) q1404.set("repl", "1");
           if (!q1404.has("verbose")) q1404.set("verbose", "1");
           if (!q1404.has("slots")) q1404.set("slots", "5000000");
-          if (!q1404.has("primattempts")) q1404.set("primattempts", "3");
+          if (!q1404.has("primattempts"))
+            q1404.set("primattempts", q1404.get("model") === "pro" ? "4" : "3");
           var qs1404 = q1404.toString();
           window.__gr1404Query = qs1404;
           try {
