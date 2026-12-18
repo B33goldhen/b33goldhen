@@ -116,6 +116,17 @@
             : "B33 " + recoveredPayload.toUpperCase() + " · BROWSER RIAVVIATO DURANTE IL LANCIO";
       }
       var fwMatch = /PlayStation\s+4[\/ ](\d+)\.(\d+)/.exec(navigator.userAgent);
+      var pro1404LaunchPaused = !!(fwMatch
+        && parseInt(fwMatch[1], 10) === 14
+        && parseInt(fwMatch[2], 16) === 4
+        && consoleModel === "PS4 Pro");
+      if (pro1404LaunchPaused) {
+        window.__B33_PRO_1404_PAUSED__ = true;
+        document.body.className = "fail";
+        document.getElementById("state").textContent = "Avvio Pro 14.04 sospeso temporaneamente";
+        document.getElementById("msg").textContent =
+          "Il lancio PS4 Pro 14.04 è in pausa mentre viene corretto il controllo del kernel già modificato. Non avviare un nuovo tentativo da questa pagina.";
+      }
       var proDmemManualExplicit = urlParams.get("pro_dmem_manual") === "1";
       var proDmemManualAuto = urlParams.get("pro_dmem_auto") === "1";
       var proDmemManualRequested = proDmemManualExplicit || proDmemManualAuto;
@@ -232,6 +243,8 @@
           + " | URL: " + location.pathname
           + " | Console model (manual): " + consoleModel
           + " | Payload: " + (payload || "default"));
+        if (pro1404LaunchPaused)
+          logBeacon("PRO-1404-PAUSED", "loader blocked while already-patched preflight is investigated");
       }
 
       /* On 14.04, core.js reads `slots` at module-import time and chain_afunix.js
@@ -392,7 +405,7 @@
     </script>
     <script>
       if (!window.__B33_BLOCKED_COPY__ && !window.__b33RecentLaunch
-          && !window.__B33_RETURN_HOME__) {
+          && !window.__B33_RETURN_HOME__ && !window.__B33_PRO_1404_PAUSED__) {
         var jbModuleScript = document.createElement("script");
         jbModuleScript.type = "module";
         jbModuleScript.src = "./js/jb.js";

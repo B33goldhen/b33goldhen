@@ -105,11 +105,11 @@ h1{margin:0;font-size:clamp(48px,6.6vw,82px);line-height:.96;letter-spacing:-.06
           <button class="model-choice" type="button" data-model="slim" aria-pressed="false">Slim</button>
           <button class="model-choice" type="button" data-model="pro" aria-pressed="false">Pro</button>
         </div>
-        <p class="model-note" id="model-note">Seleziona Fat, Slim o Pro. Su PS4 Pro 14.04 un solo tasto avvia GoldHEN con DMEM.</p>
+        <p class="model-note" id="model-note">Seleziona Fat, Slim o Pro. L’avvio PS4 Pro 14.04 è temporaneamente sospeso.</p>
       </div>
       <div id="pro-dmem-card" hidden>
-        <p class="pro-dmem-kicker">Avvio PS4 Pro 14.04 · GoldHEN</p>
-        <p class="pro-dmem-copy">I log recenti mostrano più avvii riusciti con il percorso DMEM. Può liberare fino a 12 blocchi da 64 KiB che potrebbero appartenere a un altro processo; video o browser possono interrompersi e potrebbe servire un riavvio. Avvia dopo un riavvio completo, senza giochi o app aperti. Il controllo della mappa e la pulizia restano automatici.</p>
+        <p class="pro-dmem-kicker">Avvio PS4 Pro 14.04 · temporaneamente sospeso</p>
+        <p class="pro-dmem-copy">I log recenti mostrano sessioni con kernel già modificato e pulizia incompleta. Il controllo attuale lo rileva troppo tardi per garantire un’uscita sicura. Il lancio Pro 14.04 è sospeso finché non è disponibile un controllo prima dell’avvio.</p>
       </div>
       <p id="selection-note" class="selection-note dim" aria-live="polite">Il loader verifica la versione installata sulla console.</p>
 
@@ -249,8 +249,13 @@ h1{margin:0;font-size:clamp(48px,6.6vw,82px);line-height:.96;letter-spacing:-.06
         set("v-selected", selected || "—", selected ? "ok" : "dim");
         var mismatch = !!(key && supported && selected !== key);
         var modelMissing = key === "14.04" && supported && !selectedModel;
+        var proDmemPaused = key === "14.04" && supported
+          && selected === "14.04" && selectedModel === "pro";
         var hint = $("selection-note");
-        if (mismatch) {
+        if (proDmemPaused) {
+            hint.textContent = "Avvio PS4 Pro 14.04 sospeso temporaneamente per proteggere la console.";
+            hint.className = "selection-note warn";
+        } else if (mismatch) {
             hint.textContent = "La scelta non coincide con il firmware rilevato sulla console.";
             hint.className = "selection-note warn";
         } else if (modelMissing) {
@@ -264,7 +269,8 @@ h1{margin:0;font-size:clamp(48px,6.6vw,82px);line-height:.96;letter-spacing:-.06
             hint.className = "selection-note dim";
         }
         var buttons = $("btn-container").querySelectorAll("button");
-        for (var i = 0; i < buttons.length; i++) buttons[i].disabled = mismatch || modelMissing;
+        for (var i = 0; i < buttons.length; i++)
+            buttons[i].disabled = mismatch || modelMissing || proDmemPaused;
         if (buttons.length && (buttons[0].textContent.indexOf("GoldHEN") === 0
             || buttons[0].textContent === "AVVIA GOLDHEN")) {
             buttons[0].textContent = key === "14.04" && selectedModel === "pro"
@@ -273,6 +279,7 @@ h1{margin:0;font-size:clamp(48px,6.6vw,82px);line-height:.96;letter-spacing:-.06
         updateProDmemNotice();
         if (mismatch) setState("Firmware selezionato diverso", "warn");
         else if (modelMissing) setState("Seleziona il modello PS4", "warn");
+        else if (proDmemPaused) setState("Avvio Pro 14.04 sospeso", "warn");
         else if (supported && $("picker").style.display === "block") setState("Pronto", "ok");
         try { localStorage.setItem("b33-goldhen-firmware", selected); } catch (e) {}
     }
@@ -283,6 +290,11 @@ h1{margin:0;font-size:clamp(48px,6.6vw,82px);line-height:.96;letter-spacing:-.06
     updateFirmwareChoice();
 
     function go(payload) {
+        if (payload === "goldhen" && key === "14.04" && supported
+            && fwSelect.value === "14.04" && selectedModel === "pro") {
+            setState("Avvio Pro 14.04 sospeso", "warn");
+            return;
+        }
         setState("Avvio del loader...", "warn");
         try { localStorage.removeItem("b33-goldhen-launch-status"); } catch (e) {}
         var options = new URLSearchParams(location.search || location.hash.slice(1));
@@ -328,13 +340,13 @@ h1{margin:0;font-size:clamp(48px,6.6vw,82px);line-height:.96;letter-spacing:-.06
             setState("Ready", "ok");
             var proDmemAuto = key === "14.04" && selectedModel === "pro";
             ptitle.textContent = proDmemAuto
-              ? "Premi X per avviare il jailbreak"
+              ? "Avvio PS4 Pro 14.04 sospeso temporaneamente"
               : "Scegli payload (premi X)";
 
             /* ── GoldHEN (default, always focused first) ── */
             var btnGH = document.createElement("button");
             btnGH.className = "btn";
-            btnGH.textContent = proDmemAuto ? "AVVIA GOLDHEN" : "GoldHEN";
+            btnGH.textContent = proDmemAuto ? "AVVIO SOSPESO" : "GoldHEN";
             btnGH.setAttribute("tabindex", "1");
             btnGH.onclick = function () { go("goldhen"); };
 
