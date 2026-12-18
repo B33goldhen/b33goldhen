@@ -287,6 +287,7 @@ h1{margin:0;font-size:clamp(48px,6.6vw,82px);line-height:.96;letter-spacing:-.06
         setState("Avvio del loader...", "warn");
         try { localStorage.removeItem("b33-goldhen-launch-status"); } catch (e) {}
         var options = new URLSearchParams(location.search || location.hash.slice(1));
+        options.delete("launch");
         if (payload) options.set("payload", payload);
         if (selectedModel) options.set("model", selectedModel);
         else options.delete("model");
@@ -294,6 +295,7 @@ h1{margin:0;font-size:clamp(48px,6.6vw,82px);line-height:.96;letter-spacing:-.06
           && supported && fwSelect.value === "14.04" && selectedModel === "pro";
         if (proDmemPath) options.set("pro_dmem_manual", "1");
         else options.delete("pro_dmem_manual");
+        options.set("launch", "1");
         var query = options.toString();
         location.replace("load.html" + (query ? "#" + query : ""));
     }
@@ -308,6 +310,7 @@ h1{margin:0;font-size:clamp(48px,6.6vw,82px);line-height:.96;letter-spacing:-.06
         options.set("model", "pro");
         options.set("pro_dmem_manual", "1");
         options.set("log", "1");
+        options.set("launch", "1");
         location.replace("load.html#" + options.toString());
     }, false);
 

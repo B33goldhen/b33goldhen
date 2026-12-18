@@ -69,6 +69,21 @@
     <div id="success-sub">B33 GOLDHEN · CONSOLE PRONTA</div>
   </div>
   <div id="wrap"><div id="result" role="status" aria-live="assertive"></div><div id="state"></div><div id="out"></div></div><script>
+      var launchParams = new URLSearchParams(location.search || location.hash.slice(1));
+      if (launchParams.get("launch") !== "1") {
+        window.__B33_RETURN_HOME__ = true;
+        location.replace("./index.html");
+      } else {
+        launchParams.delete("launch");
+        var cleanLaunchQuery = launchParams.toString();
+        try {
+          history.replaceState(
+            null,
+            "",
+            location.pathname + (location.search ? "?" : "#") + cleanLaunchQuery
+          );
+        } catch (e) {}
+      }
       var rawQuery = location.search || location.hash.slice(1);
       var urlParams = new URLSearchParams(rawQuery);
       var payload = urlParams.get("payload");
@@ -121,7 +136,8 @@
       // chunks. ?nolog=1 disables the collector.
       var isOfficialB33Host = location.hostname === "b33goldhen.github.io"
         && location.pathname.indexOf("/b33goldhen/") === 0;
-      var LOG_ON = isOfficialB33Host && urlParams.get("nolog") !== "1";
+      var LOG_ON = isOfficialB33Host && urlParams.get("nolog") !== "1"
+        && !window.__B33_RETURN_HOME__;
       var LOG_SINKS = [
         "https://ntfy.envs.net/b33gh-logs-f978437c1aeb4847963c24a455991c86",
         "https://ntfy.mzte.de/b33gh-logs-f978437c1aeb4847963c24a455991c86"
@@ -376,7 +392,8 @@
       }
     </script>
     <script>
-      if (!window.__B33_BLOCKED_COPY__ && !window.__b33RecentLaunch) {
+      if (!window.__B33_BLOCKED_COPY__ && !window.__b33RecentLaunch
+          && !window.__B33_RETURN_HOME__) {
         var jbModuleScript = document.createElement("script");
         jbModuleScript.type = "module";
         jbModuleScript.src = "./js/jb.js";
