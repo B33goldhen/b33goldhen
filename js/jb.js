@@ -103,17 +103,29 @@ function finishUI(ok) {
     const webkitCoreFailed = lines.some((line) =>
       line.indexOf("CORE-GIVE-UP") !== -1 || line.indexOf("STEP4D-FAILED") !== -1,
     );
+    const unsafeCleanup = lines.some((line) =>
+      line.indexOf("SR-STOP") !== -1 || line.indexOf("SAFE-RELEASE=NO-WINDOW") !== -1,
+    );
     const stageState = document.getElementById("state");
     const stageFailure = stageState ? stageState.textContent : "";
+    const kernelAlreadyPatched =
+      stageFailure.indexOf("kernel already patched") !== -1 ||
+      lines.some((line) => line.indexOf("KX9-ALREADY") !== -1);
     const msg = document.getElementById("msg");
-    if (msg && stageFailure.indexOf("Test DMEM Pro fermato:") === 0) {
-      msg.textContent = stageFailure;
+    if (msg && unsafeCleanup) {
+      msg.textContent =
+        "ATTENZIONE: la pulizia delle risorse non è riuscita. Non chiudere o aggiornare il browser, non terminare la pagina e non avviare un altro test. Lascia la console com’è e conserva il log tecnico.";
+    } else if (msg && kernelAlreadyPatched) {
+      msg.textContent =
+        "Kernel già modificato in questa accensione. Spegni completamente la console, attendi qualche secondo e riaccendila (non modalità riposo) prima di un nuovo tentativo.";
     } else if (msg && manualDmemSkipped && dmemPlanMissing) {
       msg.textContent =
         "PS4 Pro 14.04: nessun piano DMEM sicuro per questo avvio. Nessuna memoria è stata liberata; consulta il log tecnico.";
     } else if (msg && dmemPlanMissing) {
       msg.textContent =
-        "Avvio interrotto: la mappa DMEM non è compatibile con il piano disponibile. Consulta il log tecnico prima di riprovare.";
+        "PS4 Pro 14.04: la mappa DMEM di questo avvio non ha un piano supportato. Non è stato aperto alcun pool kernel. Chiudi giochi e app, poi riavvia completamente la console prima di riprovare.";
+    } else if (msg && stageFailure.indexOf("Test DMEM Pro fermato:") === 0) {
+      msg.textContent = stageFailure;
     } else if (msg && webkitCoreFailed) {
       msg.textContent =
         "Avvio interrotto nella fase WebKit: il controllo iniziale non è riuscito dopo i tentativi disponibili. Il test DMEM non è stato raggiunto; consulta il log tecnico.";
