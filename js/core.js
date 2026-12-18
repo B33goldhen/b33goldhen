@@ -146,6 +146,7 @@ let retryScheduled = false;
 let attemptPersisted = false;
 let candidateEverReturned = false;
 let candidateMutationStarted = false;
+let candidateRestoreProved = false;
 let zeroHeaderMiss = false;
 let identityResult = 0;
 
@@ -337,11 +338,13 @@ function runIdentityProof(candidate) {
 
 function safeRetryState() {
   const candidateStateSafe =
-    !candidateEverReturned || (zeroHeaderMiss && !candidateMutationStarted);
+    !candidateEverReturned ||
+    (zeroHeaderMiss && !candidateMutationStarted) ||
+    candidateRestoreProved;
   return (
-    retrySafe &&
+    (retrySafe || candidateRestoreProved) &&
     candidateStateSafe &&
-    !candidateMutationStarted &&
+    (!candidateMutationStarted || candidateRestoreProved) &&
     attemptPersisted
   );
 }
@@ -363,6 +366,7 @@ function giveUp(reason) {
       `-retry-safe=${retrySafe}-safe-state=${safeRetryState()}` +
       `-candidate-seen=${candidateEverReturned}` +
       `-candidate-mutated=${candidateMutationStarted}` +
+      `-carrier-restored=${candidateRestoreProved}` +
       `-attempt-persisted=${attemptPersisted}`,
   );
   const reject = settleReject;
@@ -429,7 +433,9 @@ function releaseAttemptAllocations() {
 function scheduleSafeRetry(reason) {
   if (retryScheduled || stopped) return;
   const candidateStateSafe =
-    !candidateEverReturned || (zeroHeaderMiss && !candidateMutationStarted);
+    !candidateEverReturned ||
+    (zeroHeaderMiss && !candidateMutationStarted) ||
+    candidateRestoreProved;
 
   if (!safeRetryState()) {
     emit(
@@ -456,11 +462,12 @@ function scheduleSafeRetry(reason) {
   setTimeout(
     () => {
       const candidateStillSafe =
-        !candidateEverReturned || (zeroHeaderMiss && !candidateMutationStarted);
+        !candidateEverReturned ||
+        (zeroHeaderMiss && !candidateMutationStarted) ||
+        candidateRestoreProved;
       if (
-        !retrySafe ||
+        !safeRetryState() ||
         !candidateStillSafe ||
-        candidateMutationStarted ||
         stopped
       ) {
         emit(
@@ -468,7 +475,8 @@ function scheduleSafeRetry(reason) {
           `reason=${reason}` +
             `-retry-safe=${retrySafe}` +
             `-candidate-safe=${candidateStillSafe}` +
-            `-candidate-mutated=${candidateMutationStarted}`,
+            `-candidate-mutated=${candidateMutationStarted}` +
+            `-carrier-restored=${candidateRestoreProved}`,
         );
         failed();
         return;
@@ -546,6 +554,7 @@ function resetAttemptState() {
   retryScheduled = false;
   candidateEverReturned = false;
   candidateMutationStarted = false;
+  candidateRestoreProved = false;
   zeroHeaderMiss = false;
   identityResult = 0;
   identityBytes.fill(0);
@@ -783,6 +792,29 @@ function loadHistoryCritical() {
   let candidate = null;
   let rwHeaderCaptured = false;
   let rwVectorTouched = false;
+
+  function proveRestoredCarrier(currentCandidate) {
+    let proved = false;
+    rwVectorTouched = true;
+    try {
+      restoreCarrier(currentCandidate);
+      proved = checkCarrierIdentity(currentCandidate) === 1;
+    } catch (error) {
+      proved = false;
+    } finally {
+      try {
+        restoreCarrier(currentCandidate);
+      } catch (error) {}
+      rwVectorTouched = false;
+    }
+    candidateRestoreProved = proved;
+    emit(
+      proved ? "CARRIER-RESTORE-PROVED" : "CARRIER-RESTORE-UNPROVEN",
+      `identity=${proved}-home=${rwView !== null && rwView[0] === 0x3c}`,
+    );
+    return proved;
+  }
+
   try {
     result = history.state;
     compositionLength = result.length;
@@ -985,8 +1017,7 @@ function loadHistoryCritical() {
       (executableAddress & 1) === 0;
 
     if (!functionHeaderOK) {
-      restoreCarrier(candidate);
-      rwVectorTouched = false;
+      proveRestoredCarrier(candidate);
       candidate = null;
       clearPredecessor();
       compositionState = 3;
@@ -1297,12 +1328,18 @@ function reportComposition() {
         `-native-executable=${nativeExecutableHeaderOK}` +
         `-repeat=${pointersRepeated}-retry-safe=${retrySafe}` +
         `-identity=${identityResult}` +
+        `-carrier-restored=${candidateRestoreProved}` +
+        `-safe-state=${safeRetryState()}` +
         `-hex=${dumpHex(rwHeader, CELL_BYTES)}`,
     );
-    if (!retrySafe) failed();
+    if (!retrySafe && !candidateRestoreProved) failed();
     else
       scheduleSafeRetry(
-        zeroHeaderMiss ? "zero-header-miss" : "composition-length-mismatch",
+        candidateRestoreProved
+          ? "restored-carrier-validation-mismatch"
+          : zeroHeaderMiss
+            ? "zero-header-miss"
+            : "composition-length-mismatch",
       );
     return;
   }
