@@ -19006,6 +19006,15 @@ function makeRpc(worker) {
                 }
                 markQuiet("JB" + stepNum + (good ? "-OK" : "-GATE-FAILED"),
                     label + " gates=" + gates.join(" & ") + " " + (good ? "present" : "ABSENT"));
+                if (stepNum === 1 && typeof window.__b33LogBeacon === "function") {
+                    try {
+                        window.__b33LogBeacon(
+                            "JB1-CHECKPOINT",
+                            "stage-eval=returned-gate=" + (good ? "pass" : "fail")
+                                + "-already-patched=" + alreadyPatched
+                        );
+                    } catch (e) { }
+                }
                 if (!good) {
                     markQuiet("JB" + stepNum + "-RES", raw.slice(0, 800));
                     const unsafeCleanup = !!(out && typeof out.HALTED === "string" &&
