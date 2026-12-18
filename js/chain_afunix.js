@@ -19007,6 +19007,8 @@ function makeRpc(worker) {
                     markQuiet("JB" + stepNum + "-RES", raw.slice(0, 800));
                     failMsg = alreadyPatched
                         ? "step 1: kernel already patched (27/27) -- full restart (cold boot) required"
+                        : (out && typeof out.HALTED === "string")
+                        ? "Test DMEM Pro fermato: " + out.HALTED
                         : "step " + stepNum + " (" + label + "): gate failed";
                     allStagesOk = false;
                     break;

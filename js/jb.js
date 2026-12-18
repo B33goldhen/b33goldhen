@@ -106,7 +106,9 @@ function finishUI(ok) {
     const stageState = document.getElementById("state");
     const stageFailure = stageState ? stageState.textContent : "";
     const msg = document.getElementById("msg");
-    if (msg && manualDmemSkipped && dmemPlanMissing) {
+    if (msg && stageFailure.indexOf("Test DMEM Pro fermato:") === 0) {
+      msg.textContent = stageFailure;
+    } else if (msg && manualDmemSkipped && dmemPlanMissing) {
       msg.textContent =
         "PS4 Pro 14.04: nessun piano DMEM sicuro per questo avvio. Nessuna memoria è stata liberata; consulta il log tecnico.";
     } else if (msg && dmemPlanMissing) {

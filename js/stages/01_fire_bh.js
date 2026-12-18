@@ -488,7 +488,10 @@
             );
           } catch (_manualConfirmErr) { _manualAccepted = false; }
           if (!_manualAccepted) {
-            CK("PRO-DMEM-MANUAL-CANCEL", "user cancelled; no foreign memory released");
+            CK("PRO-DMEM-MANUAL-CANCEL", "user cancelled; no foreign memory released; kernel stage skipped");
+            r.HALTED = "test DMEM annullato: nessuna memoria liberata, catena kernel fermata";
+            callAddr(WANT[6].addr, dfd);
+            return r;
           } else {
             // Revalidate the whole proposed span before the first write.
             var _manualValidated = true, _manualNowBlocks = [];
@@ -505,7 +508,10 @@
               _manualNowBlocks.push(_mvBlk);
             }
             if (!_manualValidated || !_manualNowBlocks.length) {
-              CK("PRO-DMEM-MANUAL-HALT", "target changed during confirmation; no release attempted");
+              CK("PRO-DMEM-MANUAL-HALT", "target changed during confirmation; no release attempted; kernel stage skipped");
+              r.HALTED = "mappa DMEM cambiata: nessuna memoria liberata, catena kernel fermata";
+              callAddr(WANT[6].addr, dfd);
+              return r;
             } else {
               for (var _mr = 0; _mr < _manualNowBlocks.length; _mr++) {
                 var _mrBlk = _manualNowBlocks[_mr], _mrPa = paOf(_mrBlk);
