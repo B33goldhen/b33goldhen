@@ -23,7 +23,6 @@ Copy the contents of this folder to the root of the `b33goldhen` repository and 
 
 ## Attribution
 
-- Original host: [GamerReady/op1](https://github.com/GamerReady/op1)
 - GoldHEN: [GoldHEN/GoldHEN](https://github.com/GoldHEN/GoldHEN)
 
 B33 GOLDHEN is independent and is not affiliated with Sony or the upstream projects. Use the host only on a console you own. See [README-14.04-legacy.md](README-14.04-legacy.md) for the previous B33 14.04-only host notes and credits.
