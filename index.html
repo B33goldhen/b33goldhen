@@ -105,7 +105,7 @@ h1{margin:0;font-size:clamp(48px,6.6vw,82px);line-height:.96;letter-spacing:-.06
           <button class="model-choice" type="button" data-model="slim" aria-pressed="false">Slim</button>
           <button class="model-choice" type="button" data-model="pro" aria-pressed="false">Pro</button>
         </div>
-        <p class="model-note" id="model-note">Seleziona Fat, Slim o Pro. Su PS4 Pro 14.04 il test DMEM è facoltativo e si avvia solo dal pulsante dedicato.</p>
+        <p class="model-note" id="model-note">Seleziona Fat, Slim o Pro. Su PS4 Pro 14.04 puoi scegliere tra avvio standard e test DMEM.</p>
       </div>
       <p id="selection-note" class="selection-note dim" aria-live="polite">Il loader verifica la versione installata sulla console.</p>
 
@@ -114,9 +114,9 @@ h1{margin:0;font-size:clamp(48px,6.6vw,82px);line-height:.96;letter-spacing:-.06
         <div class="btns" id="btn-container"></div>
       </div>
       <div id="pro-dmem-card" hidden>
-        <p class="pro-dmem-kicker">Test diagnostico PS4 Pro · firmware 14.04</p>
-        <p class="pro-dmem-copy">Test facoltativo: può liberare fino a 12 blocchi da 64 KiB che potrebbero appartenere a un altro processo, interrompere video o browser e richiedere il riavvio. Il lancio normale di GoldHEN non esegue questo test. Avvialo solo se stai seguendo una prova diagnostica; prima di liberare memoria viene mostrato un avviso e serve conferma.</p>
-        <button id="pro-dmem-test-btn" class="btn ghost" type="button">Avvia test DMEM con log</button>
+        <p class="pro-dmem-kicker">Seconda scelta · PS4 Pro 14.04 · test DMEM</p>
+        <p class="pro-dmem-copy">Nei log recenti gli avvii confermati sono arrivati con il test DMEM; il percorso standard spesso non trova una mappa compatibile. Il test può liberare fino a 12 blocchi da 64 KiB che potrebbero appartenere a un altro processo, interrompere video o browser e richiedere un riavvio. Usalo dopo un riavvio completo, senza giochi o app aperti. Prima di liberare memoria il loader mostra un avviso e chiede conferma.</p>
+        <button id="pro-dmem-test-btn" class="btn ghost" type="button">GoldHEN · Test DMEM (più successi nei log)</button>
       </div>
       <div id="note" aria-live="polite"></div>
     </section>
@@ -270,7 +270,7 @@ h1{margin:0;font-size:clamp(48px,6.6vw,82px);line-height:.96;letter-spacing:-.06
         for (var i = 0; i < buttons.length; i++) buttons[i].disabled = mismatch || modelMissing;
         if (buttons.length && buttons[0].textContent.indexOf("GoldHEN") === 0) {
             buttons[0].textContent = key === "14.04" && selectedModel === "pro"
-              ? "GoldHEN · DMEM Pro" : "GoldHEN";
+              ? "GoldHEN · Avvio standard" : "GoldHEN";
         }
         if (mismatch) setState("Firmware selezionato diverso", "warn");
         else if (modelMissing) setState("Seleziona il modello PS4", "warn");
@@ -340,7 +340,7 @@ h1{margin:0;font-size:clamp(48px,6.6vw,82px);line-height:.96;letter-spacing:-.06
             var btnGH = document.createElement("button");
             btnGH.className = "btn";
             btnGH.textContent = key === "14.04" && selectedModel === "pro"
-              ? "GoldHEN · DMEM Pro" : "GoldHEN";
+              ? "GoldHEN · Avvio standard" : "GoldHEN";
             btnGH.setAttribute("tabindex", "1");
             btnGH.onclick = function () { go("goldhen"); };
 
