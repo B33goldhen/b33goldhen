@@ -1025,6 +1025,8 @@ function loadHistoryCritical() {
         `-butterfly=${hex(functionButterfly)}` +
         `-scope=${hex(functionScope)}` +
         `-exec=${hex(executableAddress)}` +
+        `-target-align16=${nativeTargetAddress % 0x10 === 0}` +
+        `-exec-align16=${executableAddress % 0x10 === 0}` +
         `-header=${dumpHex(targetHeader, FUNCTION_BYTES)}`;
       proveRestoredCarrier(candidate);
       candidate = null;
