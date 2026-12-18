@@ -41,7 +41,7 @@ h1{margin:0;font-size:clamp(48px,6.6vw,82px);line-height:.96;letter-spacing:-.06
 .firmware-row{display:flex;align-items:flex-end;justify-content:space-between;gap:15px;margin-top:3px}.field-label{display:block;margin-bottom:8px;color:#8d978d;font-size:8px}.firmware-select-wrap{position:relative;max-width:185px;width:48%}.firmware-select-wrap:after{content:"⌄";position:absolute;right:13px;top:7px;color:var(--lime);font-size:18px;pointer-events:none}select{appearance:none;width:100%;height:43px;padding:0 34px 0 12px;background:#0d120e;border:1px solid rgba(200,240,121,.28);border-radius:5px;color:var(--text);font:13px var(--mono);outline:none}select:focus{border-color:var(--lime);box-shadow:0 0 0 3px rgba(200,240,121,.12)}select option{background:#121812;color:var(--text)}.selected-value{text-align:right}.selected-value .val{font-size:13px;color:var(--lime)}.selection-note{min-height:17px;margin:8px 0 15px;font:9px var(--mono);letter-spacing:.015em}.selection-note.ok{color:#a7d969}.selection-note.warn{color:var(--gold)}.selection-note.dim{color:#697469}
 .model-row{display:none;margin:13px 0 0}.model-row.visible{display:block}.model-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.model-choice{min-height:43px;border:1px solid rgba(200,240,121,.28);border-radius:5px;background:#0d120e;color:var(--text);font:bold 10px var(--mono);letter-spacing:.08em;text-transform:uppercase;cursor:pointer}.model-choice[aria-pressed="true"]{border-color:var(--lime);background:rgba(200,240,121,.12);color:var(--lime);box-shadow:inset 0 0 0 1px rgba(200,240,121,.25)}.model-choice:focus-visible{outline:2px solid #fff;outline-offset:2px}.model-note{margin:6px 0 0;color:#7d877d;font:9px/1.5 var(--mono)}
 #picker{display:none;margin-top:6px;padding-top:17px;border-top:1px solid var(--line)}.ptitle{margin:0 0 11px;color:#a8b2a7;text-align:center;font:9px var(--mono);letter-spacing:.15em;text-transform:uppercase}.btns{display:flex;gap:10px}.btn{flex:1;min-height:47px;padding:0 14px;border:1px solid var(--lime);border-radius:5px;background:var(--lime);color:#10150c;font:bold 10px var(--mono);letter-spacing:.1em;text-transform:uppercase;text-align:center;cursor:pointer;transition:background .16s ease,transform .16s ease,border-color .16s ease}.btn:hover:not(:disabled){background:#d9f9a0;transform:translateY(-1px)}.btn.ghost{background:transparent;color:var(--text);border-color:#445047}.btn.ghost:hover:not(:disabled){border-color:var(--lime);color:var(--lime)}.btn:focus-visible{outline:2px solid #fff;outline-offset:3px}.btn:disabled{opacity:.38;cursor:not-allowed;transform:none}
-#pro-dmem-card{margin-top:14px;padding:14px;border:1px solid rgba(228,201,111,.25);border-radius:6px;background:rgba(228,201,111,.045)}#pro-dmem-card[hidden]{display:none!important}.pro-dmem-kicker{margin:0 0 5px;color:var(--gold);font:8px var(--mono);letter-spacing:.12em;text-transform:uppercase}.pro-dmem-copy{margin:0;color:#a6afa4;font-size:10px;line-height:1.6}#pro-dmem-test-btn{width:100%;margin-top:11px;flex:none;border-color:rgba(228,201,111,.48);color:var(--gold)}#pro-dmem-test-btn:hover:not(:disabled){border-color:var(--gold);color:#f4df9b}
+#pro-dmem-card{margin-top:14px;padding:14px;border:1px solid rgba(228,201,111,.25);border-radius:6px;background:rgba(228,201,111,.045)}#pro-dmem-card[hidden]{display:none!important}.pro-dmem-kicker{margin:0 0 5px;color:var(--gold);font:8px var(--mono);letter-spacing:.12em;text-transform:uppercase}.pro-dmem-copy{margin:0;color:#a6afa4;font-size:10px;line-height:1.6}
 #note{min-height:17px;margin:12px 0 0;text-align:center;color:#8e988d;font:9px var(--mono);letter-spacing:.02em}
 .info-strip{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid rgba(255,255,255,.075);border-bottom:1px solid rgba(255,255,255,.075)}.info-item{display:flex;gap:13px;align-items:flex-start;padding:21px 20px;border-right:1px solid rgba(255,255,255,.075)}.info-item:first-child{padding-left:0}.info-item:last-child{padding-right:0;border-right:0}.info-num{color:#687368;font:8px var(--mono);padding-top:2px}.info-icon{color:var(--lime);font-size:15px;line-height:1}.info-item h3{margin:0 0 5px;font-size:11px;font-weight:550}.info-item p{margin:0;color:#879188;font-size:10px;line-height:1.55}
 .notice{margin:25px 0 28px;padding:16px 18px;display:grid;grid-template-columns:23px 1fr auto;align-items:center;gap:12px;border:1px solid rgba(228,201,111,.18);border-radius:7px;background:rgba(228,201,111,.035)}.notice-icon{width:19px;height:19px;display:grid;place-items:center;border:1px solid rgba(228,201,111,.45);border-radius:50%;color:var(--gold);font:11px Georgia,serif}.notice p{margin:0;color:#9ba397;font-size:10px;line-height:1.65}.notice a{color:#cdd4c7;font:8px var(--mono);letter-spacing:.08em;white-space:nowrap}.notice a span{color:var(--gold)}
@@ -105,18 +105,17 @@ h1{margin:0;font-size:clamp(48px,6.6vw,82px);line-height:.96;letter-spacing:-.06
           <button class="model-choice" type="button" data-model="slim" aria-pressed="false">Slim</button>
           <button class="model-choice" type="button" data-model="pro" aria-pressed="false">Pro</button>
         </div>
-        <p class="model-note" id="model-note">Seleziona Fat, Slim o Pro. Su PS4 Pro 14.04 puoi scegliere tra avvio standard e test DMEM.</p>
+        <p class="model-note" id="model-note">Seleziona Fat, Slim o Pro. Su PS4 Pro 14.04 un solo tasto avvia GoldHEN con DMEM.</p>
+      </div>
+      <div id="pro-dmem-card" hidden>
+        <p class="pro-dmem-kicker">Avvio PS4 Pro 14.04 · GoldHEN</p>
+        <p class="pro-dmem-copy">I log recenti mostrano più avvii riusciti con il percorso DMEM. Può liberare fino a 12 blocchi da 64 KiB che potrebbero appartenere a un altro processo; video o browser possono interrompersi e potrebbe servire un riavvio. Avvia dopo un riavvio completo, senza giochi o app aperti. Il controllo della mappa e la pulizia restano automatici.</p>
       </div>
       <p id="selection-note" class="selection-note dim" aria-live="polite">Il loader verifica la versione installata sulla console.</p>
 
       <div id="picker" aria-live="polite">
         <div class="ptitle" id="picker-title">Pronto</div>
         <div class="btns" id="btn-container"></div>
-      </div>
-      <div id="pro-dmem-card" hidden>
-        <p class="pro-dmem-kicker">Seconda scelta · PS4 Pro 14.04 · test DMEM</p>
-        <p class="pro-dmem-copy">Nei log recenti gli avvii confermati sono arrivati con il test DMEM; il percorso standard spesso non trova una mappa compatibile. Il test può liberare fino a 12 blocchi da 64 KiB che potrebbero appartenere a un altro processo, interrompere video o browser e richiedere un riavvio. Usalo dopo un riavvio completo, senza giochi o app aperti. Prima di liberare memoria il loader mostra un avviso e chiede conferma.</p>
-        <button id="pro-dmem-test-btn" class="btn ghost" type="button">GoldHEN · Test DMEM (più successi nei log)</button>
       </div>
       <div id="note" aria-live="polite"></div>
     </section>
@@ -211,12 +210,10 @@ h1{margin:0;font-size:clamp(48px,6.6vw,82px);line-height:.96;letter-spacing:-.06
     var modelValues = ["fat", "slim", "pro"];
     var selectedModel = "";
     var proDmemCard = $("pro-dmem-card");
-    var proDmemTestBtn = $("pro-dmem-test-btn");
-    function updateProDmemTest() {
+    function updateProDmemNotice() {
         if (!proDmemCard) return;
         proDmemCard.hidden = !(key === "14.04" && supported
-          && fwSelect.value === "14.04" && selectedModel === "pro"
-          && $("picker").style.display === "block");
+          && fwSelect.value === "14.04" && selectedModel === "pro");
     }
     var savedModel = null;
     try { savedModel = localStorage.getItem("b33-goldhen-console-model"); } catch (e) {}
@@ -235,7 +232,7 @@ h1{margin:0;font-size:clamp(48px,6.6vw,82px);line-height:.96;letter-spacing:-.06
         selectedModel = value;
         renderModelChoices();
         try { localStorage.setItem("b33-goldhen-console-model", selectedModel); } catch (e) {}
-        updateProDmemTest();
+        updateProDmemNotice();
         updateFirmwareChoice();
     }
     if (key) modelRow.className = "model-row visible";
@@ -248,7 +245,7 @@ h1{margin:0;font-size:clamp(48px,6.6vw,82px);line-height:.96;letter-spacing:-.06
 
     function updateFirmwareChoice() {
         var selected = fwSelect.value;
-        updateProDmemTest();
+        updateProDmemNotice();
         set("v-selected", selected || "—", selected ? "ok" : "dim");
         var mismatch = !!(key && supported && selected !== key);
         var modelMissing = key === "14.04" && supported && !selectedModel;
@@ -268,10 +265,12 @@ h1{margin:0;font-size:clamp(48px,6.6vw,82px);line-height:.96;letter-spacing:-.06
         }
         var buttons = $("btn-container").querySelectorAll("button");
         for (var i = 0; i < buttons.length; i++) buttons[i].disabled = mismatch || modelMissing;
-        if (buttons.length && buttons[0].textContent.indexOf("GoldHEN") === 0) {
+        if (buttons.length && (buttons[0].textContent.indexOf("GoldHEN") === 0
+            || buttons[0].textContent === "AVVIA GOLDHEN")) {
             buttons[0].textContent = key === "14.04" && selectedModel === "pro"
-              ? "GoldHEN · Avvio standard" : "GoldHEN";
+              ? "AVVIA GOLDHEN" : "GoldHEN";
         }
+        updateProDmemNotice();
         if (mismatch) setState("Firmware selezionato diverso", "warn");
         else if (modelMissing) setState("Seleziona il modello PS4", "warn");
         else if (supported && $("picker").style.display === "block") setState("Pronto", "ok");
@@ -291,27 +290,20 @@ h1{margin:0;font-size:clamp(48px,6.6vw,82px);line-height:.96;letter-spacing:-.06
         if (payload) options.set("payload", payload);
         if (selectedModel) options.set("model", selectedModel);
         else options.delete("model");
-        // The foreign-DMEM experiment must only run from its dedicated test button.
-        // A normal Pro/14.04 GoldHEN launch must never opt into it automatically.
-        options.delete("pro_dmem_manual");
+        var proDmemAuto = payload === "goldhen" && key === "14.04"
+          && supported && fwSelect.value === "14.04" && selectedModel === "pro";
+        if (proDmemAuto) {
+            options.set("pro_dmem_manual", "1");
+            options.set("pro_dmem_auto", "1");
+            options.set("log", "1");
+        } else {
+            options.delete("pro_dmem_manual");
+            options.delete("pro_dmem_auto");
+        }
         options.set("launch", "1");
         var query = options.toString();
         location.replace("load.html" + (query ? "#" + query : ""));
     }
-
-    if (proDmemTestBtn) proDmemTestBtn.addEventListener("click", function () {
-        if (!(key === "14.04" && supported && fwSelect.value === "14.04"
-              && selectedModel === "pro")) return;
-        try { localStorage.removeItem("b33-goldhen-launch-status"); } catch (e) {}
-        setState("Avvio del test manuale DMEM Pro...", "warn");
-        var options = new URLSearchParams(location.search || location.hash.slice(1));
-        options.set("payload", "goldhen");
-        options.set("model", "pro");
-        options.set("pro_dmem_manual", "1");
-        options.set("log", "1");
-        options.set("launch", "1");
-        location.replace("load.html#" + options.toString());
-    }, false);
 
     function showPicker(isSupported) {
         var picker = $("picker");
@@ -319,7 +311,7 @@ h1{margin:0;font-size:clamp(48px,6.6vw,82px);line-height:.96;letter-spacing:-.06
         var ptitle = $("picker-title");
 
         picker.style.display = "block";
-        updateProDmemTest();
+        updateProDmemNotice();
         container.innerHTML = "";
 
         if (!isSupported) {
@@ -334,25 +326,29 @@ h1{margin:0;font-size:clamp(48px,6.6vw,82px);line-height:.96;letter-spacing:-.06
             btn.focus();
         } else {
             setState("Ready", "ok");
-            ptitle.textContent = "Scegli payload (premi X)";
+            var proDmemAuto = key === "14.04" && selectedModel === "pro";
+            ptitle.textContent = proDmemAuto
+              ? "Premi X per avviare il jailbreak"
+              : "Scegli payload (premi X)";
 
             /* ── GoldHEN (default, always focused first) ── */
             var btnGH = document.createElement("button");
             btnGH.className = "btn";
-            btnGH.textContent = key === "14.04" && selectedModel === "pro"
-              ? "GoldHEN · Avvio standard" : "GoldHEN";
+            btnGH.textContent = proDmemAuto ? "AVVIA GOLDHEN" : "GoldHEN";
             btnGH.setAttribute("tabindex", "1");
             btnGH.onclick = function () { go("goldhen"); };
 
             /* ── HEN (only reachable by navigating right / sliding pad) ── */
-            var btnHen = document.createElement("button");
-            btnHen.className = "btn ghost";
-            btnHen.textContent = "HEN";
-            btnHen.setAttribute("tabindex", "2");
-            btnHen.onclick = function () { go("hen"); };
-
             container.appendChild(btnGH);
-            container.appendChild(btnHen);
+            var btnHen = null;
+            if (!proDmemAuto) {
+                btnHen = document.createElement("button");
+                btnHen.className = "btn ghost";
+                btnHen.textContent = "HEN";
+                btnHen.setAttribute("tabindex", "2");
+                btnHen.onclick = function () { go("hen"); };
+                container.appendChild(btnHen);
+            }
             updateFirmwareChoice();
 
             /*
@@ -367,28 +363,25 @@ h1{margin:0;font-size:clamp(48px,6.6vw,82px);line-height:.96;letter-spacing:-.06
             if (note) { note.textContent = ""; }
 
             /*
-             * Keyboard trap: arrow-key / D-pad navigation between
-             * the two buttons so the PS4 controller works correctly.
+             * Keyboard trap: arrow-key / D-pad navigation between payloads.
              */
             function handleNav(e) {
                 var focused = document.activeElement;
-                var testVisible = proDmemTestBtn && proDmemCard && !proDmemCard.hidden;
+                if (!btnHen) return;
                 if (e.key === "ArrowRight" || e.key === "ArrowDown") {
                     e.preventDefault();
                     if (focused === btnGH && !btnHen.disabled) { btnHen.focus(); }
-                    else if (focused === btnHen && testVisible) { proDmemTestBtn.focus(); }
-                    else if (focused === proDmemTestBtn) { btnGH.focus(); }
+                    else if (focused === btnHen) { btnGH.focus(); }
                 } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
                     e.preventDefault();
                     if (focused === btnHen && !btnGH.disabled) { btnGH.focus(); }
-                    else if (focused === btnGH && testVisible) { proDmemTestBtn.focus(); }
-                    else if (focused === proDmemTestBtn) { btnHen.focus(); }
                 }
             }
 
-            btnGH.addEventListener("keydown", handleNav);
-            btnHen.addEventListener("keydown", handleNav);
-            if (proDmemTestBtn) proDmemTestBtn.addEventListener("keydown", handleNav);
+            if (btnHen) {
+                btnGH.addEventListener("keydown", handleNav);
+                btnHen.addEventListener("keydown", handleNav);
+            }
         }
     }
 
