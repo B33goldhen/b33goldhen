@@ -427,9 +427,14 @@ h1{margin:0;font-size:clamp(48px,6.6vw,82px);line-height:.96;letter-spacing:-.06
         showPicker(supported);
     }
     function cacheUpdated() {
-        try { ac.swapCache(); } catch (e) {}
-        setCache("update downloaded", true);
-        promptReload();
+        try {
+            ac.swapCache();
+            setCache("cache aggiornata · ricaricamento automatico", true);
+            setTimeout(function () { location.reload(); }, 50);
+        } catch (e) {
+            setCache("cache aggiornata · ricarica la pagina", true);
+            promptReload();
+        }
     }
     function cacheDownloading() {
         setCache("salvataggio cache offline...", false);
