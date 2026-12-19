@@ -501,10 +501,12 @@ let allDone = false,
           window.__finishUI = finishUI;
           await import("./chain_afunix.js");
           handedOff = true;
+        } else if (stageRow === "poops") {
+          window.__finishUI = finishUI;
+          await import("./chain_poops.js");
+          handedOff = true;
         } else {
-          await import(
-            stageRow === "poops" ? "./chain_poops.js" : "./chain_lapse.js"
-          );
+          await import("./chain_lapse.js");
         }
         stageOk = true;
       } catch (stageErr) {
