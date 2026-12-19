@@ -393,11 +393,61 @@
     <script>
       if (!window.__B33_BLOCKED_COPY__ && !window.__b33RecentLaunch
           && !window.__B33_RETURN_HOME__) {
-        var jbModuleScript = document.createElement("script");
-        jbModuleScript.type = "module";
-        jbModuleScript.src = "./js/jb.js";
-        jbModuleScript.onerror = loaderError;
-        document.body.appendChild(jbModuleScript);
+        var jbModuleStarted = false;
+        function startJbModule() {
+          if (jbModuleStarted) return;
+          jbModuleStarted = true;
+          var jbModuleScript = document.createElement("script");
+          jbModuleScript.type = "module";
+          jbModuleScript.src = "./js/jb.js";
+          jbModuleScript.onerror = loaderError;
+          document.body.appendChild(jbModuleScript);
+        }
+        function reloadWithUpdatedCache() {
+          try {
+            window.applicationCache.swapCache();
+            location.reload();
+          } catch (e) {
+            startJbModule();
+          }
+        }
+        var loaderCache = window.applicationCache;
+        if (!loaderCache || !navigator.onLine) {
+          startJbModule();
+        } else if (loaderCache.status === loaderCache.UPDATEREADY) {
+          reloadWithUpdatedCache();
+        } else {
+          loaderCache.addEventListener("updateready", reloadWithUpdatedCache, false);
+          loaderCache.addEventListener("cached", startJbModule, false);
+          loaderCache.addEventListener("noupdate", startJbModule, false);
+          loaderCache.addEventListener("error", startJbModule, false);
+          loaderCache.addEventListener("obsolete", startJbModule, false);
+          loaderCache.addEventListener("checking", function () {
+            document.getElementById("loader-hint").textContent =
+              "Verifica aggiornamento cache offline · attendi";
+          }, false);
+          loaderCache.addEventListener("downloading", function () {
+            document.getElementById("loader-hint").textContent =
+              "Aggiornamento cache offline · attendi";
+          }, false);
+          if (loaderCache.status === loaderCache.CHECKING
+              || loaderCache.status === loaderCache.DOWNLOADING) {
+            document.getElementById("loader-hint").textContent =
+              "Aggiornamento cache offline · attendi";
+          } else if (loaderCache.status === loaderCache.IDLE
+              || loaderCache.status === loaderCache.UNCACHED) {
+            document.getElementById("loader-hint").textContent =
+              "Verifica aggiornamento cache offline · attendi";
+            try { loaderCache.update(); } catch (e) { startJbModule(); }
+            setTimeout(function () {
+              if (!jbModuleStarted && (loaderCache.status === loaderCache.IDLE
+                  || loaderCache.status === loaderCache.UNCACHED))
+                startJbModule();
+            }, 8000);
+          } else {
+            startJbModule();
+          }
+        }
       }
     </script>
   </body>

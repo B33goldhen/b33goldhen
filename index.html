@@ -409,6 +409,10 @@ h1{margin:0;font-size:clamp(48px,6.6vw,82px);line-height:.96;letter-spacing:-.06
         setCache("cache pronta offline", true);
         showPicker(supported);
     }
+    function cacheChecking() {
+        setCache("controllo aggiornamento cache...", false);
+        $("picker").style.display = "none";
+    }
     function cacheError() {
         if (ac.status === ac.IDLE) return cacheReady();
         setCache("cache non disponibile — riconnetti e ricarica", false);
@@ -433,6 +437,7 @@ h1{margin:0;font-size:clamp(48px,6.6vw,82px);line-height:.96;letter-spacing:-.06
         setCache("cache offline non supportata", false);
         showPicker(supported);
     } else {
+        ac.addEventListener("checking",    cacheChecking, false);
         ac.addEventListener("downloading", cacheDownloading, false);
         ac.addEventListener("progress", function (e) {
             if (e && e.total) setCache("cache offline " + Math.round(e.loaded / e.total * 100) + "%", false);
@@ -444,10 +449,13 @@ h1{margin:0;font-size:clamp(48px,6.6vw,82px);line-height:.96;letter-spacing:-.06
         ac.addEventListener("obsolete",    cacheError,    false);
 
         if      (ac.status === ac.UPDATEREADY)  cacheUpdated();
-        else if (ac.status === ac.IDLE)         cacheReady();
         else if (ac.status === ac.DOWNLOADING)  cacheDownloading();
+        else if (ac.status === ac.CHECKING)    cacheChecking();
         else if (!navigator.onLine || ac.status === ac.OBSOLETE) cacheError();
-        else setCache("controllo cache...", false);
+        else {
+            cacheChecking();
+            try { ac.update(); } catch (e) { cacheReady(); }
+        }
     }
 })();
 </script>
