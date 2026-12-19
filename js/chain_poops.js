@@ -54,7 +54,7 @@ function mark(tag, detail) {
   const esc = t => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;");
   outEl.innerHTML = lines.map(function (l) {
     l = esc(l);
-    const c = /FAIL|ERROR|THREW|REBOOT|MISS|LOST|POISON|TIMEOUT|MISMATCH|ABORTED/i.test(l) ? "bad"
+    const c = (/FAIL|ERROR|THREW|REBOOT|MISS|LOST|POISON|TIMEOUT|MISMATCH|ABORTED/i.test(l) && !/\bfail\s*=\s*0\b/i.test(l)) ? "bad"
         : /WARN|SKIP|REFUSED|COMMITTED|DIRTY/i.test(l) ? "warn"
         : /\bOK\b|PASS|ACHIEVED|RUNNING|ARMED/i.test(l) ? "ok" : "";
     return c ? '<span class="' + c + '">' + l + "</span>" : l;
