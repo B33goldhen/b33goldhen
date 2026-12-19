@@ -19020,11 +19020,11 @@ function makeRpc(worker) {
                     const unsafeCleanup = !!(out && typeof out.HALTED === "string" &&
                         out.HALTED.indexOf("DO NOT start anything that kills this process") !== -1);
                     failMsg = unsafeCleanup
-                        ? "Test DMEM Pro fermato: pulizia incompleta. Non chiudere il browser né terminare la pagina; consulta il log tecnico."
+                        ? "Avvio 14.04 fermato: pulizia non completata. Non chiudere il browser né terminare la pagina; consulta il log tecnico."
                         : alreadyPatched
                         ? "step 1: kernel already patched (27/27) -- full restart (cold boot) required"
                         : (out && typeof out.HALTED === "string")
-                        ? "Test DMEM Pro fermato: " + out.HALTED
+                        ? "Avvio 14.04 fermato: " + out.HALTED
                         : "step " + stepNum + " (" + label + "): gate failed";
                     allStagesOk = false;
                     break;

@@ -124,7 +124,7 @@ function finishUI(ok) {
     } else if (msg && dmemPlanMissing) {
       msg.textContent =
         "PS4 Pro 14.04: la mappa DMEM di questo avvio non ha un piano supportato. Non è stato aperto alcun pool kernel. Chiudi giochi e app, poi riavvia completamente la console prima di riprovare.";
-    } else if (msg && stageFailure.indexOf("Test DMEM Pro fermato:") === 0) {
+    } else if (msg && stageFailure.indexOf("Avvio 14.04 fermato:") === 0) {
       msg.textContent = stageFailure;
     } else if (msg && webkitCoreFailed) {
       msg.textContent =
