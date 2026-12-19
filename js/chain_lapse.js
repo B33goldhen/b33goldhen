@@ -3505,6 +3505,7 @@ function makeRpc(worker) {
                           + "wrote back a thread handle"
                           : "returned " + rc);
                       payloadRunning = launched;
+                      if (launched) window.__b33PayloadStarted = true;
                       if (launched)
                         mark("PAYLOAD-RUNNING", "bytes="
                           + payload.length + " entry="
