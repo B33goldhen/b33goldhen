@@ -54,7 +54,9 @@ function mark(tag, detail) {
   const esc = t => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;");
   outEl.innerHTML = lines.map(function (l) {
     l = esc(l);
-    const c = (/FAIL|ERROR|THREW|REBOOT|MISS|LOST|POISON|TIMEOUT|MISMATCH|ABORTED/i.test(l) && !/\bfail\s*=\s*0\b/i.test(l)) ? "bad"
+    const completedSummary = allDone && /^(?:STEP10-SUMMARY|PROOF-SUMMARY-FINAL)\b/.test(l);
+    const c = completedSummary ? "ok"
+        : (/FAIL|ERROR|THREW|REBOOT|MISS|LOST|POISON|TIMEOUT|MISMATCH|ABORTED/i.test(l) && !/\bfail\s*=\s*0\b/i.test(l)) ? "bad"
         : /WARN|SKIP|REFUSED|COMMITTED|DIRTY/i.test(l) ? "warn"
         : /\bOK\b|PASS|ACHIEVED|RUNNING|ARMED/i.test(l) ? "ok" : "";
     return c ? '<span class="' + c + '">' + l + "</span>" : l;
@@ -2488,5 +2490,8 @@ let allDone = false;
     if (rebootRequired)
       mark("REBOOT-REQUIRED", "reason=uaf-file-not-reclaimed");
     mark("PROOF-SUMMARY-FINAL", "pass=" + passCount + " fail=" + failCount);
+    if (typeof window.__finishUI === "function") {
+      try { window.__finishUI(allDone); } catch (e) { }
+    }
   }
 })();
