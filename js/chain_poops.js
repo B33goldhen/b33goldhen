@@ -2296,6 +2296,7 @@ let allDone = false;
                     new DataView(thr).getUint32(0, true),
                     new DataView(thr).getUint32(4, true));
                   payloadRunning = rc === 0 && handle.hi > 0;
+                  if (payloadRunning) window.__b33PayloadStarted = true;
                   mark("PTHREAD-CREATE", "rc=" + rc
                     + " handle=" + handle);
                   check("payload-thread-created",
