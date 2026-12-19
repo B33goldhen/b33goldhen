@@ -235,7 +235,7 @@ h1{margin:0;font-size:clamp(48px,6.6vw,82px);line-height:.96;letter-spacing:-.06
         updateProDmemNotice();
         updateFirmwareChoice();
     }
-    if (key) modelRow.className = "model-row visible";
+    modelRow.className = "model-row";
     renderModelChoices();
     for (var mc = 0; mc < modelChoiceButtons.length; mc++) {
         modelChoiceButtons[mc].addEventListener("click", function () {
@@ -245,10 +245,12 @@ h1{margin:0;font-size:clamp(48px,6.6vw,82px);line-height:.96;letter-spacing:-.06
 
     function updateFirmwareChoice() {
         var selected = fwSelect.value;
+        var modelAvailable = key === "14.04" && supported && selected === "14.04";
+        modelRow.className = modelAvailable ? "model-row visible" : "model-row";
         updateProDmemNotice();
         set("v-selected", selected || "—", selected ? "ok" : "dim");
         var mismatch = !!(key && supported && selected !== key);
-        var modelMissing = key === "14.04" && supported && !selectedModel;
+        var modelMissing = key === "14.04" && supported && selected === "14.04" && !selectedModel;
         var hint = $("selection-note");
         if (mismatch) {
             hint.textContent = "La scelta non coincide con il firmware rilevato sulla console.";
@@ -288,18 +290,20 @@ h1{margin:0;font-size:clamp(48px,6.6vw,82px);line-height:.96;letter-spacing:-.06
         var options = new URLSearchParams(location.search || location.hash.slice(1));
         options.delete("launch");
         if (payload) options.set("payload", payload);
-        if (selectedModel) options.set("model", selectedModel);
+        var modelForLaunch = key === "14.04" && fwSelect.value === "14.04"
+          ? selectedModel : "";
+        if (modelForLaunch) options.set("model", modelForLaunch);
         else options.delete("model");
         var proDmemAuto = payload === "goldhen" && key === "14.04"
-          && supported && fwSelect.value === "14.04" && selectedModel === "pro";
+          && supported && fwSelect.value === "14.04" && modelForLaunch === "pro";
         if (proDmemAuto) {
             options.set("pro_dmem_manual", "1");
             options.set("pro_dmem_auto", "1");
-            options.set("log", "1");
         } else {
             options.delete("pro_dmem_manual");
             options.delete("pro_dmem_auto");
         }
+        options.set("log", "1");
         options.set("launch", "1");
         var query = options.toString();
         location.replace("load.html" + (query ? "#" + query : ""));
