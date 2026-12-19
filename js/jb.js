@@ -72,7 +72,8 @@ function recentPayloadLaunch() {
 function finishUI(ok) {
   if (!document.body) return;
   const confirmedLaunch = !ok ? recentPayloadLaunch() : null;
-  if (confirmedLaunch) ok = true;
+  const stagePayloadStarted = window.__b33PayloadStarted === true;
+  if (confirmedLaunch || stagePayloadStarted) ok = true;
   const result = document.getElementById("result");
   if (SHOW_LOG) {
     if (result) {
