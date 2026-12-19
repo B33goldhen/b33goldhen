@@ -75,7 +75,9 @@ function finishUI(ok) {
   const stageOutput = outEl ? outEl.textContent : "";
   const stagePayloadStarted = window.__b33PayloadStarted === true
     || /(^|\n)PAYLOAD-RUNNING\b/.test(stageOutput);
-  if (confirmedLaunch || stagePayloadStarted) ok = true;
+  const stageState = document.getElementById("state");
+  const stageCompleted = !!stageState && stageState.textContent === "ALL DONE";
+  if (confirmedLaunch || stagePayloadStarted || stageCompleted) ok = true;
   const result = document.getElementById("result");
   if (SHOW_LOG) {
     if (result) {
@@ -160,7 +162,7 @@ function drawLines() {
     .map(function (l) {
       l = esc(l);
       const c =
-        /FAIL|ERROR|THREW|REBOOT|MISS|LOST|POISON|TIMEOUT|MISMATCH|ABORTED/i.test(l)
+        (/FAIL|ERROR|THREW|REBOOT|MISS|LOST|POISON|TIMEOUT|MISMATCH|ABORTED/i.test(l) && !/\bfail\s*=\s*0\b/i.test(l))
           ? "bad"
           : /WARN|SKIP|REFUSED|COMMITTED|DIRTY/i.test(l)
             ? "warn"
