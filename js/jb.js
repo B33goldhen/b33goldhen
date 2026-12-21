@@ -8,6 +8,7 @@ import {
   GOLDHEN_1404_BIN,
   HEN_BIN,
   HEN_1404_BIN,
+  fetchPayloadBytes,
 } from "./ps4_offsets.js";
 
 const outEl = document.getElementById("out");
@@ -2963,8 +2964,7 @@ let allDone = false,
             }
             if (DO_PAYLOAD) {
               try {
-                const r = await fetch(PAYLOAD_FILE);
-                if (r.ok) payloadBlob = new Uint8Array(await r.arrayBuffer());
+                payloadBlob = await fetchPayloadBytes(PAYLOAD_FILE);
               } catch (e) {
                 mark("PAYLOAD-FETCH-THREW", (e && e.message) || String(e));
               }
