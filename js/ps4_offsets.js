@@ -28,16 +28,29 @@ export const REQUIRED_KEYS = [
   "k_sysent_661",
   "k_jmp_rsi",
 ];
-/* The two enablers. GoldHEN v2.4b19 is shared by every supported firmware:
-   it detects the console at runtime and fills the matching pointer table.
-   ps4-hen resolves its offsets the same way.
-
-   js/jb.js and js/afterglow.js both take their paths from here. */
-export const GOLDHEN_BIN = "bin/goldhen_b19.bin";
+/* GoldHEN v2.4b18.14 serves firmware through 14.02. The 14.04 H4
+   loader keeps v2.4b19 because b18.14 does not support 14.04. Both builds
+   detect firmware at runtime; ps4-hen resolves its offsets the same way. */
+export const GOLDHEN_BIN = "bin/goldhen_b18_14.b64";
 export const GOLDHEN_1402_BIN = GOLDHEN_BIN;
-export const GOLDHEN_1404_BIN = GOLDHEN_BIN;
+export const GOLDHEN_1404_BIN = "bin/goldhen_b19.bin";
 export const HEN_BIN = "bin/hen.bin";
 export const HEN_1404_BIN = "bin/hen_1404.bin";
+
+export async function fetchPayloadBytes(url) {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error("HTTP " + response.status);
+  if (url.indexOf("goldhen_b18_14.b64") !== -1) {
+    const encoded = (await response.text()).replace(/\s/g, "");
+    const raw = atob(encoded);
+    const bytes = new Uint8Array(raw.length);
+    for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+    if (bytes.length !== 298776 || bytes[0] !== 0xe9)
+      throw new Error("B18.14 payload integrity check failed");
+    return bytes;
+  }
+  return new Uint8Array(await response.arrayBuffer());
+}
 
 export const OPTIONAL_KEYS = [
   "k_stubs",
@@ -529,7 +542,7 @@ PS4["14.00"] = Object.assign({}, PS4["13.52"], {
   fw_status:
     "state=UNTESTED-from-this-page webkit=13.52-identical (15/15 gadgets + both bases byte-checked on the console) " +
     "kernel=afterglow-apm-UAF (js/afterglow.js: own base, own 15+10 patch sites, own enablers) " +
-    "kpatch=1400.bin payload=goldhen_b19.bin|hen.bin bug=apm",
+    "kpatch=1400.bin payload=goldhen_b18_14.b64|hen.bin bug=apm",
 
   /* no kernel stage of this file runs on this row */
   k_idt_rsvd: undefined,
