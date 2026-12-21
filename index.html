@@ -35,6 +35,14 @@ a{color:inherit;text-decoration:none}.shell{width:min(1120px,calc(100% - 48px));
 .brand-title{font:11px var(--mono);letter-spacing:.18em;color:#aab3a9}.brand-title b{color:var(--text);font-weight:600}.top-meta{display:flex;align-items:center;gap:12px;color:#8b958c;font:9px var(--mono);letter-spacing:.12em}.live-dot{width:6px;height:6px;border-radius:50%;background:var(--lime);box-shadow:0 0 12px rgba(200,240,121,.5)}
 main{position:relative;z-index:1}.hero{padding:70px 0 55px;display:grid;grid-template-columns:1fr minmax(390px,490px);gap:clamp(34px,7vw,100px);align-items:center}.eyebrow,.card-kicker,.field-label,.caption,.footer{font-family:var(--mono);letter-spacing:.12em;text-transform:uppercase}.eyebrow{margin:0 0 20px;color:var(--lime);font-size:9px}.eyebrow i{display:inline-block;width:25px;height:1px;margin:0 9px 3px 0;background:var(--lime)}
 h1{margin:0;font-size:clamp(48px,6.6vw,82px);line-height:.96;letter-spacing:-.065em;font-weight:650}h1 span{display:block;color:var(--lime)}.lede{max-width:455px;margin:23px 0 0;color:#9aa39a;font-size:14px;line-height:1.85}.hero-foot{margin-top:30px;display:flex;align-items:center;gap:10px;color:#737e74;font:9px var(--mono);letter-spacing:.08em}.hero-foot b{color:#c4cbbf;font-weight:500}.hero-foot .sep{width:1px;height:13px;background:var(--line);margin:0 4px}
+.support-cta{margin-top:23px;max-width:390px;min-height:60px;padding:12px 15px;display:flex;align-items:center;gap:12px;border:1px solid rgba(228,201,111,.34);border-radius:7px;background:linear-gradient(115deg,rgba(228,201,111,.10),rgba(17,22,19,.78));transition:border-color .16s ease,transform .16s ease,background .16s ease}
+.support-cta:hover{border-color:var(--gold);transform:translateY(-1px);background:linear-gradient(115deg,rgba(228,201,111,.15),rgba(17,22,19,.88))}
+.support-cta:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.support-cta-icon{width:32px;height:32px;flex:0 0 32px;display:grid;place-items:center;border:1px solid rgba(228,201,111,.32);border-radius:50%;color:var(--gold);font-size:16px}
+.support-cta-copy{display:grid;gap:2px;min-width:0}
+.support-cta-title{color:#f3f5ef;font:bold 10px var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.support-cta-note{color:#9ba397;font-size:10px;line-height:1.45}
+.support-cta-arrow{margin-left:auto;color:var(--gold);font:15px var(--mono)}
 .console-card{position:relative;padding:26px 26px 22px;background:linear-gradient(145deg,rgba(23,30,24,.97),rgba(15,20,16,.98));border:1px solid #303a31;border-radius:11px;box-shadow:0 28px 80px rgba(0,0,0,.32),inset 0 1px rgba(255,255,255,.025)}.console-card:before{content:"";position:absolute;top:-1px;left:25px;width:78px;height:2px;background:linear-gradient(90deg,var(--lime),var(--gold));box-shadow:0 0 14px rgba(200,240,121,.3)}
 .card-head{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:21px}.card-kicker{margin:0 0 8px;color:#8d978d;font-size:8px}.card-head h2{margin:0;font-size:20px;letter-spacing:-.03em;font-weight:550}.card-step{color:#687368;font:9px var(--mono)}.card-step b{color:var(--lime);font-weight:500}
 .status-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:20px}.status-cell{min-height:55px;padding:10px 12px;border:1px solid rgba(255,255,255,.065);border-radius:5px;background:rgba(7,10,8,.35)}.lbl{display:block;color:#707a71;font:8px var(--mono);letter-spacing:.11em;text-transform:uppercase}.val{display:block;margin-top:3px;color:#dfe6dc;font:11px var(--mono);word-break:break-word}.val.ok{color:var(--lime)}.val.warn{color:var(--gold)}.val.err{color:#ff8078}.val.dim{color:#7d877d}
@@ -67,6 +75,11 @@ h1{margin:0;font-size:clamp(48px,6.6vw,82px);line-height:.96;letter-spacing:-.06
       <h1 id="page-title">B33 <span>GOLDHEN.</span></h1>
       <p class="lede">Un accesso ordinato al loader per PS4. Controlla il firmware della console, scegli il payload e segui lo stato della cache prima dell’avvio.</p>
       <div class="hero-foot"><b>GOLDHEN</b><span class="sep"></span><span>HEN</span><span class="sep"></span><span>OFFLINE CACHE</span></div>
+      <a class="support-cta" href="https://ko-fi.com/b33ai" target="_blank" rel="noopener noreferrer" aria-label="Support my work on Ko-fi">
+        <span class="support-cta-icon" aria-hidden="true">♥</span>
+        <span class="support-cta-copy"><span class="support-cta-title">Support me on Ko-fi</span><span class="support-cta-note">If you appreciate my work, you can leave me a little something.</span></span>
+        <span class="support-cta-arrow" aria-hidden="true">↗</span>
+      </a>
     </div>
 
     <section class="console-card" aria-labelledby="console-title">
