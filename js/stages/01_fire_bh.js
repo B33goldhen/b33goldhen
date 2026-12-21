@@ -3823,10 +3823,15 @@
               // RA.OURS.vmspace, both of which are derived either way.
               // ======================================================
               var srScopedPins = false;
+              var srProScopedRequired = false;
+              try {
+                var srModelParams = new URLSearchParams(location.search || location.hash.slice(1));
+                srProScopedRequired = srModelParams.get("model") === "pro";
+              } catch (srModelErr) { }
               if (RA && RA.cap_blocks && (RA.cap_blocks - RA.cursor) > 600) {
               // Pin only the exploit pools while the kernel window is young.
-              // If any identity or dup/close proof fails, keep the known-safe
-              // global JLE bypass as the fallback below.
+              // Pro 14.04 requires verified per-pool pins; it never uses the
+              // global JLE bypass. Other 14.04 models keep their existing path.
               for (var srp = 0; srp < keep.length; srp++) srNote(keep[srp]);
               if (keep.length) srRun(keep, "pre-kexec");
               srScopedPins = (keep.length > 0 && sr.SAFE === true
@@ -3837,7 +3842,12 @@
               }
               CK("SR-PREFLIGHT", "per-pool pin " + (srScopedPins ? "verified" : "not verified")
                  + " for " + keep.length + " exploit pool(s); global JLE bypass "
-                 + (srScopedPins ? "omitted" : "retained as fallback"));
+                 + ((srScopedPins || srProScopedRequired)
+                    ? "omitted"
+                    : "retained for non-Pro compatibility")
+                 + (srProScopedRequired && !srScopedPins
+                    ? "; Pro payload will be withheld"
+                    : ""));
               // Wrapped in its own function on purpose. This
               // block declares 117 locals inside a harness that
               // already has hundreds, and `var` is FUNCTION
@@ -3850,7 +3860,7 @@
               (function kexecStage(){
               RA.KX = { step: "start", ok: false, rows: [] };
               try {
-                var KX_SITES = [[1168, "ffffffff", "00000000"], [1205, "7213", "eb00"], [1209, "750f", "eb00"], [1218, "7269", "eb69"], [2765, "7617", "eb17"], [1799828, "0f84c0000000", "90e9c0000000"], [1801171, "0f850b020000", "eb040b020000"], [1801187, "0f84fb010000", "eb04fb010000"], [1801219, "0f8481010000", "90e981010000"], [1801288, "0f8239010000", "90e939010000"], [2076234, "33", "37"], [2076237, "33", "37"], [2873869, "7617", "eb17"], [2873937, "761b", "eb1b"], [2874061, "7617", "eb17"], [2874129, "761b", "eb1b"], [2874557, "7617", "eb17"], [2875757, "7617", "eb17"], [2875965, "7617", "eb17"], [3132972, "0f85ad070000", "eb04ad070000"], [3744422, "742a", "eb2a"], [3925760, "554889e5", "4831c0c3"], [6458052, "7407", "eb00"], [6460335, "7541", "eb00"], [4357616, "0f8e2d010000", srScopedPins ? null : "90e92d010000"], [17837440, "00000000", "02000000"], [17837448, null, null], [17837484, "04000000", "01000000"]];
+                var KX_SITES = [[1168, "ffffffff", "00000000"], [1205, "7213", "eb00"], [1209, "750f", "eb00"], [1218, "7269", "eb69"], [2765, "7617", "eb17"], [1799828, "0f84c0000000", "90e9c0000000"], [1801171, "0f850b020000", "eb040b020000"], [1801187, "0f84fb010000", "eb04fb010000"], [1801219, "0f8481010000", "90e981010000"], [1801288, "0f8239010000", "90e939010000"], [2076234, "33", "37"], [2076237, "33", "37"], [2873869, "7617", "eb17"], [2873937, "761b", "eb1b"], [2874061, "7617", "eb17"], [2874129, "761b", "eb1b"], [2874557, "7617", "eb17"], [2875757, "7617", "eb17"], [2875965, "7617", "eb17"], [3132972, "0f85ad070000", "eb04ad070000"], [3744422, "742a", "eb2a"], [3925760, "554889e5", "4831c0c3"], [6458052, "7407", "eb00"], [6460335, "7541", "eb00"], [4357616, "0f8e2d010000", (srScopedPins || srProScopedRequired) ? null : "90e92d010000"], [17837440, "00000000", "02000000"], [17837448, null, null], [17837484, "04000000", "01000000"]];
                 var KX_INV = [[0x1c0,"0f01f86548892425"],
                               [0x1c8,"a8020000"],[0x170a56,"ff26"]];
                 // ---- 0. WHERE IS THE KERNEL IMAGE THIS BOOT? --
@@ -4331,6 +4341,14 @@
                        + "the global JLE bypass was omitted. Stock DMEM release remains "
                        + "active for ordinary blockpools; only the pinned exploit pools "
                        + "are retained until reboot.");
+                  } else if (srProScopedRequired) {
+                    sr.VERDICT = "NOT-SAFE"; sr.SAFE = false;
+                    sr.HALT = "Pro 14.04 per-pool DMEM pin verification failed; "
+                            + "global JLE fallback is disabled. DO NOT start "
+                            + "anything that kills this process.";
+                    try { window.__SR_SAFE = false; window.__SR = sr; }
+                    catch (e9) { }
+                    CK("SR-STOP", sr.HALT);
                   } else if (RA.KXW.JLE === true) {
                     sr.VERDICT = "SAFE-TO-DIE"; sr.SAFE = true;
                     sr.method = "jle -> jmp at .text rva 0x427df0";
@@ -4367,6 +4385,15 @@
               // with it two steps ago.
               for (var srk = 0; srk < keep.length; srk++) srNote(keep[srk]);
               srRun(srLeft, "post-kexec");
+              if (srProScopedRequired && srScopedPins !== true) {
+                sr.SAFE = false;
+                sr.VERDICT = "NOT-SAFE";
+                sr.HALT = "Pro 14.04 per-pool DMEM pin verification failed; "
+                        + "global JLE fallback is disabled. DO NOT start "
+                        + "anything that kills this process.";
+                CK("SR-STOP", "Pro 14.04 payload gate remains closed: "
+                   + "per-pool DMEM pins were not verified.");
+              }
               RA.summary = { dmap_hi: RA.DMAP_HI, mypid: RA.MYPID,
                              procs: RA.procs.length,
                              bfs_rounds: RA.bfs.length,
