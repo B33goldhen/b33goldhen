@@ -18883,7 +18883,7 @@ function makeRpc(worker) {
 
             const JB_STAGES = [
                 ["kernel chain + .text patches", "js/stages/01_fire_bh.js", null,
-                    ['"JLE":true', '"bad":0,"sy_call":true']],
+                    ['"SAFE-TO-DIE"', '"bad":0,"sy_call":true']],
                 ["safe-exit gate", null,
                     '(function(){return JSON.stringify({safe:window.__SR_SAFE===true,'
                     + 'verdict:(window.__SR&&window.__SR.VERDICT)||null});})()',
@@ -18994,7 +18994,8 @@ function makeRpc(worker) {
                     const kxw1 = ra1 && ra1.KXW && typeof ra1.KXW === "object" ? ra1.KXW : null;
                     const ae1 = kxw1 && kxw1.after_evict && typeof kxw1.after_evict === "object" ? kxw1.after_evict : null;
                     alreadyPatched = !!(ra1 && ra1.KX && ra1.KX.alreadyPatchedAll);
-                    good = !!(kxw1 && kxw1.JLE === true && ae1 && ae1.bad === 0 && ae1.sy_call === true);
+                    const srSafe1 = window.__SR_SAFE === true && window.__SR && window.__SR.VERDICT === "SAFE-TO-DIE";
+                    good = !!(srSafe1 && ae1 && ae1.bad === 0 && ae1.sy_call === true);
                     raw = ser(summarizeStep1(out));
                     markQuiet("JB1-SUMMARY", raw);
                 } else {
