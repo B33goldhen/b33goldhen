@@ -44,12 +44,12 @@
       sha: "15bcd0bb546e2164e2640bcded2fa8835d4f769b5043288c9636bc7ec37210fe",
     },
     goldhen: {
-      url: "bin/goldhen_b19.bin",
-      bytes: 324984,
+      url: "bin/goldhen_sistro.bin",
+      bytes: 326584,
       entry: 0x16ab,
       chunks: 5,
-      sum: 0x26387a2,
-      sha: "7d5985ae6ffd22d66f2a25dd56d0ce3212f87fdd4e67bd7d309401bba2991870",
+      sum: 0x264ca43,
+      sha: "2b43734a0a893dad1aa7b64d6a42d10e257a0a23ca454eba49e76b7da326fe96",
     },
   };
 
@@ -105,8 +105,8 @@
         sum:         (sum === prof.sum),
         kexecCall:   at(b, 0x16cd, [0xbf,0x0b,0x00,0x00,0x00,0x31,0xc0,0xe8,0xca,0x01,0x00,0x00]),
         syscallStub: at(b, 0x18a3, [0x48,0x31,0xc0,0x49,0x89,0xca,0x0f,0x05,0xc3]),
-        goldTag:     (findB(b, A("[GoldHEN]")) === 0x4f263),
-        alreadyTag:  (findB(b, A("GoldHEN is already loaded!")) === 0x4f373),
+        goldTag:     (findB(b, A("[GoldHEN]")) === 0x4f8a3),
+        alreadyTag:  (findB(b, A("GoldHEN is already loaded!")) === 0x4f9b3),
         noHen:       (findB(b, A("[HEN]")) < 0)
       };
     } else {
