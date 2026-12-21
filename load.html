@@ -414,8 +414,6 @@
         var loaderCache = window.applicationCache;
         if (!loaderCache || !navigator.onLine) {
           startJbModule();
-        } else if (loaderCache.status === loaderCache.UPDATEREADY) {
-          reloadWithUpdatedCache();
         } else {
           loaderCache.addEventListener("updateready", reloadWithUpdatedCache, false);
           loaderCache.addEventListener("cached", startJbModule, false);
@@ -430,21 +428,26 @@
             document.getElementById("loader-hint").textContent =
               "Aggiornamento cache offline · attendi";
           }, false);
-          if (loaderCache.status === loaderCache.CHECKING
-              || loaderCache.status === loaderCache.DOWNLOADING) {
-            document.getElementById("loader-hint").textContent =
-              "Aggiornamento cache offline · attendi";
-          } else if (loaderCache.status === loaderCache.IDLE
-              || loaderCache.status === loaderCache.UNCACHED) {
+          if (loaderCache.status === loaderCache.UPDATEREADY) {
+            reloadWithUpdatedCache();
+          } else if (loaderCache.status === loaderCache.CHECKING) {
             document.getElementById("loader-hint").textContent =
               "Verifica aggiornamento cache offline · attendi";
+          } else if (loaderCache.status === loaderCache.DOWNLOADING) {
+            document.getElementById("loader-hint").textContent =
+              "Aggiornamento cache offline · attendi";
+          } else if (loaderCache.status === loaderCache.UNCACHED) {
+            document.getElementById("loader-hint").textContent =
+              "Salvataggio iniziale cache offline · attendi";
             try { loaderCache.update(); } catch (e) { startJbModule(); }
             setTimeout(function () {
-              if (!jbModuleStarted && (loaderCache.status === loaderCache.IDLE
-                  || loaderCache.status === loaderCache.UNCACHED))
+              if (!jbModuleStarted && loaderCache.status === loaderCache.UNCACHED)
                 startJbModule();
             }, 8000);
           } else {
+            // IDLE means the offline cache is already installed; use it now.
+            document.getElementById("loader-hint").textContent =
+              "Cache salvata · avvio loader";
             startJbModule();
           }
         }
