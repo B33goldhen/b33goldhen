@@ -118,11 +118,11 @@ h1{margin:0;font-size:clamp(48px,6.6vw,82px);line-height:.96;letter-spacing:-.06
           <button class="model-choice" type="button" data-model="slim" aria-pressed="false">Slim</button>
           <button class="model-choice" type="button" data-model="pro" aria-pressed="false">Pro</button>
         </div>
-        <p class="model-note" id="model-note">Seleziona Fat, Slim o Pro. Su PS4 Pro 14.04 un solo tasto avvia GoldHEN con DMEM.</p>
+        <p class="model-note" id="model-note">Seleziona Fat, Slim o Pro. Su PS4 Pro 14.04 GoldHEN e HEN usano il percorso DMEM.</p>
       </div>
       <div id="pro-dmem-card" hidden>
-        <p class="pro-dmem-kicker">Avvio PS4 Pro 14.04 · GoldHEN</p>
-        <p class="pro-dmem-copy">I log recenti mostrano più avvii riusciti con il percorso DMEM. Può liberare fino a 12 blocchi da 64 KiB che potrebbero appartenere a un altro processo; video o browser possono interrompersi e potrebbe servire un riavvio. Avvia dopo un riavvio completo, senza giochi o app aperti. Il controllo della mappa e la pulizia restano automatici.</p>
+        <p class="pro-dmem-kicker">Avvio PS4 Pro 14.04 · GoldHEN / HEN</p>
+        <p class="pro-dmem-copy">Il percorso DMEM può liberare fino a 12 blocchi da 64 KiB che potrebbero appartenere a un altro processo; video o browser possono interrompersi e potrebbe servire un riavvio. Avvia dopo un riavvio completo, senza giochi o app aperti. Il controllo della mappa e la pulizia restano automatici.</p>
       </div>
       <p id="selection-note" class="selection-note dim" aria-live="polite">Il loader verifica la versione installata sulla console.</p>
 
@@ -307,7 +307,7 @@ h1{margin:0;font-size:clamp(48px,6.6vw,82px);line-height:.96;letter-spacing:-.06
           ? selectedModel : "";
         if (modelForLaunch) options.set("model", modelForLaunch);
         else options.delete("model");
-        var proDmemAuto = payload === "goldhen" && key === "14.04"
+        var proDmemAuto = (payload === "goldhen" || payload === "hen") && key === "14.04"
           && supported && fwSelect.value === "14.04" && modelForLaunch === "pro";
         if (proDmemAuto) {
             options.set("pro_dmem_manual", "1");
@@ -343,29 +343,26 @@ h1{margin:0;font-size:clamp(48px,6.6vw,82px);line-height:.96;letter-spacing:-.06
             btn.focus();
         } else {
             setState("Ready", "ok");
-            var proDmemAuto = key === "14.04" && selectedModel === "pro";
-            ptitle.textContent = proDmemAuto
-              ? "Premi X per avviare il jailbreak"
+            var proDmemPro = key === "14.04" && selectedModel === "pro";
+            ptitle.textContent = proDmemPro
+              ? "Scegli payload · DMEM Pro"
               : "Scegli payload (premi X)";
 
             /* ── GoldHEN (default, always focused first) ── */
             var btnGH = document.createElement("button");
             btnGH.className = "btn";
-            btnGH.textContent = proDmemAuto ? "AVVIA GOLDHEN" : "GoldHEN";
+            btnGH.textContent = proDmemPro ? "AVVIA GOLDHEN" : "GoldHEN";
             btnGH.setAttribute("tabindex", "1");
             btnGH.onclick = function () { go("goldhen"); };
 
             /* ── HEN (only reachable by navigating right / sliding pad) ── */
             container.appendChild(btnGH);
-            var btnHen = null;
-            if (!proDmemAuto) {
-                btnHen = document.createElement("button");
-                btnHen.className = "btn ghost";
-                btnHen.textContent = "HEN";
-                btnHen.setAttribute("tabindex", "2");
-                btnHen.onclick = function () { go("hen"); };
-                container.appendChild(btnHen);
-            }
+            var btnHen = document.createElement("button");
+            btnHen.className = "btn ghost";
+            btnHen.textContent = proDmemPro ? "AVVIA HEN" : "HEN";
+            btnHen.setAttribute("tabindex", "2");
+            btnHen.onclick = function () { go("hen"); };
+            container.appendChild(btnHen);
             updateFirmwareChoice();
 
             /*
