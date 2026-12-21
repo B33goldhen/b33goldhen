@@ -313,14 +313,19 @@ h1{margin:0;font-size:clamp(48px,6.6vw,82px);line-height:.96;letter-spacing:-.06
     }
 
     var ac = window.applicationCache;
+    var cacheRevision = "61";
+    var cacheWasSaved = false;
+    try { cacheWasSaved = localStorage.getItem("b33-cache-revision") === cacheRevision; } catch (e) {}
 
     function cacheReady() {
-        setCache("cache pronta offline", true);
+        cacheWasSaved = true;
+        try { localStorage.setItem("b33-cache-revision", cacheRevision); } catch (e) {}
+        setCache("cache salvata · pronta offline", true);
         showPicker(supported);
     }
     function cacheChecking() {
-        setCache("controllo aggiornamento cache...", false);
-        $("picker").style.display = "none";
+        setCache(cacheWasSaved ? "cache salvata · controllo aggiornamenti" : "salvataggio iniziale cache offline...", cacheWasSaved);
+        if (!cacheWasSaved) $("picker").style.display = "none";
     }
     function cacheError() {
         if (ac.status === ac.IDLE) return cacheReady();
@@ -338,8 +343,8 @@ h1{margin:0;font-size:clamp(48px,6.6vw,82px);line-height:.96;letter-spacing:-.06
         }
     }
     function cacheDownloading() {
-        setCache("salvataggio cache offline...", false);
-        $("picker").style.display = "none";
+        setCache(cacheWasSaved ? "cache salvata · aggiornamento in corso" : "salvataggio iniziale cache offline...", cacheWasSaved);
+        if (!cacheWasSaved) $("picker").style.display = "none";
     }
 
     if (!ac) {
@@ -361,9 +366,10 @@ h1{margin:0;font-size:clamp(48px,6.6vw,82px);line-height:.96;letter-spacing:-.06
         else if (ac.status === ac.DOWNLOADING)  cacheDownloading();
         else if (ac.status === ac.CHECKING)    cacheChecking();
         else if (!navigator.onLine || ac.status === ac.OBSOLETE) cacheError();
+        else if (ac.status === ac.IDLE) cacheReady();
         else {
             cacheChecking();
-            try { ac.update(); } catch (e) { cacheReady(); }
+            try { ac.update(); } catch (e) { cacheError(); }
         }
     }
 })();
