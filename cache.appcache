@@ -1,5 +1,5 @@
 ﻿CACHE MANIFEST
-# B33 GOLDHEN (rev 59 - scoped 14.04 DMEM release)
+# B33 GOLDHEN (rev 60 - B18.14 through 14.02; B19 on 14.04)
 
 ./
 index.html
@@ -24,6 +24,7 @@ js/rpc_worker.js
 bin/hen.bin
 bin/hen_1404.bin
 bin/goldhen_b19.bin
+bin/goldhen_b18_14.b64
 bin/patches/1001.bin
 bin/patches/1100.bin
 bin/patches/1150.bin
