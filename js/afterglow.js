@@ -26,12 +26,11 @@
     the raw13 one:
 
       1. The patch set and the payloads are fetched from this repo's bin/
-         (bin/patches/1400.bin, bin/goldhen_b19.bin, bin/hen.bin) through paths
-         the loader hands in -- not from file names this file assumes. One
-         build of each enabler serves every firmware this page supports:
-         GoldHEN opens with "detect firmware, fill the pointer table", so it
-         reads the console it landed on instead of being compiled for it, and
-         ps4-hen resolves its offsets the same way.
+         (bin/patches/1400.bin, bin/goldhen_b18_14.b64, bin/hen.bin) through paths
+         the loader hands in -- not from file names this file assumes. This
+         stage uses B18.14 for 14.00 and 14.02; the separate 14.04 route keeps
+         B19. Both enablers detect firmware at runtime, and ps4-hen resolves
+         its offsets the same way.
       2. ?payload picks the enabler by name (goldhen|hen), the same choice
          index.html offers, instead of by file name in the URL.
       3. int64 is ./int64.js, the one the rest of this page uses.
@@ -40,16 +39,15 @@
     js/jb.js builds exactly that object.
 
     LICENSE: this file stays under afterglow's AGPL v3. It is a separate
-    module and is only ever imported on 14.00; the rest of this page keeps
-    its own terms.
+    module imported on 14.00 and 14.02; the rest of this page keeps its own
+    terms.
 
     THE THREE FILES IT FETCHES, AND WHERE THEY CAME FROM
       bin/patches/1400.bin    afterglow's patchset.bin, unmodified. 641 bytes,
                               15 position-independent kernel text writes,
                               independent of the fault address.
-      bin/goldhen_b19.bin     GoldHEN v2.4b19 (a raw "e9" jmp image).
-                              Firmware is detected at runtime, so the same
-                              current build is used on every supported version.
+      bin/goldhen_b18_14.b64 GoldHEN v2.4b18.14 encoded as base64 text;
+                              decoded to the raw "e9" jmp image for 14.00/14.02.
       bin/hen.bin             afterglow's hen.bin (500,448 bytes). ps4-hen
                               pre-release-main-182, carrying the
                               sceSblPfsSetKeys fix for 14.00 that upstream
@@ -902,6 +900,17 @@ async function fetchBytes(url, tag) {
   try {
     const r = await fetch(url);
     if (!r.ok) { say("[" + tag + "] " + url + " HTTP " + r.status); return null; }
+    if (url.indexOf("goldhen_b18_14.b64") !== -1) {
+      const encoded = (await r.text()).replace(/\s/g, "");
+      const raw = atob(encoded);
+      const bytes = new Uint8Array(raw.length);
+      for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+      if (bytes.length !== 298776 || bytes[0] !== 0xe9) {
+        say("[" + tag + "] invalid GoldHEN B18.14 payload");
+        return null;
+      }
+      return bytes;
+    }
     return new Uint8Array(await r.arrayBuffer());
   } catch (e) {
     say("[" + tag + "] " + url + " unreachable: " + (e && e.message));
@@ -916,7 +925,7 @@ async function fetchBytes(url, tag) {
        padding RW.
      - raw payload: begins with `e9` (jmp rel32), like hen.bin. Mapped and
        started as a thread.
-  GoldHEN v2.4b19 is the second form; going by its name it
+  GoldHEN v2.4b18.14 is the second form; going by its name it
    would have taken the composite path and been rejected by the length
    check. */
 
