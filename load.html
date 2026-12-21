@@ -122,7 +122,9 @@
       if (proDmemManualRequested) {
         document.getElementById("loader-hint").textContent =
           proDmemManualAuto
-            ? "AVVIO GOLDHEN PRO · test DMEM automatico in corso"
+            ? (payload === "hen"
+                ? "AVVIO HEN PRO · test DMEM automatico in corso"
+                : "AVVIO GOLDHEN PRO · test DMEM automatico in corso")
             : "TEST DMEM PRO · nessuna memoria verrà liberata senza conferma esplicita";
       }
 
@@ -225,7 +227,7 @@
           + "\nURL: " + location.pathname
           + "\nConsole model (manual): " + consoleModel
           + "\nPro DMEM manual test requested: " + (proDmemManualRequested ? "1" : "0")
-          + "\nPro DMEM route: " + (proDmemManualAuto ? "automatic Pro 14.04 GoldHEN" : (proDmemManualExplicit ? "explicit" : "normal"))
+          + "\nPro DMEM route: " + (proDmemManualAuto ? ("automatic Pro 14.04 " + (payload === "hen" ? "HEN" : "GoldHEN")) : (proDmemManualExplicit ? "explicit" : "normal"))
           + "\nPayload: " + (payload || "default")
           + "\nOnline: " + (navigator.onLine === false ? "0" : "1"));
         logBeacon("BOOT-BEACON", "UA: " + navigator.userAgent
