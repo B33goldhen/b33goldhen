@@ -1,12 +1,12 @@
 import { establishPrimitive } from "./core.js";
 import { installWindowP, pairStatus } from "./mem.js";
 import { int64 } from "./int64.js";
-import { offsetsFor, GOLDHEN_BIN, HEN_BIN } from "./ps4_offsets.js";
+import { offsetsFor, GOLDHEN_BIN, HEN_BIN, fetchPayloadBytes } from "./ps4_offsets.js";
 
-/* Assets live under bin/ in this repo, and there is exactly one GoldHEN and
-   one ps4-hen: both builds detect the firmware they are running on, so a
-   single file serves every version this page supports. load.html's
-   ?payload=hen|goldhen switch picks which, and GoldHEN is the default. */
+/* Assets live under bin/ in this repo. GoldHEN v2.4b18.14 is used through
+   firmware 14.02; the separate 14.04 route retains v2.4b19. The HEN build
+   detects its firmware at runtime. load.html's ?payload=hen|goldhen switch
+   picks the payload, and GoldHEN is the default. */
 const PAYLOAD_URL =
   window.selectedPayload === "hen" ? HEN_BIN : GOLDHEN_BIN;
 
@@ -170,8 +170,7 @@ let allDone = false;
               + " sites=" + KPATCH_JMP_SITES.length
       : "blob=" + kpatchName + " MISSING");
     try {
-      const r = await fetch(PAYLOAD_URL);
-      if (r.ok) payload = new Uint8Array(await r.arrayBuffer());
+      payload = await fetchPayloadBytes(PAYLOAD_URL);
     } catch (e) { mark("PAYLOAD-FETCH-THREW", e.message); }
     mark("PAYLOAD-BLOB", payload
       ? "bytes=" + payload.length + " entry="
