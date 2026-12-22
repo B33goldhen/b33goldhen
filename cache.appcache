@@ -1,5 +1,5 @@
 ﻿CACHE MANIFEST
-# B33 GOLDHEN (rev 64 - shared Sistro GoldHEN payload)
+# B33 GOLDHEN (rev 65 - updated B33AI profile photo)
 
 ./
 index.html
@@ -35,7 +35,7 @@ bin/patches/1350.bin
 bin/patches/1352.bin
 bin/patches/1400.bin
 bin/patches/1402.bin
-assets/b33ai-channel.jpg
+assets/b33ai-profile.svg
 assets/gamerz56k-channel.jpg
 
 NETWORK:
