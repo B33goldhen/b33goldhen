@@ -62,7 +62,7 @@ body{font:14px/1.6 var(--sans);padding:22px 16px 36px;
 .log-head{margin:0;color:#687368;font:8px var(--mono);letter-spacing:.14em;text-transform:uppercase}
 .log-copy{padding:6px 9px;border:1px solid rgba(200,240,121,.22);border-radius:4px;background:rgba(200,240,121,.07);color:#c8f079;font:8px var(--mono);letter-spacing:.1em}
 .log-copy:disabled{opacity:.45}
-#out{display:block;margin:6px 0 0;padding:12px 14px;height:220px;overflow:auto;border:1px solid rgba(255,255,255,.065);border-radius:5px;
+#out{display:block;margin:6px 0 0;padding:12px 14px;height:320px;overflow:auto;border:1px solid rgba(255,255,255,.065);border-radius:5px;
   background:rgba(7,10,8,.55);color:#9aa39a;font:10px/1.55 var(--mono);white-space:pre-wrap;word-break:break-word}
 </style>
 </head>
@@ -77,17 +77,6 @@ body{font:14px/1.6 var(--sans);padding:22px 16px 36px;
     <div id="loader-state" class="ldr-state state-ready">READY</div>
   </div>
   <div class="ldr-rule"></div>
-  <ul id="loader-stages" class="ldr-stages">
-    <li data-stage="memory" class="pending"><span class="ldr-box">[ ]</span><span class="ldr-label">Memory reclaimed</span><span class="ldr-meta">01</span></li>
-    <li data-stage="read" class="pending"><span class="ldr-box">[ ]</span><span class="ldr-label">Read access ready</span><span class="ldr-meta">02</span></li>
-    <li data-stage="map" class="pending"><span class="ldr-box">[ ]</span><span class="ldr-label">Address map ready</span><span class="ldr-meta">03</span></li>
-    <li data-stage="kernel" class="pending"><span class="ldr-box">[ ]</span><span class="ldr-label">Kernel link ready</span><span class="ldr-meta">04</span></li>
-    <li data-stage="repair" class="pending"><span class="ldr-box">[ ]</span><span class="ldr-label">Kernel state repaired</span><span class="ldr-meta">05</span></li>
-    <li data-stage="identity" class="pending"><span class="ldr-box">[ ]</span><span class="ldr-label">Root identity set</span><span class="ldr-meta">06</span></li>
-    <li data-stage="verified" class="pending"><span class="ldr-box">[ ]</span><span class="ldr-label">Root verified</span><span class="ldr-meta">07</span></li>
-    <li data-stage="sandbox" class="pending"><span class="ldr-box">[ ]</span><span class="ldr-label">Sandbox cleared</span><span class="ldr-meta">08</span></li>
-  </ul>
-  <div id="loader-progress" class="ldr-progress"><i></i></div>
   <p id="start-status" class="ldr-message">Fresh session.</p>
   <div id="start-actions" class="ldr-actions">
     <button id="start-hen-auto" class="startbtn" type="button">GOLDHEN 2.4b19.3 // LOAD</button>
