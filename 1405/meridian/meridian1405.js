@@ -1671,7 +1671,7 @@
       { P: prepParams, params: prepParams });
     emit("HEN1405", "OOBPREP LOAD");
     withOobQuiet(function () {
-      return import(assetUrl("fuzz/routeoob1405.js?v=oob106")).then(function (mod) {
+      return import(assetUrl("fuzz/routeoob1405.js?v=oob107")).then(function (mod) {
         if (!mod || typeof mod.runRouteOob1405 !== "function") {
           emit("HEN1405", "OOBPREP LOAD failed: runRouteOob1405 missing");
           return null;
@@ -1894,17 +1894,17 @@
         "jitshm+mmap at 0x920100000, ring-0 HEN blob, sysent[661] restore, " +
         "then H4 loads HEN 14.05.";
       henPatchBtn = button(
-        "RUN KQUEUE EXACT + HEN PATCH ONLY (NO LAUNCH)",
+        "RUN KQUEUE EXACT + GOLDHEN LAUNCH",
         function () {
           if (!kqPreflightOk || kqUsed) {
-            setStatus("HEN PATCH-ONLY needs a fresh chain after a light kqueue preflight.");
+            setStatus("GOLDHEN LAUNCH needs a fresh chain after a light kqueue preflight.");
             return;
           }
           runPanel("henpatch");
         });
-      henPatchBtn.title = "Same wobkot sysent[661] + jitshm ring-0 HEN blob " +
-        "path, but does not call launchHen1405. Use for patch-only validation; " +
-        "cold-boot afterwards before the full HEN launch.";
+      henPatchBtn.title = "Same wobkot sysent[661] + jitshm ring-0 GoldHEN " +
+        "blob path: the blob applies the kernel patches and spawns its " +
+        "userland daemon itself. Close/reopen the browser afterwards.";
       traceBtn = button("RUN KQUEUE OOB + STAGE TRACE (ONE SHOT)",
         function () {
           if (!kqPreflightOk || kqUsed) {
@@ -2003,7 +2003,7 @@
             ? "EXACT + JAILBREAK + NOTIFY0 RUN IN PROGRESS - wait for the result"
             : (mode === "hen" || mode === "henpatch"
             ? (mode === "henpatch"
-                ? "EXACT + HEN PATCH-ONLY RUN IN PROGRESS - wait for the result"
+                ? "EXACT + GOLDHEN LAUNCH IN PROGRESS - wait for the result"
                 : "EXACT + HEN RUN IN PROGRESS - wait for the result")
             : (kqMode ? (mode === "trace"
                 ? "KQUEUE STAGE TRACE IN PROGRESS - wait for the result"
@@ -2020,7 +2020,7 @@
       else if (mode === "hen")
         setStatus("Exact+HEN running...");
       else if (mode === "henpatch")
-        setStatus("Exact+HEN patch-only running...");
+        setStatus("Exact + GoldHEN launch running...");
       else if (mode === "notify")
         setStatus("Exact + jailbreak + direct notification0 running...");
       else
@@ -2039,7 +2039,7 @@
           else if (W && typeof W.gc === "function") W.gc();
         } catch (_) {}
         return withOobQuiet(function () {
-          return import(assetUrl("fuzz/routeoob1405.js?v=oob106")).then(function (mod) {
+          return import(assetUrl("fuzz/routeoob1405.js?v=oob107")).then(function (mod) {
             if (!mod || typeof mod.runRouteOob1405 !== "function") {
               emit("HEN1405", "OOB LOAD failed: runRouteOob1405 missing");
               setStatus("OOB module missing.");
@@ -2199,8 +2199,8 @@
           if (mode === "henpatch") {
             exactDirty = false;
             updateWarn();
-            setStatus("HEN patch chain verified; HEN launch suppressed. " +
-              "Cold-boot before the full HEN launch.");
+            setStatus("GoldHEN launched by the ring-0 blob (kret=0). " +
+              "Close and reopen the browser before another attempt.");
             return;
           }
           setStatus("Exact+HEN hit; launching HEN...");
@@ -2225,7 +2225,7 @@
           }
           emit("HEN1405", "OOB HEN not-ready" +
             (res.henSkip ? " reason=" + String(res.henSkip) : ""));
-          setStatus("Exact hit, but HEN patch verification failed: " +
+          setStatus("Exact hit, but GoldHEN launch verification failed: " +
             (res.henSkip || "unknown"));
           return;
         }
@@ -2349,11 +2349,11 @@
     try { W.__urefOobPending = true; } catch (_) {}
     oobProgressStart(rootOnly
       ? "CHAIN + KQUEUE EXACT + ROOT (uid=0) IN PROGRESS - wait for the result"
-      : "CHAIN + KQUEUE EXACT + HEN PATCH ONLY IN PROGRESS - wait for the result");
+      : "CHAIN + KQUEUE EXACT + GOLDHEN LAUNCH IN PROGRESS - wait for the result");
     try {
       W.document.title = rootOnly
         ? "PS4 14.05 - CHAIN + ROOT (uid=0)"
-        : "PS4 14.05 - CHAIN + HEN PATCH ONLY";
+        : "PS4 14.05 - CHAIN + GOLDHEN";
     } catch (_) {}
     var runEnv = Object.create(persistentEnv);
     runEnv.P = p;
@@ -2371,16 +2371,16 @@
     if (chainTrial > 0) cooldownMs = Math.max(cooldownMs, 6000);
     var gcMode = (typeof gc === "function") ? "global" :
       (W && typeof W.gc === "function") ? "window" : "none";
-    emit("HEN1405", (rootOnly ? "AUTO ROOT" : "AUTO HEN PATCH") +
+    emit("HEN1405", (rootOnly ? "AUTO ROOT" : "AUTO GOLDHEN") +
       " cooldown=" + cooldownMs + " retry=" + chainTrial +
       " gc=" + gcMode + " trim=done");
     if (cooldownMs > 0) {
       oobProgressStart("CHAIN DONE - COOLDOWN " + cooldownMs +
-        "ms BEFORE EXACT " + (rootOnly ? "ROOT (uid=0)" : "HEN PATCH ONLY") +
+        "ms BEFORE EXACT " + (rootOnly ? "ROOT (uid=0)" : "GOLDHEN LAUNCH") +
         " - wait for the result");
       try {
         W.document.title = "PS4 14.05 - " +
-          (rootOnly ? "ROOT" : "HEN") + " COOLDOWN " + cooldownMs + "ms";
+          (rootOnly ? "ROOT" : "GOLDHEN") + " COOLDOWN " + cooldownMs + "ms";
       } catch (_) {}
     }
     return new Promise(function (resolve) {
@@ -2393,7 +2393,7 @@
       emit("HEN1405", "OOB LOAD dry=0 " +
         (rootOnly ? "root=1 " : "hen=1 ") + "kq=1 autohenpatch=1");
       return withOobQuiet(function () {
-        return import(assetUrl("fuzz/routeoob1405.js?v=oob106")).then(function (mod) {
+        return import(assetUrl("fuzz/routeoob1405.js?v=oob107")).then(function (mod) {
           if (!mod || typeof mod.runRouteOob1405 !== "function") {
             emit("HEN1405", "OOB LOAD failed: runRouteOob1405 missing");
             return null;
@@ -2459,19 +2459,20 @@
         return;
       }
       if (res && res.ok && res.henPatchOk === 1) {
-        emit("HEN1405", "HEN PATCH ONLY ok=1 (HEN launch suppressed; cold-boot before full HEN)");
-        try { W.document.title = "HEN PATCH ONLY OK - cold boot before full HEN"; } catch (_) {}
+        emit("HEN1405", "GOLDHEN LAUNCH ok=1 (ring-0 blob returned kret=0; " +
+          "close and reopen the browser before another attempt)");
+        try { W.document.title = "GOLDHEN LAUNCH OK - close/reopen browser before retry"; } catch (_) {}
       } else if (res && res.ok) {
         emit("HEN1405", "OOB HEN not-ready" +
           (res.henSkip ? " reason=" + String(res.henSkip) : ""));
-        try { W.document.title = "HEN PATCH ONLY FAILED - see log"; } catch (_) {}
+        try { W.document.title = "GOLDHEN LAUNCH FAILED - see log"; } catch (_) {}
       } else {
-        emit("HEN1405", "AUTO HEN PATCH failed" +
+        emit("HEN1405", "AUTO GOLDHEN failed" +
           (res && res.reason ? " reason=" + String(res.reason) : ""));
-        try { W.document.title = "HEN PATCH ONLY FAILED - see log"; } catch (_) {}
+        try { W.document.title = "GOLDHEN LAUNCH FAILED - see log"; } catch (_) {}
       }
     }).catch(function (e) {
-      emit("HEN1405", "AUTO HEN PATCH ERROR " + String(e));
+      emit("HEN1405", "AUTO GOLDHEN ERROR " + String(e));
     });
   }
 
@@ -2512,7 +2513,7 @@
           (henReq ? " hen=1" : "") +
           (PARAMS.get("kq") === "1" ? " kq=1" : ""));
         return withOobQuiet(function () {
-          return import(assetUrl("fuzz/routeoob1405.js?v=oob106")).then(function (mod) {
+          return import(assetUrl("fuzz/routeoob1405.js?v=oob107")).then(function (mod) {
             if (!mod || typeof mod.runRouteOob1405 !== "function") {
               emit("HEN1405", "OOB LOAD failed: runRouteOob1405 missing");
               return null;
@@ -2553,17 +2554,16 @@
           if (res && res.ok && res.dry) {
             return runAutoHenPatchOnly(persistentEnv);
           }
-          emit("HEN1405", (autoRoot ? "AUTO ROOT" : "AUTO HEN PATCH") +
+          emit("HEN1405", (autoRoot ? "AUTO ROOT" : "AUTO GOLDHEN") +
             " preflight failed" +
             (res && res.reason ? " reason=" + String(res.reason) : ""));
           return;
         }
         if (henReq && res && res.ok && res.henPatchOk === 1) {
-          return launchHen1405(persistentEnv).then(function (hr) {
-            emit("HEN1405", "HEN LAUNCH ok=" + (hr && hr.ok ? 1 : 0) +
-              (hr && hr.reason ? " reason=" + String(hr.reason) : "") +
-              (hr && hr.stage ? " stage=" + String(hr.stage) : ""));
-          });
+          /* The ring-0 GoldHEN blob already applied its kernel patches and
+             spawned the userland daemon; no separate H4 launch is needed. */
+          emit("HEN1405", "GOLDHEN LAUNCH ok=1 stage=ring0-blob no-h4-needed");
+          return;
         }
         if (henReq && res && res.ok && res.henPatchOk !== 1) {
           emit("HEN1405", "OOB HEN not-ready" +
