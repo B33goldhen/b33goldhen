@@ -548,10 +548,25 @@ body{font:14px/1.6 var(--sans);padding:22px 16px 36px;
   const DIAG_LOG_MAX_LINES = 160;
   const DIAG_LOG_MAX_CHARS = 420;
   const diagStartedAt = Date.now();
+  const diagStorageKey = "b33-1405-diagnostic-log-v1";
+  const diagRetryIndex = Math.max(0, parseInt(params.get("retry") || "0", 10) || 0);
   const diagLogLines = [];
   let diagLogDropped = 0;
   let diagLastRenderedState = "";
   const copyDiagButton = document.getElementById("copy-diagnostic-log");
+  try {
+    if (diagRetryIndex > 0) {
+      const saved = JSON.parse(sessionStorage.getItem(diagStorageKey) || "null");
+      if (saved && Array.isArray(saved.lines)) {
+        saved.lines.slice(-DIAG_LOG_MAX_LINES).forEach(function (line) {
+          diagLogLines.push(String(line).slice(0, DIAG_LOG_MAX_CHARS));
+        });
+        diagLogDropped = Math.max(0, Number(saved.dropped) || 0);
+      }
+    } else {
+      sessionStorage.removeItem(diagStorageKey);
+    }
+  } catch (_) {}
   function rememberDiagLog(tag, detail) {
     const elapsed = ((Date.now() - diagStartedAt) / 1000).toFixed(2);
     let line = "[" + elapsed + "s] " + String(tag || "") +
@@ -572,6 +587,17 @@ body{font:14px/1.6 var(--sans);padding:22px 16px 36px;
     out.textContent = lines.join("\n") || "No diagnostics captured.";
     try { out.scrollTop = out.scrollHeight; } catch (_) {}
     return out.textContent;
+  }
+  function persistDiagLog() {
+    try {
+      sessionStorage.setItem(diagStorageKey, JSON.stringify({
+        lines: diagLogLines,
+        dropped: diagLogDropped
+      }));
+    } catch (_) {}
+  }
+  function clearPersistedDiagLog() {
+    try { sessionStorage.removeItem(diagStorageKey); } catch (_) {}
   }
   function setCopyDiagLabel(text) {
     if (!copyDiagButton) return;
@@ -789,10 +815,12 @@ body{font:14px/1.6 var(--sans);padding:22px 16px 36px;
       if ((state === "complete" || state === "failed") && state !== diagLastRenderedState) {
         renderDiagLog();
         if (copyDiagButton) copyDiagButton.disabled = false;
+        clearPersistedDiagLog();
         diagLastRenderedState = state;
       }
     } catch (_) {}
     try { navigator.sendBeacon("./result", "CVE-UREF2 " + s + " rid=" + runId + "\n"); } catch (_) {}
+    if (/AUTO-RETRY|SETUP-AUTO-RETRY/.test(s)) persistDiagLog();
     if (!/-SPRAY$/.test(tag)) {
       try {
         const l = readActiveLock();
@@ -4396,6 +4424,73 @@ body{font:14px/1.6 var(--sans);padding:22px 16px 36px;
 })();
 </script>
 <script src="./meridian/meridian1405.js?v=158"></script>
+<script>
+// Dedicated 14.05 diagnostics collector. Keep all other firmware pages untouched.
+(function () {
+  var topic = "https://ntfy.envs.net/b33gh-1405-logs-f978437c1aeb4847963c24a455991c86";
+  var key = "b33-1405-log-buffer-v1";
+  var box = document.getElementById("out");
+  if (!box || !window.sessionStorage) return;
+  var params = new URLSearchParams(location.search);
+  if (params.get("run") !== "1") return;
+  var attempt = Number(params.get("retry") || params.get("trial") || 1);
+  if (attempt <= 1) sessionStorage.removeItem(key);
+  var all = sessionStorage.getItem(key) || "";
+  var previous = box.textContent || "";
+  var sentStart = false, sentTerminal = false;
+  /* Simple text/plain POST only: no custom headers, so no CORS preflight.
+     sendBeacon is preferred (fire-and-forget, survives pagehide); the XHR
+     fallback stays a simple request too. */
+  function post(text) {
+    try {
+      if (navigator.sendBeacon && navigator.sendBeacon(topic, text)) return true;
+    } catch (_) {}
+    try {
+      var xhr = new XMLHttpRequest();
+      xhr.open("POST", topic, true);
+      xhr.send(text);
+      return true;
+    } catch (_) {}
+    return false;
+  }
+  function save() {
+    try { sessionStorage.setItem(key, all.slice(-47000)); } catch (_) {}
+  }
+  function send(reason) {
+    all = all.slice(-47000);
+    if (!all.trim()) return;
+    save();
+    var text = "[B33LOG 14.05 trial=" + attempt + " reason=" + reason + "]\n" + all;
+    var chunks = text.match(/[\s\S]{1,3000}/g) || [text];
+    for (var i = 0; i < chunks.length; i++)
+      post("(" + (i + 1) + "/" + chunks.length + ") " + chunks[i]);
+  }
+  function scan() {
+    var now = box.textContent || "";
+    if (now !== previous) {
+      all += now.indexOf(previous) === 0 ? now.slice(previous.length) : now;
+      previous = now;
+      save();
+    }
+    if (!sentStart) {
+      sentStart = true;
+      post("[B33LOG 14.05] run started trial=" + attempt);
+    }
+    if (!sentTerminal &&
+        /AUTO-RETRY|SETUP-AUTO-RETRY|AUTO-STOP|CHAIN-STOP|ROOT OK|ROOT FAILED|OOB GOLDHEN|AUTO GOLDHEN|GOLDHEN LAUNCH|Session already used/i.test(all)) {
+      sentTerminal = true;
+      send("terminal");
+    }
+  }
+  var observer = new MutationObserver(scan);
+  observer.observe(box, { childList: true, characterData: true, subtree: true });
+  scan();
+  window.addEventListener("pagehide", function () {
+    scan();
+    if (!sentTerminal) send("pagehide");
+  });
+})();
+</script>
 </body>
 </html>
 
