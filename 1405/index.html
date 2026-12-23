@@ -4501,9 +4501,11 @@ body{font:14px/1.6 var(--sans);padding:22px 16px 36px;
   function save() {
     try { sessionStorage.setItem(key, all.slice(-47000)); } catch (_) {}
   }
+  var lastSentLen = 0;
   function send(reason) {
     all = all.slice(-47000);
     if (!all.trim()) return;
+    lastSentLen = all.length;
     save();
     var text = "[B33LOG 14.05 trial=" + attempt + " reason=" + reason + "]\n" + all;
     var chunks = text.match(/[\s\S]{1,3000}/g) || [text];
@@ -4551,6 +4553,9 @@ body{font:14px/1.6 var(--sans);padding:22px 16px 36px;
   window.addEventListener("pagehide", function () {
     scan();
     if (!sentTerminal) send("pagehide");
+    /* Something new happened after the last terminal report (e.g. the exact
+       run's first lines): send it too, so a dying page still leaves a trace. */
+    else if (all.length > lastSentLen + 200) send("pagehide-extra");
   });
   /* Last safety net: a JS error (including a soft out-of-memory exception)
      still gets the partial log out before the page is gone. */
