@@ -1,11 +1,9 @@
 ﻿CACHE MANIFEST
-# B33 GOLDHEN (rev 67 - updated GoldHEN payload)
+# B33 GOLDHEN (rev 68 - GoldHEN 19.3 only)
 
 ./
 index.html
 load.html
-load.html?payload=hen
-load.html?payload=hen&log=1
 load.html?payload=goldhen
 load.html?payload=goldhen&log=1
 rpc_worker.js
@@ -21,8 +19,6 @@ js/mem.js
 js/int64.js
 js/ps4_offsets.js
 js/rpc_worker.js
-bin/hen.bin
-bin/hen_1404.bin
 bin/goldhen_sistro.bin
 bin/patches/1001.bin
 bin/patches/1100.bin

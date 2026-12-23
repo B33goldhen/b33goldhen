@@ -28,7 +28,7 @@ export const REQUIRED_KEYS = [
   "k_sysent_661",
   "k_jmp_rsi",
 ];
-/* All supported firmware rows use the supplied Sistro GoldHEN build.
+/* All supported firmware rows use the supplied GoldHEN 19.3 build.
    The 14.04 loader checks its measured size, entry and markers before mapping. */
 export const GOLDHEN_BIN = "bin/goldhen_sistro.bin";
 export const GOLDHEN_1402_BIN = GOLDHEN_BIN;
@@ -735,10 +735,9 @@ export function offsetsFor(uaString) {
   const key = m[1] + "." + parseInt(m[2], 16).toString(16).padStart(2, "0");
   let off = PS4[key] || null;
 
-  // DYNAMIC PAYLOAD INJECTION
-  if (off && window.selectedPayload) {
-      // load.html selects between the shared B19 payload and PS4-HEN.
-      off.payload = window.selectedPayload === "goldhen" ? GOLDHEN_BIN : HEN_BIN;
+  // GoldHEN-only payload for every supported firmware route.
+  if (off) {
+      off.payload = GOLDHEN_BIN;
   }
 
   return { key, off };

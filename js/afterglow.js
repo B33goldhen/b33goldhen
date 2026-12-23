@@ -25,14 +25,9 @@
     where it reaches for its host are different, because this page is not
     the raw13 one:
 
-      1. The patch set and the payloads are fetched from this repo's bin/
-         (bin/patches/1400.bin, bin/goldhen_b18_14.b64, bin/hen.bin) through paths
-         the loader hands in -- not from file names this file assumes. This
-         stage uses B18.14 for 14.00 and 14.02; the separate 14.04 route keeps
-         B19. Both enablers detect firmware at runtime, and ps4-hen resolves
-         its offsets the same way.
-      2. ?payload picks the enabler by name (goldhen|hen), the same choice
-         index.html offers, instead of by file name in the URL.
+      1. The patch set and GoldHEN 19.3 payload are fetched from this repo's
+         bin/ through paths supplied by the loader.
+      2. The loader forces GoldHEN as the only enabler on every supported route.
       3. int64 is ./int64.js, the one the rest of this page uses.
 
     Everything the host must supply is listed under "the host" below, and
@@ -42,20 +37,12 @@
     module imported on 14.00 and 14.02; the rest of this page keeps its own
     terms.
 
-    THE THREE FILES IT FETCHES, AND WHERE THEY CAME FROM
+    THE FILES IT FETCHES, AND WHERE THEY CAME FROM
       bin/patches/1400.bin    afterglow's patchset.bin, unmodified. 641 bytes,
                               15 position-independent kernel text writes,
                               independent of the fault address.
-      bin/goldhen_b18_14.b64 GoldHEN v2.4b18.14 encoded as base64 text;
-                              decoded to the raw "e9" jmp image for 14.00/14.02.
-      bin/hen.bin             afterglow's hen.bin (500,448 bytes). ps4-hen
-                              pre-release-main-182, carrying the
-                              sceSblPfsSetKeys fix for 14.00 that upstream
-                              lacks (see afterglow's README: unpatched, every
-                              app launch freezes the console). Resolves its
-                              own offsets per firmware, so it is not
-                              14.00-only either.
-    js/jb.js hands both paths in; this module never guesses a path.
+      bin/goldhen_sistro.bin  the supplied GoldHEN 19.3 raw payload.
+    js/jb.js hands the path in; this module does not guess it.
 */
 
 import { int64 } from "./int64.js";
@@ -220,7 +207,7 @@ function patchSetUrl() {
 function enablerUrl(which) {
   const h = host();
   const p = h.enablers || {};
-  if (which === "goldhen") return p.goldhen || "bin/goldhen_b19.bin";
+  if (which === "goldhen") return p.goldhen || "bin/goldhen_sistro.bin";
   if (p.hen === null) return null;
   return p.hen || "bin/hen.bin";
 }
@@ -2151,23 +2138,10 @@ async function attempt(ctx, opts) {
       ? "handles defused -- this page may close"
       : "the handles are NOT defused -- do not let this page close");
 
-  /* index.html's picker: "goldhen" or "hen", the same two names the rest of
-     this page uses. The files themselves are the loader's business, so they
-     arrive as paths -- a name here is a choice, not a URL. */
-  const want = (ctx.params && ctx.params.get("payload")) || "";
-  if (want !== "" && want !== "0") {
-    if (want === "goldhen") {
-      iface.payload = await loadEnabler(enablerUrl("goldhen"), k, kbase, hostFree);
-    } else {
-      const henUrl = enablerUrl("hen");
-      if (!henUrl) {
-        say("[p] no HEN payload configured for firmware " + FW_KEY);
-        iface.payload = false;
-      } else {
-        iface.payload = await loadPayload(henUrl);
-      }
-    }
-  }
+  /* GoldHEN 19.3 is the only enabler provided by this host. */
+  const want = (ctx.params && ctx.params.get("payload")) || "goldhen";
+  if (want !== "0")
+    iface.payload = await loadEnabler(enablerUrl("goldhen"), k, kbase, hostFree);
   say("done -- jailbroken, rwx open, syscall 11 is a kexec gate"
       + (iface.payload ? ", enabler running" : ""));
   return iface;

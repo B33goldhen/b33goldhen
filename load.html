@@ -86,8 +86,13 @@
       }
       var rawQuery = location.search || location.hash.slice(1);
       var urlParams = new URLSearchParams(rawQuery);
-      var payload = urlParams.get("payload");
-      if (payload === "hen" || payload === "goldhen") window.selectedPayload = payload;
+      var payload = "goldhen";
+      urlParams.set("payload", payload);
+      try {
+        history.replaceState(null, "", location.pathname
+          + (location.search ? "?" : "#") + urlParams.toString());
+      } catch (e) { }
+      window.selectedPayload = payload;
       var consoleModelLabels = { pro: "PS4 Pro", slim: "PS4 Slim", fat: "PS4 Fat" };
       var consoleModel = consoleModelLabels[urlParams.get("model")] || "Non indicato";
       var launchRecovery = null;
@@ -106,7 +111,7 @@
       if (launchRecovery) {
         window.__b33RecentLaunch = true;
         document.body.className = "done";
-        var recoveredPayload = launchRecovery.payload === "hen" ? "HEN" : "GoldHEN";
+        var recoveredPayload = "GoldHEN 19.3";
         document.getElementById("success-label").textContent =
           launchRecovery.state === "started"
             ? recoveredPayload + " avviato con successo" : "Avvio " + recoveredPayload + " in corso";
@@ -122,9 +127,7 @@
       if (proDmemManualRequested) {
         document.getElementById("loader-hint").textContent =
           proDmemManualAuto
-            ? (payload === "hen"
-                ? "AVVIO HEN PRO · test DMEM automatico in corso"
-                : "AVVIO GOLDHEN PRO · test DMEM automatico in corso")
+            ? "AVVIO GOLDHEN 19.3 PRO · test DMEM automatico in corso"
             : "TEST DMEM PRO · nessuna memoria verrà liberata senza conferma esplicita";
       }
 
@@ -227,7 +230,7 @@
           + "\nURL: " + location.pathname
           + "\nConsole model (manual): " + consoleModel
           + "\nPro DMEM manual test requested: " + (proDmemManualRequested ? "1" : "0")
-          + "\nPro DMEM route: " + (proDmemManualAuto ? ("automatic Pro 14.04 " + (payload === "hen" ? "HEN" : "GoldHEN")) : (proDmemManualExplicit ? "explicit" : "normal"))
+          + "\nPro DMEM route: " + (proDmemManualAuto ? "automatic Pro 14.04 GoldHEN 19.3" : (proDmemManualExplicit ? "explicit" : "normal"))
           + "\nPayload: " + (payload || "default")
           + "\nOnline: " + (navigator.onLine === false ? "0" : "1"));
         logBeacon("BOOT-BEACON", "UA: " + navigator.userAgent
