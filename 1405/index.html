@@ -834,9 +834,7 @@ body{font:14px/1.6 var(--sans);padding:22px 16px 36px;
       cleanupMemory();
       releaseActiveLock();
       try { document.title = "PS4 chain stopped - restart browser"; } catch (_) {}
-      try {
-        out.textContent += "\nSingle-attempt mode: restart the browser/console before trying again.\n";
-      } catch (_) {}
+      log("AUTO-STOP", "single-attempt mode; restart the browser/console before trying again");
       return;
     }
     // env141: keep auto-reload for every CHAIN-STOP. The env139 OOM-looking
@@ -851,9 +849,7 @@ body{font:14px/1.6 var(--sans);padding:22px 16px 36px;
       const s = "AUTO-STOP trial=" + (autoRetry + 1) + " max=" + autoMax +
                 " retry=" + autoRetry +
                 " reason=" + reason + " mutated=" + (attemptMutated ? 1 : 0);
-      out.textContent += "\n" + s;
-      try { navigator.sendBeacon("./result", "CVE-UREF2 " + s + " rid=" + runId + "\n"); } catch (_) {}
-      try { if (window.MeridianLoader && window.MeridianLoader.notify) window.MeridianLoader.notify("AUTO-STOP", reason); } catch (_) {}
+      log("AUTO-STOP", s);
       try { history.replaceState(null, "", "./index.html"); } catch (_) {}
       return;
     }
@@ -864,8 +860,7 @@ body{font:14px/1.6 var(--sans);padding:22px 16px 36px;
       const s = "AUTO-RETRY retry=" + nextRetry + " trial=" +
                 (nextRetry + 1) + "/" + autoMax + " max=" + autoMax +
                 " reason=" + reason + " mutated=" + (attemptMutated ? 1 : 0);
-      out.textContent += "\n" + s;
-      try { navigator.sendBeacon("./result", "CVE-UREF2 " + s + " rid=" + runId + "\n"); } catch (_) {}
+      log("AUTO-RETRY", s);
       // Drop large object graphs so GC can reclaim before navigation.
       cleanupMemory();
       try { if (typeof gc === "function") gc(); } catch (_) {}
