@@ -4474,7 +4474,13 @@ body{font:14px/1.6 var(--sans);padding:22px 16px 36px;
     }
     if (!sentStart) {
       sentStart = true;
-      post("[B33LOG 14.05] run started trial=" + attempt);
+      var lockInfo = "";
+      try {
+        lockInfo = " lock=" + (localStorage.getItem("cveUrefGroupLocked") || "0") +
+          " rooted=" + (localStorage.getItem("cveUrefRooted") || "0");
+      } catch (_) {}
+      post("[B33LOG 14.05] run started trial=" + attempt + lockInfo +
+        " q=" + String(location.search || "").slice(0, 300));
     }
     if (!sentTerminal &&
         /AUTO-RETRY|SETUP-AUTO-RETRY|AUTO-STOP|CHAIN-STOP|ROOT OK|ROOT FAILED|OOB GOLDHEN|AUTO GOLDHEN|GOLDHEN LAUNCH|Session already used/i.test(all)) {
@@ -4484,6 +4490,18 @@ body{font:14px/1.6 var(--sans);padding:22px 16px 36px;
   }
   var observer = new MutationObserver(scan);
   observer.observe(box, { childList: true, characterData: true, subtree: true });
+  /* Also report terminal loader states (failed/locked): this catches the
+     cases where the page never renders a chain log, e.g. the session lock. */
+  var stEl = document.getElementById("loader-state");
+  if (stEl && typeof MutationObserver !== "undefined") {
+    new MutationObserver(function () {
+      var st = String(stEl.className || "");
+      if (!/state-(failed|locked)/.test(st)) return;
+      var msgEl = document.getElementById("start-status");
+      post("[B33LOG 14.05] loader " + st +
+        " msg=" + String((msgEl && msgEl.textContent) || "").slice(0, 300));
+    }).observe(stEl, { attributes: true, attributeFilter: ["class"] });
+  }
   scan();
   window.addEventListener("pagehide", function () {
     scan();
