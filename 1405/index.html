@@ -2,70 +2,74 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>MERIDIAN // PS4 14.05 LOADER</title>
+<title>B33 GOLDHEN | PS4 14.05 Loader</title>
 <style>
+:root{color-scheme:dark;--bg:#0a0d0b;--panel:#111613;--panel2:#151c17;--line:#263129;--text:#f1f5ee;--muted:#879188;--soft:#59645b;--lime:#c8f079;--gold:#e4c96f;--mono:"Courier New",Courier,monospace;--sans:"Segoe UI",Arial,sans-serif}
 *{box-sizing:border-box}
-html,body{margin:0;min-height:100%;background:#040706;color:#9dab9f}
-body{font:16px/1.55 "Cascadia Mono","Consolas","Courier New",monospace;padding:22px 16px 36px;
-  background:
-    radial-gradient(ellipse at 50% -10%, rgba(70,255,140,.11), transparent 55%),
-    repeating-linear-gradient(0deg, rgba(90,255,155,.028) 0 1px, transparent 1px 4px),
-    #040706}
-.loader{position:relative;max-width:900px;margin:3vh auto 0;padding:30px 34px 28px;border:1px solid #1b3a29;
-  background:linear-gradient(180deg,#08110c 0%,#050a07 100%);
-  box-shadow:0 0 0 1px #020403,0 0 46px rgba(45,255,130,.08),0 24px 70px #000c;overflow:hidden}
-.loader:before,.loader:after{content:"";position:absolute;width:20px;height:20px;border:2px solid #42e07a;opacity:.9}
-.loader:before{left:-1px;top:-1px;border-right:0;border-bottom:0}
-.loader:after{right:-1px;bottom:-1px;border-left:0;border-top:0}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text)}
+body{font:14px/1.6 var(--sans);padding:22px 16px 36px;
+  background:radial-gradient(ellipse at 75% 8%,rgba(163,197,92,.10),transparent 35%),linear-gradient(135deg,#0b0f0c,#090c0a 60%,#0d100c)}
+.loader{position:relative;max-width:900px;margin:3vh auto 0;padding:26px 26px 22px;border:1px solid #303a31;border-radius:11px;
+  background:linear-gradient(145deg,rgba(23,30,24,.97),rgba(15,20,16,.98));
+  box-shadow:0 28px 80px rgba(0,0,0,.32),inset 0 1px rgba(255,255,255,.025)}
+.loader:before{content:"";position:absolute;top:-1px;left:25px;width:78px;height:2px;background:linear-gradient(90deg,var(--lime),var(--gold));box-shadow:0 0 14px rgba(200,240,121,.3)}
 .ldr-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:8px}
 .ldr-brand{display:flex;align-items:center;flex-wrap:wrap;min-height:46px}
-.ldr-mark{width:34px;height:34px;border:2px solid #45e284;transform:rotate(45deg);margin:0 18px 0 4px;
-  display:flex;align-items:center;justify-content:center;box-shadow:0 0 16px rgba(50,230,130,.28);flex:0 0 auto}
-.ldr-mark i{transform:rotate(-45deg);font-style:normal;font-weight:700;color:#eafff1;font-size:19px;letter-spacing:-1px}
-.ldr-name{font-size:27px;font-weight:700;letter-spacing:9px;color:#eafff1;text-shadow:0 0 18px rgba(70,240,150,.25)}
-.ldr-sub{margin-left:14px;font-size:11px;letter-spacing:2px;color:#5f9276}
-.ldr-state{min-width:118px;text-align:center;border:1px solid #2a4a37;background:#050906;color:#8b9690;
-  padding:7px 12px;font-size:12px;letter-spacing:2px;margin-left:12px}
-.ldr-state.state-loading{color:#e9c46a;border-color:#5a4724;background:#0f0b03}
-.ldr-state.state-complete{color:#54ef92;border-color:#2f8f56;background:#06140c;box-shadow:0 0 18px rgba(60,240,140,.18)}
-.ldr-state.state-failed,.ldr-state.state-locked{color:#ff6666;border-color:#7a2c2c;background:#160606;box-shadow:0 0 18px rgba(255,80,80,.14)}
-.ldr-state.state-check{color:#f0a35e;border-color:#6d4a25;background:#130c04}
-.ldr-rule{height:1px;background:linear-gradient(90deg,#2f7d52,#183526 55%,transparent);margin:14px 0 5px}
+.ldr-mark{width:34px;height:34px;border:1px solid rgba(200,240,121,.58);border-radius:10px 3px 10px 3px;transform:rotate(-5deg);margin:0 14px 0 2px;
+  display:flex;align-items:center;justify-content:center;color:var(--lime);flex:0 0 auto}
+.ldr-mark i{transform:rotate(5deg);font-style:normal;font-weight:700;font-size:13px;letter-spacing:.5px}
+.ldr-name{font-size:21px;font-weight:650;letter-spacing:-.02em;color:var(--text)}
+.ldr-sub{margin-left:12px;font:9px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.ldr-state{min-width:118px;text-align:center;border:1px solid var(--line);border-radius:5px;background:rgba(7,10,8,.45);color:var(--muted);
+  padding:7px 12px;font:10px var(--mono);letter-spacing:.14em;margin-left:12px}
+.ldr-state.state-loading{color:var(--gold);border-color:rgba(228,201,111,.4);background:rgba(228,201,111,.06)}
+.ldr-state.state-complete{color:var(--lime);border-color:rgba(200,240,121,.5);background:rgba(200,240,121,.07);box-shadow:0 0 18px rgba(200,240,121,.12)}
+.ldr-state.state-failed,.ldr-state.state-locked{color:#ff8078;border-color:rgba(255,128,120,.45);background:rgba(255,128,120,.06)}
+.ldr-state.state-check{color:var(--gold);border-color:rgba(228,201,111,.4);background:rgba(228,201,111,.06)}
+.ldr-rule{height:1px;background:linear-gradient(90deg,rgba(200,240,121,.5),var(--line) 55%,transparent);margin:14px 0 5px}
 .ldr-stages{list-style:none;margin:0;padding:0}
-.ldr-stages li{display:flex;align-items:center;min-height:52px;padding:8px 2px;border-bottom:1px solid #102018;
-  color:#68736c;font-size:19px;letter-spacing:.4px}
-.ldr-box{width:50px;flex:0 0 50px;font-weight:700;color:#4d5952}
+.ldr-stages li{display:flex;align-items:center;min-height:44px;padding:8px 2px;border-bottom:1px solid rgba(255,255,255,.05);
+  color:var(--soft);font:12px var(--mono);letter-spacing:.04em}
+.ldr-box{width:44px;flex:0 0 44px;font-weight:700;color:#3f4a42}
 .ldr-label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ldr-meta{margin-left:auto;font-size:10px;letter-spacing:2px;color:#2f3d35;padding-left:12px}
-.ldr-stages li.active{color:#dfffea}
-.ldr-stages li.active .ldr-box{color:#c9ffe0}
-.ldr-stages li.ok{color:#54ef92}
-.ldr-stages li.ok .ldr-box{color:#54ef92;text-shadow:0 0 12px rgba(70,240,150,.35)}
-.ldr-stages li.fail{color:#ff6060}
-.ldr-stages li.fail .ldr-box{color:#ff6060;text-shadow:0 0 12px rgba(255,90,90,.35)}
-.ldr-progress{height:3px;background:#0d1b13;margin:18px 0 14px;overflow:hidden}
-.ldr-progress i{display:block;height:100%;width:0;background:#42e07a}
+.ldr-meta{margin-left:auto;font-size:9px;letter-spacing:.16em;color:#37423a;padding-left:12px}
+.ldr-stages li.active{color:var(--text)}
+.ldr-stages li.active .ldr-box{color:var(--gold)}
+.ldr-stages li.ok{color:var(--lime)}
+.ldr-stages li.ok .ldr-box{color:var(--lime);text-shadow:0 0 12px rgba(200,240,121,.3)}
+.ldr-stages li.fail{color:#ff8078}
+.ldr-stages li.fail .ldr-box{color:#ff8078}
+.ldr-progress{height:3px;background:#0d1b13;margin:18px 0 14px;overflow:hidden;border-radius:2px}
+.ldr-progress i{display:block;height:100%;width:0;background:var(--lime);transition:width .2s ease}
 #test-start[data-state="failed"] .ldr-progress i,#test-start[data-state="locked"] .ldr-progress i{background:#ff5b5b}
-#test-start[data-state="complete"] .ldr-progress i{box-shadow:0 0 14px rgba(60,240,140,.6)}
-.ldr-message{min-height:24px;margin:0 0 18px;color:#91a49a;font-size:14px;letter-spacing:.3px}
-.ldr-actions{margin-top:2px}
-.startbtn{display:block;width:100%;padding:22px 24px;border:1px solid #3ee07f;background:#0b2417;color:#eafff1;
-  font:700 21px/1.25 "Cascadia Mono","Consolas","Courier New",monospace;letter-spacing:1px;text-align:left;cursor:pointer}
-.startbtn:before{content:"> ";color:#42e07a}
-.startbtn:hover,.startbtn:focus{background:#123d24;border-color:#9cffc8;outline:2px solid #42e07a;outline-offset:2px}
-.startbtn:active{background:#17502f}
-.startbtn:disabled{opacity:.35;cursor:default;border-color:#274231;background:#07110b;color:#7e8f84}
-.startbtn:disabled:before{color:#3a5545}
-#out{display:none!important}
+.ldr-message{min-height:24px;margin:0 0 18px;color:#9aa39a;font:11px/1.7 var(--mono);letter-spacing:.02em}
+.ldr-actions{margin-top:2px;display:grid;gap:10px}
+.startbtn{display:block;width:100%;min-height:52px;padding:14px 16px;border:1px solid var(--lime);border-radius:5px;background:var(--lime);color:#10150c;
+  font:bold 12px var(--mono);letter-spacing:.1em;text-transform:uppercase;text-align:left;cursor:pointer;transition:background .16s ease,border-color .16s ease,transform .16s ease}
+.startbtn:before{content:"> ";color:#10150c}
+.startbtn:hover:not(:disabled),.startbtn:focus-visible{background:#d9f9a0;border-color:#e6ffb8;transform:translateY(-1px);outline:none}
+.startbtn:active:not(:disabled){background:#b9e562}
+.startbtn:disabled{opacity:.38;cursor:not-allowed;border-color:#445047;background:#151a16;color:#7e8f84;transform:none}
+.startbtn:disabled:before{color:#59645b}
+#start-hen-auto{border-color:var(--gold);background:linear-gradient(115deg,rgba(228,201,111,.16),rgba(17,22,19,.9));color:#f3f5ef}
+#start-hen-auto:before{color:var(--gold)}
+#start-hen-auto:hover:not(:disabled),#start-hen-auto:focus-visible{background:linear-gradient(115deg,rgba(228,201,111,.26),rgba(20,26,21,.95));border-color:#f0dc9a}
+.startbtn[hidden]{display:none}
+#start-reset-lock{border-color:#445047;background:transparent;color:var(--text)}
+#start-reset-lock:before{color:var(--soft)}
+#start-reset-lock:hover:not(:disabled),#start-reset-lock:focus-visible{border-color:#ff8078;background:rgba(255,128,120,.08)}
+.log-head{margin:18px 0 0;color:#687368;font:8px var(--mono);letter-spacing:.14em;text-transform:uppercase}
+#out{display:block;margin:6px 0 0;padding:12px 14px;height:220px;overflow:auto;border:1px solid rgba(255,255,255,.065);border-radius:5px;
+  background:rgba(7,10,8,.55);color:#9aa39a;font:10px/1.55 var(--mono);white-space:pre-wrap;word-break:break-word}
 </style>
 </head>
 <body>
 <div id="test-start" class="loader" data-state="ready">
   <div class="ldr-top">
     <div class="ldr-brand">
-      <span class="ldr-mark" aria-hidden="true"><i>M</i></span>
-      <span class="ldr-name">MERIDIAN</span>
-      <span class="ldr-sub">PS4 14.05 // ROOT + GOLDHEN</span>
+      <span class="ldr-mark" aria-hidden="true"><i>B33</i></span>
+      <span class="ldr-name">B33 GOLDHEN</span>
+      <span class="ldr-sub">PS4 14.05 // LOADER</span>
     </div>
     <div id="loader-state" class="ldr-state state-ready">READY</div>
   </div>
@@ -84,10 +88,25 @@ body{font:16px/1.55 "Cascadia Mono","Consolas","Courier New",monospace;padding:2
   <p id="start-status" class="ldr-message">Fresh session.</p>
   <div id="start-actions" class="ldr-actions">
     <button id="start-root-auto" class="startbtn" type="button">ROOT (uid=0) // LOAD</button>
-    <button id="start-hen-auto" class="startbtn" type="button" style="margin-top:10px">GOLDHEN 2.4b19.3 // LOAD</button>
+    <button id="start-hen-auto" class="startbtn" type="button">HEN / GOLDHEN 2.4b19.3 // LOAD</button>
+    <button id="start-reset-lock" class="startbtn" type="button" hidden>RESET SESSION LOCK // SOLO DOPO RIAVVIO BROWSER</button>
   </div>
+  <p class="log-head">Log</p>
+  <pre id="out">in attesa di avvio...</pre>
 </div>
-<pre id="out" style="display:none">idle</pre>
+<script>
+(function () {
+  var out = document.getElementById("out");
+  if (!out || typeof MutationObserver === "undefined") return;
+  new MutationObserver(function () {
+    /* No layout/scroll work during the quiet UMA/KQ window: the loader marks
+       it via MeridianLoader.isQuiet(). */
+    if (window.MeridianLoader && window.MeridianLoader.isQuiet &&
+        window.MeridianLoader.isQuiet()) return;
+    out.scrollTop = out.scrollHeight;
+  }).observe(out, { childList: true, characterData: true, subtree: true });
+})();
+</script>
 <script>
 (function () {
   var STAGES = ["memory","read","map","kernel","repair","identity","verified","sandbox"];
@@ -4182,12 +4201,25 @@ body{font:16px/1.55 "Cascadia Mono","Consolas","Courier New",monospace;padding:2
 (function () {
   var p = new URLSearchParams(location.search);
   if (p.get("run") === "1") return;
-  try { document.title = "MERIDIAN // PS4 14.05 LOADER"; } catch (_) {}
+  try { document.title = "B33 GOLDHEN // PS4 14.05 LOADER"; } catch (_) {}
   var btn = document.getElementById("start-root-auto");
   var henBtn = document.getElementById("start-hen-auto");
+  var resetBtn = document.getElementById("start-reset-lock");
   var status = document.getElementById("start-status");
   if (!btn) return;
   var buttons = [btn, henBtn].filter(function (b) { return !!b; });
+  if (resetBtn) {
+    resetBtn.onclick = function () {
+      try {
+        localStorage.removeItem("cveUrefGroupLocked");
+        localStorage.removeItem("cveUrefRooted");
+        sessionStorage.removeItem("cveUrefArm");
+        sessionStorage.removeItem("cveUrefRunStarted");
+        sessionStorage.removeItem("meridianSession");
+      } catch (_) {}
+      applyRootLock();
+    };
+  }
 
   function lockState() {
     try {
@@ -4203,6 +4235,7 @@ body{font:16px/1.55 "Cascadia Mono","Consolas","Courier New",monospace;padding:2
     var st = lockState();
     if (st.locked) {
       buttons.forEach(function (b) { b.disabled = true; });
+      if (resetBtn) resetBtn.hidden = false;
       if (window.MeridianLoader) {
         window.MeridianLoader.setState("locked");
         window.MeridianLoader.setMessage("Session already used. Fully close and reopen the browser.");
@@ -4211,6 +4244,7 @@ body{font:16px/1.55 "Cascadia Mono","Consolas","Courier New",monospace;padding:2
       return true;
     }
     buttons.forEach(function (b) { b.disabled = false; });
+    if (resetBtn) resetBtn.hidden = true;
     if (window.MeridianLoader) {
       if (window.MeridianLoader.state() !== "loading") window.MeridianLoader.setState("ready");
       if (window.MeridianLoader.state() !== "loading")
