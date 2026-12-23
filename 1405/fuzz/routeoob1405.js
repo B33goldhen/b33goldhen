@@ -18,14 +18,7 @@
  * dry=1 runs only the userland preflight checks and builds/logs the exact
  * request; it sends no route request and triggers no OOB.
  */
-import {
-  HEN_SC_HEX,
-  HEN_SC_LEN,
-  HEN_SC_SIGIL_PLACEHOLDER,
-  HEN_SC_STOCK_FIELDS_PLACEHOLDER,
-  HEN_SC_STOCK_SYSCALL_PLACEHOLDER,
-  HEN_SC_HENBASE_PLACEHOLDER
-} from "./hen1405_sc.js?v=sc3";
+import { HEN_SC_HEX, HEN_SC_LEN } from "./hen1405_sc.js?v=sc4";
 
 let aioProbeState = null;
 let umaState = null;
