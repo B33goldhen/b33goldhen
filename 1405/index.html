@@ -58,7 +58,10 @@ body{font:14px/1.6 var(--sans);padding:22px 16px 36px;
 #start-reset-lock{border-color:#445047;background:transparent;color:var(--text)}
 #start-reset-lock:before{color:var(--soft)}
 #start-reset-lock:hover:not(:disabled),#start-reset-lock:focus-visible{border-color:#ff8078;background:rgba(255,128,120,.08)}
-.log-head{margin:18px 0 0;color:#687368;font:8px var(--mono);letter-spacing:.14em;text-transform:uppercase}
+.log-toolbar{display:flex;align-items:center;justify-content:space-between;margin:18px 0 0}
+.log-head{margin:0;color:#687368;font:8px var(--mono);letter-spacing:.14em;text-transform:uppercase}
+.log-copy{padding:6px 9px;border:1px solid rgba(200,240,121,.22);border-radius:4px;background:rgba(200,240,121,.07);color:#c8f079;font:8px var(--mono);letter-spacing:.1em}
+.log-copy:disabled{opacity:.45}
 #out{display:block;margin:6px 0 0;padding:12px 14px;height:220px;overflow:auto;border:1px solid rgba(255,255,255,.065);border-radius:5px;
   background:rgba(7,10,8,.55);color:#9aa39a;font:10px/1.55 var(--mono);white-space:pre-wrap;word-break:break-word}
 </style>
@@ -90,8 +93,8 @@ body{font:14px/1.6 var(--sans);padding:22px 16px 36px;
     <button id="start-hen-auto" class="startbtn" type="button">GOLDHEN 2.4b19.3 // LOAD</button>
     <button id="start-reset-lock" class="startbtn" type="button" hidden>RESET SESSION LOCK // SOLO DOPO RIAVVIO BROWSER</button>
   </div>
-  <p class="log-head">Log</p>
-  <pre id="out">in attesa di avvio...</pre>
+  <div class="log-toolbar"><p class="log-head">Log diagnostico</p><button id="copy-diagnostic-log" class="log-copy" type="button" disabled>COPIA LOG</button></div>
+  <pre id="out">I log appariranno al termine della prova.</pre>
 </div>
 <script>
 (function () {
@@ -542,6 +545,67 @@ body{font:14px/1.6 var(--sans);padding:22px 16px 36px;
   const s5Attempts = Math.max(1, parseInt(params.get("s5Attempts") || "4", 10));
   const s6PoolTarget = Math.max(2, parseInt(params.get("s6pool") || "8", 10));
   const out = document.getElementById("out");
+  const DIAG_LOG_MAX_LINES = 160;
+  const DIAG_LOG_MAX_CHARS = 420;
+  const diagStartedAt = Date.now();
+  const diagLogLines = [];
+  let diagLogDropped = 0;
+  let diagLastRenderedState = "";
+  const copyDiagButton = document.getElementById("copy-diagnostic-log");
+  function rememberDiagLog(tag, detail) {
+    const elapsed = ((Date.now() - diagStartedAt) / 1000).toFixed(2);
+    let line = "[" + elapsed + "s] " + String(tag || "") +
+      (detail ? " " + String(detail) : "");
+    if (line.length > DIAG_LOG_MAX_CHARS)
+      line = line.slice(0, DIAG_LOG_MAX_CHARS - 3) + "...";
+    if (diagLogLines.length >= DIAG_LOG_MAX_LINES) {
+      diagLogLines.shift();
+      diagLogDropped++;
+    }
+    diagLogLines.push(line);
+  }
+  function renderDiagLog() {
+    if (!out) return "";
+    const lines = diagLogLines.slice();
+    if (diagLogDropped)
+      lines.unshift("[B33] buffer limit: " + diagLogDropped + " older log lines omitted");
+    out.textContent = lines.join("\n") || "No diagnostics captured.";
+    try { out.scrollTop = out.scrollHeight; } catch (_) {}
+    return out.textContent;
+  }
+  function setCopyDiagLabel(text) {
+    if (!copyDiagButton) return;
+    copyDiagButton.textContent = text;
+    setTimeout(function () { copyDiagButton.textContent = "COPIA LOG"; }, 1600);
+  }
+  function fallbackCopyDiag(text) {
+    let ok = false;
+    let helper = null;
+    try {
+      helper = document.createElement("textarea");
+      helper.value = text;
+      helper.setAttribute("readonly", "");
+      helper.style.position = "fixed";
+      helper.style.left = "-9999px";
+      document.body.appendChild(helper);
+      helper.focus(); helper.select();
+      ok = !!(document.execCommand && document.execCommand("copy"));
+    } catch (_) {}
+    try { if (helper && helper.parentNode) helper.parentNode.removeChild(helper); } catch (_) {}
+    setCopyDiagLabel(ok ? "COPIATO" : "SELEZIONA IL LOG" );
+  }
+  if (copyDiagButton) copyDiagButton.addEventListener("click", function () {
+    const text = renderDiagLog();
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () {
+          setCopyDiagLabel("COPIATO");
+        }, function () { fallbackCopyDiag(text); });
+        return;
+      }
+    } catch (_) {}
+    fallbackCopyDiag(text);
+  });
   const psUA = /PlayStation/.test(navigator.userAgent);
   // Auto-reload is explicit-only (auto=1).  autoMax is the TOTAL trial cap
   // for this click: 3 means trial 1, 2, 3 at most, then AUTO-STOP.  The normal
@@ -693,18 +757,41 @@ body{font:14px/1.6 var(--sans);padding:22px 16px 36px;
     });
   } catch (_) {}
   try { document.title = "PS4 chain trial " + (autoRetry + 1) + "/" + autoMax; } catch (_) {}
-  try { window.addEventListener("error", function () { startBfcacheBlock(); }); } catch (_) {}
+  try { window.addEventListener("error", function (ev) {
+    try {
+      const what = ev && (ev.message || (ev.target && (ev.target.src || ev.target.href))) || "unknown";
+      const where = ev && ev.filename ? " at " + ev.filename + ":" + (ev.lineno || 0) : "";
+      log("JS-ERROR", String(what) + where);
+    } catch (_) {}
+    startBfcacheBlock();
+  }); } catch (_) {}
+  try { window.addEventListener("unhandledrejection", function (ev) {
+    try {
+      const reason = ev && ev.reason;
+      log("JS-REJECTION", reason && reason.stack ? String(reason.stack) : String(reason || "unknown"));
+    } catch (_) {}
+  }); } catch (_) {}
 
   function log(tag, detail) {
     lastLogMs = Date.now();
     lastLogTag = String(tag || "");
     const s = tag + (detail ? " " + detail : "");
-    out.textContent += "\n" + s;
+    rememberDiagLog(tag, detail);
     try {
       if (tag === "CHAIN-DONE" && window.MeridianLoader && window.MeridianLoader.beginQuiet)
         window.MeridianLoader.beginQuiet();
     } catch (_) {}
     try { if (window.MeridianLoader && window.MeridianLoader.notify) window.MeridianLoader.notify(String(tag || ""), detail ? String(detail) : ""); } catch (_) {}
+    try {
+      const state = window.MeridianLoader && window.MeridianLoader.state
+        ? window.MeridianLoader.state() : "";
+      if (state === "loading") diagLastRenderedState = "";
+      if ((state === "complete" || state === "failed") && state !== diagLastRenderedState) {
+        renderDiagLog();
+        if (copyDiagButton) copyDiagButton.disabled = false;
+        diagLastRenderedState = state;
+      }
+    } catch (_) {}
     try { navigator.sendBeacon("./result", "CVE-UREF2 " + s + " rid=" + runId + "\n"); } catch (_) {}
     if (!/-SPRAY$/.test(tag)) {
       try {
