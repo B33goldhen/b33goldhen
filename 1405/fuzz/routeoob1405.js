@@ -4688,9 +4688,13 @@ const HEN_KEXEC_MAP_HI = 9;
         henPatchOk = 1;
         henWpRestored = 1;
         henVerifyText =
-          "goldhen=v2.4b19.3 kret=0 tempgate=sysent661 self-resolving=1";
+          /* Static analysis of the blob shows it installs sysent[11] and its */
+          /* private syscalls but never restores the temporary sysent[661]    */
+          /* gate, so a cold boot is required before another attempt.         */
+          "goldhen=v2.4b19.3 kret=0 tempgate=sysent661 not-restored=1 " +
+          "cold-boot-before-retry=1";
         report("OOB GOLDHEN ok=1 how=" + r.how +
-          " room=" + hex(r.room) + " kret=0");
+          " room=" + hex(r.room) + " kret=0 tempgate661=armed-cold-boot");
       } catch (e) {
         henSkip = "shellcode:" + String(e && e.message ? e.message : e);
         report("OOB HEN SHELLCODE FAIL " + henSkip);
