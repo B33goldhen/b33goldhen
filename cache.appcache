@@ -1,5 +1,5 @@
 ﻿CACHE MANIFEST
-# B33 GOLDHEN (rev 85 - 14.05 drop unused HEN placeholder exports)
+# B33 GOLDHEN (rev 86 - 14.05 KQ exact abort logs errno and fds)
 
 ./
 index.html

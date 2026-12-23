@@ -3126,11 +3126,20 @@ const HEN_KEXEC_MAP_HI = 9;
     kqOobSent = true;
     wr = sc(SYS_write, writeArgs);
     if (!wr || wr.i32 !== 0x200) {
+      let wrErrno = -1;
+      try {
+        if (typeof env.errnoNow === "function") wrErrno = env.errnoNow();
+      } catch (_) {}
       umaState.fatal = true;
       umaRestorePin(umaState);
       try { sc(SYS_close, [so]); } catch (_) {}
-      report("OOB KQ ABORT exact write=" + String(wr && wr.i32));
-      return fail("kq exact write failed: " + String(wr && wr.i32));
+      report("OOB KQ ABORT exact write=" + String(wr && wr.i32) +
+        " errno=" + String(wrErrno) +
+        " kqFd=" + kqFd + " fakeFd=" + kqFakeFd +
+        " x=" + kqPair.x + " y=" + kqPair.y +
+        " xa=" + hex(kqPair.xAddr) + " ya=" + hex(kqPair.yAddr));
+      return fail("kq exact write failed: " + String(wr && wr.i32) +
+        " errno=" + String(wrErrno));
     }
     /* Keep reports deferred through every remaining KQ trigger.  Trace mode
        gets one post-OOB marker so a panic can be localized to the OOB write
