@@ -407,6 +407,7 @@ body{font:14px/1.6 var(--sans);padding:22px 16px 36px;
        previous process are discarded automatically; no manual clear step. */
     try {
       localStorage.removeItem("cveUrefGroupLocked");
+      localStorage.removeItem("cveUrefGroupLockedAt");
       localStorage.removeItem("cveUrefRooted");
     } catch (_) {}
     try {
@@ -855,7 +856,10 @@ body{font:14px/1.6 var(--sans);padding:22px 16px 36px;
     /* Mark the group dirty only here (after a chain stop) or after the root
        result in env; never write localStorage inside the CHAIN-DONE -> KQ/UMA
        window, where it is a known 0x200 perturbation. */
-    try { localStorage.setItem("cveUrefGroupLocked", "1"); } catch (_) {}
+    try {
+      localStorage.setItem("cveUrefGroupLocked", "1");
+      localStorage.setItem("cveUrefGroupLockedAt", String(Date.now()));
+    } catch (_) {}
     stopChainTimers();
     if (!autoMode) {
       chainActive = false;
@@ -4321,6 +4325,7 @@ body{font:14px/1.6 var(--sans);padding:22px 16px 36px;
     resetBtn.onclick = function () {
       try {
         localStorage.removeItem("cveUrefGroupLocked");
+        localStorage.removeItem("cveUrefGroupLockedAt");
         localStorage.removeItem("cveUrefRooted");
         sessionStorage.removeItem("cveUrefArm");
         sessionStorage.removeItem("cveUrefRunStarted");
@@ -4334,6 +4339,27 @@ body{font:14px/1.6 var(--sans);padding:22px 16px 36px;
     try {
       var g = localStorage.getItem("cveUrefGroupLocked") === "1";
       var r = localStorage.getItem("cveUrefRooted") === "1";
+      /* The group lock is meant for the dirty WebProcess right after a
+         stop; it must not survive forever when the browser restores the
+         session (sessionStorage included).  A fresh active-run heartbeat
+         still wins: never expire while a chain is really running. */
+      if (g) {
+        var t = Number(localStorage.getItem("cveUrefGroupLockedAt") || 0);
+        if (!(t > 0)) {
+          t = Date.now();
+          try { localStorage.setItem("cveUrefGroupLockedAt", String(t)); } catch (_) {}
+        }
+        if (Date.now() - t > 5 * 60 * 1000) {
+          var active = null;
+          try { active = JSON.parse(localStorage.getItem("cveUrefActiveRun") || "null"); } catch (_) {}
+          var beating = !!(active && (Date.now() - Number(active.ts || 0)) < 15000);
+          if (!beating) {
+            localStorage.removeItem("cveUrefGroupLocked");
+            localStorage.removeItem("cveUrefGroupLockedAt");
+            g = false;
+          }
+        }
+      }
       return { locked: g || r };
     } catch (_) {
       return { locked: false };
