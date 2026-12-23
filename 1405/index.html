@@ -539,6 +539,7 @@ body{font:14px/1.6 var(--sans);padding:22px 16px 36px;
   const DIAG_LOG_MAX_LINES = 160;
   const DIAG_LOG_MAX_CHARS = 420;
   const diagStartedAt = Date.now();
+  let diagLastRenderMs = 0;
   const diagStorageKey = "b33-1405-diagnostic-log-v1";
   const diagRetryIndex = Math.max(0, parseInt(params.get("retry") || "0", 10) || 0);
   const diagLogLines = [];
@@ -569,6 +570,18 @@ body{font:14px/1.6 var(--sans);padding:22px 16px 36px;
       diagLogDropped++;
     }
     diagLogLines.push(line);
+    /* Live feedback outside the sensitive window: a throttled render keeps
+       the page readable while the chain works.  During the quiet UMA/KQ
+       window nothing is rendered (the loader reports isQuiet()). */
+    try {
+      const q = !!(window.MeridianLoader && window.MeridianLoader.isQuiet &&
+        window.MeridianLoader.isQuiet());
+      const nowMs = Date.now();
+      if (!q && nowMs - diagLastRenderMs >= 800) {
+        diagLastRenderMs = nowMs;
+        renderDiagLog();
+      }
+    } catch (_) {}
   }
   function renderDiagLog() {
     if (!out) return "";
