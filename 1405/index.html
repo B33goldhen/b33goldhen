@@ -4539,6 +4539,23 @@ body{font:14px/1.6 var(--sans);padding:22px 16px 36px;
     scan();
     if (!sentTerminal) send("pagehide");
   });
+  /* Last safety net: a JS error (including a soft out-of-memory exception)
+     still gets the partial log out before the page is gone. */
+  function sendError(what, e) {
+    try {
+      var m = e && (e.message || e.reason && (e.reason.message || e.reason));
+      all += "\n[JS " + what + "] " + String(m || e || "");
+    } catch (_) {}
+    if (!sentTerminal) {
+      sentTerminal = true;
+      send("jserror-" + what);
+    }
+  }
+  window.addEventListener("error", function (e) {
+    if (!e || (!e.message && !e.error)) return; /* skip resource load errors */
+    sendError("error", e);
+  }, true);
+  window.addEventListener("unhandledrejection", function (e) { sendError("rejection", e); });
 })();
 </script>
 </body>
