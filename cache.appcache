@@ -1,11 +1,16 @@
 ﻿CACHE MANIFEST
-# B33 GOLDHEN (rev 68 - GoldHEN 19.3 only)
+# B33 GOLDHEN (rev 69 - add 14.05 root exploit)
 
 ./
 index.html
 load.html
 load.html?payload=goldhen
 load.html?payload=goldhen&log=1
+1405/index.html
+1405/meridian/meridian1405.js
+1405/meridian/fonts/test.ttf
+1405/fuzz/routeoob1405.js
+1405/fuzz/hen1405_sc.js
 rpc_worker.js
 js/jb.js
 js/afterglow.js

@@ -66,7 +66,7 @@ h1{margin:0;font-size:clamp(48px,6.6vw,82px);line-height:.96;letter-spacing:-.06
     <span class="brand-mark" aria-hidden="true"><span>B33</span></span>
     <span class="brand-title">B33 <b>GOLDHEN</b></span>
   </a>
-  <div class="top-meta"><i class="live-dot" aria-hidden="true"></i><span>PS4 HOMEbrew HOST</span><span>·</span><span>10.01 — 14.04</span></div>
+  <div class="top-meta"><i class="live-dot" aria-hidden="true"></i><span>PS4 HOMEbrew HOST</span><span>·</span><span>10.01 — 14.05</span></div>
 </header>
 <main class="shell">
   <section class="hero" aria-labelledby="page-title">
@@ -106,7 +106,7 @@ h1{margin:0;font-size:clamp(48px,6.6vw,82px);line-height:.96;letter-spacing:-.06
             <option value="13.00">13.00</option><option value="13.02">13.02</option>
             <option value="13.04">13.04</option><option value="13.50">13.50</option>
             <option value="13.52">13.52</option><option value="14.00">14.00</option>
-            <option value="14.02">14.02</option><option value="14.04">14.04</option>
+            <option value="14.02">14.02</option><option value="14.04">14.04</option><option value="14.05">14.05</option>
           </select>
         </div>
         <div class="selected-value"><span class="field-label">SCELTO</span><span class="val" id="v-selected">—</span></div>
@@ -164,7 +164,7 @@ h1{margin:0;font-size:clamp(48px,6.6vw,82px);line-height:.96;letter-spacing:-.06
     <p>La scelta firmware è un controllo visivo: non sostituisce il rilevamento della console né modifica gli offset. Usa il loader solo sulla tua PS4.</p>
   </aside>
 </main>
-<footer class="footer"><span>© <span id="year"></span> B33 GOLDHEN</span><span class="foot-mid">PS4 BROWSER HOST · COMMUNITY</span><span>FIRMWARE 10.01 — 14.04</span></footer><script>
+<footer class="footer"><span>© <span id="year"></span> B33 GOLDHEN</span><span class="foot-mid">PS4 BROWSER HOST · COMMUNITY</span><span>FIRMWARE 10.01 — 14.05</span></footer><script>
 (function () {
     function $(id) { return document.getElementById(id); }
     function set(id, txt, cls) {
@@ -197,7 +197,7 @@ h1{margin:0;font-size:clamp(48px,6.6vw,82px);line-height:.96;letter-spacing:-.06
     var SUPPORTED = {
         1001: 1, 1100: 1, 1150: 1, 1152: 1, 1200: 1, 1202: 1,
         1250: 1, 1252: 1,
-        1300: 1, 1302: 1, 1304: 1, 1350: 1, 1352: 1, 1400: 1, 1402: 1, 1404: 1,
+        1300: 1, 1302: 1, 1304: 1, 1350: 1, 1352: 1, 1400: 1, 1402: 1, 1404: 1, 1405: 1,
     };
 
     var key = null, fwnum = null;
@@ -212,7 +212,7 @@ h1{margin:0;font-size:clamp(48px,6.6vw,82px);line-height:.96;letter-spacing:-.06
     var forced = params.get("force") === "1";
     var supported = forced || (fwnum !== null && SUPPORTED[fwnum] === 1);
     var fwSelect = $("fw-select");
-    var firmwareOptions = ["10.01", "11.00", "11.50", "11.52", "12.00", "12.02", "12.50", "12.52", "13.00", "13.02", "13.04", "13.50", "13.52", "14.00", "14.02", "14.04"];
+    var firmwareOptions = ["10.01", "11.00", "11.50", "11.52", "12.00", "12.02", "12.50", "12.52", "13.00", "13.02", "13.04", "13.50", "13.52", "14.00", "14.02", "14.04", "14.05"];
     var savedFirmware = null;
     try { savedFirmware = localStorage.getItem("b33-goldhen-firmware"); } catch (e) {}
     if (key && firmwareOptions.indexOf(key) !== -1) fwSelect.value = key;
@@ -298,6 +298,10 @@ h1{margin:0;font-size:clamp(48px,6.6vw,82px);line-height:.96;letter-spacing:-.06
     updateFirmwareChoice();
 
     function go(payload) {
+        if (key === "14.05" && fwSelect.value === "14.05") {
+            location.href = "./1405/index.html?v=157";
+            return;
+        }
         payload = "goldhen";
         setState("Avvio del loader...", "warn");
         try { localStorage.removeItem("b33-goldhen-launch-status"); } catch (e) {}
@@ -345,17 +349,22 @@ h1{margin:0;font-size:clamp(48px,6.6vw,82px);line-height:.96;letter-spacing:-.06
         } else {
             setState("Ready", "ok");
             var proDmemPro = key === "14.04" && selectedModel === "pro";
-            ptitle.textContent = proDmemPro
-              ? "Avvia GoldHEN · DMEM Pro"
-              : "Avvia GoldHEN 19.3 (premi X)";
+            var is1405 = key === "14.05";
+            ptitle.textContent = is1405
+              ? "Avvia exploit 14.05 (premi X)"
+              : (proDmemPro
+                ? "Avvia GoldHEN · DMEM Pro"
+                : "Avvia GoldHEN 19.3 (premi X)");
 
             /* ── GoldHEN (default, always focused first) ── */
             var btnGH = document.createElement("button");
             btnGH.className = "btn";
-            btnGH.textContent = proDmemPro ? "AVVIA GOLDHEN 19.3" : "GoldHEN 19.3";
+            btnGH.textContent = is1405
+              ? "EXPLOIT 14.05"
+              : (proDmemPro ? "AVVIA GOLDHEN 19.3" : "GoldHEN 19.3");
             btnGH.setAttribute("tabindex", "1");
-            btnGH.setAttribute("data-payload", "goldhen");
-            btnGH.onclick = function () { go("goldhen"); };
+            btnGH.setAttribute("data-payload", is1405 ? "1405" : "goldhen");
+            btnGH.onclick = function () { go(is1405 ? "1405" : "goldhen"); };
 
             container.appendChild(btnGH);
             updateFirmwareChoice();
@@ -393,7 +402,7 @@ h1{margin:0;font-size:clamp(48px,6.6vw,82px);line-height:.96;letter-spacing:-.06
     }
 
     var ac = window.applicationCache;
-    var cacheRevision = "68";
+    var cacheRevision = "69";
     var cacheWasSaved = false;
     try { cacheWasSaved = localStorage.getItem("b33-cache-revision") === cacheRevision; } catch (e) {}
 

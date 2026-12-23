@@ -11,11 +11,11 @@
 
 The selector remembers the chosen version on the device and compares it with the firmware reported by the PS4 browser. It does not override the detected firmware or change exploit offsets.
 
-All firmware versions listed below use the supplied GoldHEN 19.3 payload. The firmware-specific exploit and kernel patch paths remain selected by the host.
+All firmware versions listed below use the supplied GoldHEN 19.3 payload, except 14.05 which runs the root exploit (uid=0) path. The firmware-specific exploit and kernel patch paths remain selected by the host.
 
 ## Firmware versions in the host
 
-10.01, 11.00, 11.50, 11.52, 12.00, 12.02, 12.50, 12.52, 13.00, 13.02, 13.04, 13.50, 13.52, 14.00, 14.02, and 14.04.
+10.01, 11.00, 11.50, 11.52, 12.00, 12.02, 12.50, 12.52, 13.00, 13.02, 13.04, 13.50, 13.52, 14.00, 14.02, 14.04, and 14.05 (root exploit).
 
 ## GitHub Pages
 
