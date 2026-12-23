@@ -4403,7 +4403,7 @@ body{font:14px/1.6 var(--sans);padding:22px 16px 36px;
      ring-0 blob applies its kernel patches and spawns its userland daemon
      itself.  The root-only flow is still reachable by opening this page with
      root=1&autoroot=1&kq=1 (no button). */
-  var qAuto = "run=1&local1=DFHeiW5-A-SONY&s1Attempts=3&s2Attempts=5&s3Attempts=5&s4Attempts=5&abLens=128&abPerEntry=64&readBytes=1024&strCount=1024&s5Attempts=4&flushCount=0&auto=1&autoMax=7&cellscan=1&cellMax=16777216&cellTargets=4&cellHits=32&cellAny=1&scanBytes=4194304&smallScanBytes=4194304&cellpivot=1&rip=1&cellpivotApi=1&cellEarlyAb=1&cellNeedView=1&cellScanBudgetMs=45000&abScanMax=16777216&viewCellScanMax=20971520&baseScan=33554432&envtest=1&persistsetup=1&persistcall=1&v=env157&oob=1&dry=1&aio=1&aioN=64&reuse=1&s2range=cjk&s2restore=1&s6pool=8&cellAnyFirst=1&cellAnyProbe=0&smallMarkerHits=4096&smallMarkerMinScan=1048576&cellAnyMax=16777216&abRefMax=4&viewCellScan=0";
+  var qAuto = "run=1&local1=DFHeiW5-A-SONY&s1Attempts=3&s2Attempts=5&s3Attempts=5&s4Attempts=5&abLens=128&abPerEntry=64&readBytes=1024&strCount=1024&s5Attempts=4&flushCount=0&auto=1&autoMax=7&cellscan=1&cellMax=16777216&cellTargets=10&cellHits=32&cellAny=1&scanBytes=4194304&smallScanBytes=4194304&cellpivot=1&rip=1&cellpivotApi=1&cellEarlyAb=1&cellNeedView=1&cellScanBudgetMs=45000&abScanMax=16777216&viewCellScanMax=20971520&baseScan=33554432&envtest=1&persistsetup=1&persistcall=1&v=env157&oob=1&dry=1&aio=1&aioN=64&reuse=1&s2range=cjk&s2restore=1&s6pool=8&cellAnyFirst=1&cellAnyProbe=0&smallMarkerHits=4096&smallMarkerMinScan=1048576&cellAnyMax=16777216&abRefMax=4&viewCellScan=0";
   function tunedQuery() {
     return qAuto.replace("aioN=64", "aioN=32")
       .replace("auto=1&autoMax=7", "auto=1&autoMax=3");
