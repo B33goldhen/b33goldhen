@@ -398,6 +398,7 @@ body{font:14px/1.6 var(--sans);padding:22px 16px 36px;
       localStorage.removeItem("cveUrefGroupLocked");
       localStorage.removeItem("cveUrefGroupLockedAt");
       localStorage.removeItem("cveUrefRooted");
+      localStorage.removeItem("cveUrefNoAutoRetry");
     } catch (_) {}
     try {
       sessionStorage.removeItem("cveUrefArm");
@@ -845,6 +846,19 @@ body{font:14px/1.6 var(--sans);padding:22px 16px 36px;
     /* Mark the group dirty only here (after a chain stop) or after the root
        result in env; never write localStorage inside the CHAIN-DONE -> KQ/UMA
        window, where it is a known 0x200 perturbation. */
+    /* A manual RESET on the start page must be able to stop a runaway
+       auto-retry loop (restored tabs keep re-locking the session). */
+    let noAutoRetry = false;
+    try { noAutoRetry = localStorage.getItem("cveUrefNoAutoRetry") === "1"; } catch (_) {}
+    if (noAutoRetry) {
+      stopChainTimers();
+      chainActive = false;
+      cleanupMemory();
+      releaseActiveLock();
+      try { document.title = "PS4 chain stopped - restart browser"; } catch (_) {}
+      log("AUTO-STOP", "auto-retry disabled by manual reset; restart the browser/console before trying again");
+      return;
+    }
     try {
       localStorage.setItem("cveUrefGroupLocked", "1");
       localStorage.setItem("cveUrefGroupLockedAt", String(Date.now()));
@@ -4313,6 +4327,8 @@ body{font:14px/1.6 var(--sans);padding:22px 16px 36px;
   if (resetBtn) {
     resetBtn.onclick = function () {
       try {
+        /* Also stop any runaway auto-retry loop still reloading in old tabs. */
+        localStorage.setItem("cveUrefNoAutoRetry", "1");
         localStorage.removeItem("cveUrefGroupLocked");
         localStorage.removeItem("cveUrefGroupLockedAt");
         localStorage.removeItem("cveUrefRooted");
@@ -4416,6 +4432,7 @@ body{font:14px/1.6 var(--sans);padding:22px 16px 36px;
         }
       } catch (_) {}
       try {
+        localStorage.removeItem("cveUrefNoAutoRetry");
         localStorage.setItem("cveUrefReleaseOld",
           "release:" + Date.now() + ":" + Math.random());
       } catch (_) {}

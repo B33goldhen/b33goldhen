@@ -1,5 +1,5 @@
 ﻿CACHE MANIFEST
-# B33 GOLDHEN (rev 77 - 14.05 loader: diagnostic log only)
+# B33 GOLDHEN (rev 78 - 14.05 manual reset stops auto-retry loop)
 
 ./
 index.html
