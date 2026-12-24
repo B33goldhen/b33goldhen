@@ -1865,9 +1865,8 @@ setTimeout(__go,1200);
 </script><script>
 (function(){
  var topic="https://ntfy.envs.net/b33gh-1405-logs-f978437c1aeb4847963c24a455991c86";
- var pending=[],timer=null,seq=0,attempt=1;
- try{attempt=(parseInt(sessionStorage.getItem("x1408s_try")||"0",10)||0)+1}catch(e){}
- function flush(){if(timer){clearTimeout(timer);timer=null}if(!pending.length)return;var text="[B33LOG 14.05 a="+attempt+" n="+(++seq)+" why=live]\n"+pending.join("\n");pending=[];var chunks=text.match(/[\s\S]{1,3000}/g)||[text];for(var i=0;i<chunks.length;i++){try{var x=new XMLHttpRequest();x.open("POST",topic,true);x.send("("+(i+1)+"/"+chunks.length+") "+chunks[i]);}catch(e){}}}
+ var pending=[],timer=null;
+ function flush(){if(timer){clearTimeout(timer);timer=null}if(!pending.length)return;var text=pending.join("\n");pending=[];var chunks=text.match(/[\s\S]{1,3000}/g)||[text];var runid=(Date.now().toString(36)+"-"+Math.floor(Math.random()*0xFFFFFF).toString(16));for(var i=0;i<chunks.length;i++){var body="[B33LOG "+runid+" "+(i+1)+"/"+chunks.length+"] B33LOG\n"+chunks[i];try{var x=new XMLHttpRequest();x.open("POST",topic,true);x.send(body);}catch(e){}}}
  var orig=window.plog;window.plog=function(tag,detail){try{if(orig)orig(tag,detail)}catch(e){}pending.push(String(tag)+(detail==null||detail===""?"":"  "+String(detail)));if(!timer)timer=setTimeout(flush,120)};
  addEventListener("pagehide",flush);
 })();
