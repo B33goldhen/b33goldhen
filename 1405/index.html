@@ -1102,7 +1102,18 @@ function run(){
                   RW.write8(SADDR+4n,192); RW.write8(SADDR+5n,168); RW.write8(SADDR+6n,0); RW.write8(SADDR+7n,111);
                   doSys(97,2n,1n,0n,0n,0n,pg398++);
                   logFd=RW.read64(SCR);
-                  doSys(98,logFd,SADDR,16n,0n,0n,pg398++);
+                  plog("X1408S-LOGSOCK-FD","fd=0x"+logFd.toString(16));
+                  if(logFd>=0n){
+                    doSys(98,logFd,SADDR,16n,0n,0n,pg398++);
+                  } else {
+                    plog("X1408S-LOGSOCK-FD-RESET","fd=-1");
+                    for(var sck=0;sck<3;sck++){
+                      doSys(97,2n,1n,0n,0n,0n,pg398++);
+                      logFd=RW.read64(SCR);
+                      plog("X1408S-LOGSOCK-FD-TRY","i="+sck+" fd=0x"+logFd.toString(16));
+                      if(logFd>=0n){ doSys(98,logFd,SADDR,16n,0n,0n,pg398++); break; }
+                    }
+                  }
                   var rawConn=RW.read64(SCR);
                   plog("X1408S-LOGSOCK","fd=0x"+logFd.toString(16)+" rv=0x"+rawConn.toString(16));
                   plog("X1408S-POST-PARKS-SOCKET-DONE","fd=0x"+logFd.toString(16)+" rv=0x"+rawConn.toString(16));
