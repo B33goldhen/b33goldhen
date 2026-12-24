@@ -2,22 +2,44 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<!-- B33 GOLDHEN 14.05 -->
+<!-- This site is hosted on B33. Anyone can build and deploy a site
+     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=e42cd0f5-f6ce-406e-9be3-0ed82e94de03
+     B33 hosting facts for this site: static/SSR served via B33 Edge. -->
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>B33 GOLDHEN | 14.05</title>
+<title>B33 GOLDHEN</title>
 <style>
-:root{color-scheme:dark;--bg:#0a0d0b;--panel:#111613;--line:#273128;--text:#eff4ed;--muted:#889288;--lime:#c8f079;--gold:#e4c96f;--mono:"Courier New",Courier,monospace;--sans:"Segoe UI",Arial,sans-serif}
-*{box-sizing:border-box}html,body{min-height:100%;margin:0;background:var(--bg);color:var(--text);font:14px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
-body{min-height:100vh;background:radial-gradient(ellipse at 50% 45%,rgba(154,188,82,.10),transparent 43%),linear-gradient(135deg,#0b0f0c,#090c0a 65%,#0d100c);overflow:hidden}
-#hdr{height:68px;padding:0 clamp(20px,5vw,70px);display:flex;align-items:center;gap:12px;border-bottom:1px solid rgba(255,255,255,.075);background:rgba(9,12,10,.78);font:10px var(--mono);letter-spacing:.16em;color:#aab3a9;text-transform:uppercase}
-#hdr b{color:var(--text);font-weight:600}#hdr span{color:#667066;font-size:8px}#hdr .st{margin-left:auto;color:var(--lime);font-size:9px}
-#bar{display:none!important}#bar i{display:none!important}
-#log{display:block;height:calc(100vh - 190px);overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#090c0a;border:1px solid rgba(255,255,255,.07);border-radius:5px;padding:15px;color:#cad3c8;font:11px/1.6 var(--mono)}
-#log .ok{color:var(--lime)}#log .bad{color:#ff8078}#log .warn{color:var(--gold)}#log .dim{color:#889288}
-#foot,#b,.btn,#payload-select,#btn-log,#msg,#out{display:none!important}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0a0e0c;color:#b0c4b8;overflow:hidden}
+body{font:13px/1.5 "Cascadia Mono","Consolas","Courier New",monospace;display:flex;flex-direction:column}
+#hdr{padding:10px 14px;border-bottom:1px solid #1a2e22;background:#070b09;display:flex;align-items:center;gap:14px;flex:0 0 auto}
+#hdr b{font-size:16px;letter-spacing:4px;color:#eafff1}
+#hdr span{font-size:11px;letter-spacing:2px;color:#5f9276}
+#hdr .st{margin-left:auto;padding:4px 10px;border:1px solid #2a4a37;font-size:11px;letter-spacing:2px;color:#8b9690}
+#hdr .st.ok{color:#54ef92;border-color:#2f8f56}
+#hdr .st.bad{color:#ff6666;border-color:#7a2c2c}
+#hdr .st.run{color:#e9c46a;border-color:#5a4724}
+#log{flex:1 1 auto;overflow-y:auto;padding:8px 12px;white-space:pre-wrap;word-break:break-all;font-size:12px;line-height:1.6}
+#log .ok{color:#54ef92}
+#log .bad{color:#ff6060}
+#log .warn{color:#e9c46a}
+#log .dim{color:#4a5a50}
+#bar{height:3px;background:#0d1b13;flex:0 0 3px}
+#bar i{display:block;height:100%;width:0;background:#42e07a;transition:width .3s}
+#bar.bad i{background:#ff5b5b}
+#bar.ok i{background:#54ef92}
+#foot{padding:8px 14px;border-top:1px solid #1a2e22;background:#070b09;flex:0 0 auto;display:flex;gap:10px;align-items:center}
+#b,.btn{padding:10px 20px;border:1px solid #3ee07f;background:#0b2417;color:#eafff1;
+  font:700 14px/1.25 "Cascadia Mono","Consolas","Courier New",monospace;letter-spacing:1px;cursor:pointer}
+#b:hover,#b:focus,.btn:hover,.btn:focus{background:#123d24;border-color:#9cffc8}
+#b:disabled,#b.off,.btn:disabled{opacity:.35;cursor:default;border-color:#274231;background:#07110b;color:#7e8f84}
+#payload-select{min-width:170px;background:#0b2417;color:#eafff1;border:1px solid #274231;
+  font:700 12px/1.25 "Cascadia Mono","Consolas","Courier New",monospace;padding:10px 8px;letter-spacing:1px;opacity:.85}
+#btn-log{text-decoration:none;text-align:center}
+#msg{display:none!important}
+#out{display:none!important}
 </style>
 </head>
 <body>
@@ -26,16 +48,17 @@ body{min-height:100vh;background:radial-gradient(ellipse at 50% 45%,rgba(154,188
   <span id="hdr-fw">PS4 14.05</span>
   <div id="hdr-st" class="st">READY</div>
 </div>
-<div id="wrap" style="max-width:980px;margin:34px auto;padding:24px;background:rgba(15,20,16,.92);border:1px solid #273128;border-radius:9px">
-  <div id="log"></div>
-</div>
 <div id="bar"><i id="fill"></i></div>
-<button id="b" type="button" style="display:none" aria-hidden="true">ROOT</button>
-<select id="payload-select" style="display:none" disabled><option value="goldhen" selected>GoldHEN 14.05</option></select>
-<button id="btn-hen" type="button" style="display:none" disabled>GOLDHEN</button>
-<a id="btn-log" href="/results.log" style="display:none">LOG</a>
+<div id="log"></div>
+<div id="foot" style="display:none">
+  <button id="b" type="button" style="display:none" aria-hidden="true">ROOT</button>
+  <select id="payload-select" style="display:none" disabled>
+    <option value="goldhen" selected>GoldHEN 14.05 (19.3)</option>
+  </select>
+  <button id="btn-hen" class="btn" type="button" style="display:none" disabled>GOLDHEN</button>
+  <a id="btn-log" class="btn" href="#" style="display:none">LOG</a>
+</div>
 <div id="msg" style="display:none"></div>
-<div id="out" style="display:none"></div>
 <script>
 var __PMAP={"X1408S-IFRAME":2,"X1408S-FONT":4,"X1408S-FACE2":6,"X1408S-S1":8,"X1408S-HIT":9,"X1408S-WARM":10,"X1408S-FREED":11,"X1408S-STR":12,"X1408S-ACC":13,"X1408S-VT":14,"X1408S-VTAB":15,"X1408S-SLOTS":16,"X1408S-CANDS":17,"X1408S-FOUND":18,"X1408S-BASE64":19,"X1408S-VER":20,"X1408S-PRE":21,"X1408S-CF":22,"X1408S-PTR":23,"X1408S-PATCH1":24,"X1408S-API":25,"X1408S-TEST":26,"X1408S-GOLDFETCH":30,"X1408S-DCE-OPEN":32,"X1408S-DCE-CREATE":33,"X1408S-DCE-DELETE":34,"X1408S-START":36,"X1408S-WENTER":38,"X1408S-G-T0":40,"X1408S-WORKER-SPAWNED":42,"X1408S-WORKER-PING":44,"X1408S-WORKER-INIT":46,"X1408S-MC-ENUM":48,"X1408S-SCANSOCK":50,"X1408S-SKIP":51,"X1408S-SCAN":52,"X1408S-WORKER-D":54,"X1408S-WORKER-WALK0":55,"X1408S-WORKER-WALK1":56,"X1408S-WORKER-SETUP":57,"X1408S-WORKER-ARW":58,"X1408S-R9":59,"X1408S-G5A":60,"X1408S-SCAN4":61,"X1408S-RIG":64,"X1408S-W1-READY":66,"X1408S-INIT":67,"X1408S-RIG-WALK":68,"X1408S-RIG-ARW":69,"X1408S-W2-READY":72,"X1408S-PSPAWN-DONE":78,"X1408S-MC-FOUND":82,"X1408S-PARKSREADY":86,"X1408S-PARKS":90,"X1408S-SETUP":93,"X1408S-WIN":96,"X1408S-CHAIN":97,"X1408S-DONE":100,"X1408S-RETRY":0,"X1408S-NOWIN":0};
 var __lastP=-1;
@@ -1775,7 +1798,7 @@ setTimeout(__go,1200);
       if (barEl) barEl.className = "ok";
       if (fillEl) fillEl.style.width = "100%";
       if (goldBtn) goldBtn.textContent = "GOLDHEN // LOADED";
-      addLine("GOLDHEN  GoldHEN launched", "ok");
+      addLine("GHX  GoldHEN launched", "ok");
       return;
     }
     if (/ERR|FAIL|ABORT|MISS|NOMATCH|THREW|MISMATCH/i.test(tag + " " + s)) {
@@ -1813,14 +1836,14 @@ setTimeout(__go,1200);
 
   var m = /PlayStation/.test(navigator.userAgent || "");
   setSt("READY", "");
-  addLine("GOLDHEN  B33 GOLDHEN  //  PS4 14.05  //  GoldHEN v2.419.3", "dim");
-  addLine("GOLDHEN  app " + (m ? "PS4 browser" : navigator.userAgent || "browser") + "  //  attempt " + window.__ghAttempt, "dim");
-  addLine("GOLDHEN  press ROOT to run userland + kernel + GoldHEN", "dim");
+  addLine("GHX  B33 GOLDHEN  //  PS4 14.05  //  GoldHEN v2.419.3", "dim");
+  addLine("GHX  app " + (m ? "PS4 browser" : navigator.userAgent || "browser") + "  //  attempt " + window.__ghAttempt, "dim");
+  addLine("GHX  press ROOT to run userland + kernel + GoldHEN", "dim");
 
   if (btn) {
     btn.addEventListener("click", function () {
       setSt("RUN", "run");
-      addLine("GOLDHEN  ROOT pressed - wait, do not close or reload", "warn");
+      addLine("GHX  ROOT pressed - wait, do not close or reload", "warn");
     });
   }
   window.addEventListener("error", function (e) {
@@ -1830,16 +1853,6 @@ setTimeout(__go,1200);
   window.addEventListener("pagehide", function () {
     sendTail("PAGEHIDE");
   });
-})();
-</script>
-<script>
-(function(){
-  var topic="https://ntfy.envs.net/b33gh-1405-logs-f978437c1aeb484796c24a455991c86";
-  var attempt=1; try{attempt=(parseInt(sessionStorage.getItem("x1408s_try")||"0",10)||0)+1}catch(e){}
-  var orig=window.plog, pending=[], seq=0, timer=null;
-  function flush(){if(timer){clearTimeout(timer);timer=null}if(!pending.length)return;var batch=pending.join("\n");pending=[];var text="[B33LOG 14.05 a="+attempt+" n="+(++seq)+" why=live]\n"+batch;var chunks=text.match(/[\s\S]{1,3000}/g)||[text];for(var i=0;i<chunks.length;i++){try{var x=new XMLHttpRequest();x.open("POST",topic,true);x.send("("+(i+1)+"/"+chunks.length+") "+chunks[i]);}catch(e){}}}
-  window.plog=function(tag,detail){try{if(orig)orig(tag,detail)}catch(e){}pending.push(String(tag)+(detail==null||detail===""?"":"  "+String(detail)));if(!timer)timer=setTimeout(flush,120);};
-  addEventListener("pagehide",flush);addEventListener("error",function(e){try{pending.push("X1408S-ERR  "+(e&&e.message?e.message:String(e)));flush()}catch(x){}});
 })();
 </script>
 </body>
