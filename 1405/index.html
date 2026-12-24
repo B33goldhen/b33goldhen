@@ -1074,7 +1074,16 @@ function run(){
                   doSys(98,logFd,SADDR,16n,0n,0n,pg398++);
                   var rawConn=RW.read64(SCR);
                   plog("X1408S-LOGSOCK","fd=0x"+logFd.toString(16)+" rv=0x"+rawConn.toString(16));
-                  
+                  if(logFd<0n || rawConn===0xffffffffffffffffn){
+                    plog("X1408S-LOGSOCK-RETRY","fd=0x"+logFd.toString(16)+" rv=0x"+rawConn.toString(16));
+                    try{
+                      var sockAtt=parseInt(sessionStorage.getItem("x1408s_sock_retry")||"0",10)||0;
+                      if(sockAtt<2){ sessionStorage.setItem("x1408s_sock_retry",""+(sockAtt+1)); setTimeout(function(){ location.reload(); },800); }
+                      else plog("X1408S-LOGSOCK-STOP","attempts=2");
+                    }catch(e){}
+                    return;
+                  }
+                  try{ sessionStorage.removeItem("x1408s_sock_retry"); }catch(e){}
 ;
                   await wr64only(P, P+0x800n);
                   await wr64only(P+0x20n, 0x1357246800000002n);

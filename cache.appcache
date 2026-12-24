@@ -1,5 +1,5 @@
 ﻿CACHE MANIFEST
-# B33 GOLDHEN (rev 109 - 14.05: bounded chain-zero retry)
+# B33 GOLDHEN (rev 110 - 14.05: abort invalid race socket setup)
 
 ./
 index.html
