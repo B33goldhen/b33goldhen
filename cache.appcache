@@ -1,5 +1,5 @@
 ﻿CACHE MANIFEST
-# B33 GOLDHEN (rev 97 - 14.05: validated chain fallback, stabilised retry)
+# B33 GOLDHEN (rev 98 - 14.05: RangeError and memory guards)
 
 ./
 index.html
