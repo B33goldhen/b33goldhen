@@ -1,5 +1,5 @@
 ﻿CACHE MANIFEST
-# B33 GOLDHEN (rev 90 - 14.05: GoldHEN only, one-click from home, logs viewer)
+# B33 GOLDHEN (rev 91 - 14.05: GoldHEN exploit fix, names removed, logs viewer)
 
 ./
 index.html
@@ -7,10 +7,9 @@ load.html
 load.html?payload=goldhen
 load.html?payload=goldhen&log=1
 1405/index.html
-1405/meridian/meridian1405.js
-1405/meridian/fonts/test.ttf
-1405/fuzz/routeoob1405.js
-1405/fuzz/hen1405_sc.js
+1405/f.ttf
+1405/goldhen.bin
+1405/rpc_worker.js
 logs.html
 rpc_worker.js
 js/jb.js

@@ -99,7 +99,7 @@ body{padding:0 14px 16px;background:radial-gradient(ellipse at 75% 5%,rgba(163,1
     if (seen[id]) return;
     seen[id] = 1;
     if (typeof m.time === "number" && m.time > last) last = m.time;
-    if (onlyEl.checked && /KEXLOG/i.test(m.message)) return;
+    if (onlyEl.checked && !/\[B33LOG /.test(m.message)) return;
     msgs.push({ time: m.time || 0, text: m.message });
     if (msgs.length > 400) msgs = msgs.slice(-400);
   }
