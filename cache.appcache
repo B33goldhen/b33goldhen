@@ -1,5 +1,5 @@
 ﻿CACHE MANIFEST
-# B33 GOLDHEN (rev 98 - 14.05: RangeError and memory guards)
+# B33 GOLDHEN (rev 99 - 14.05: low-memory swarm and 4s retry)
 
 ./
 index.html
