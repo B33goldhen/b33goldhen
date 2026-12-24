@@ -58,9 +58,6 @@ body{font:14px/1.6 var(--sans);padding:22px 16px 36px;
 #start-reset-lock{border-color:#445047;background:transparent;color:var(--text)}
 #start-reset-lock:before{color:var(--soft)}
 #start-reset-lock:hover:not(:disabled),#start-reset-lock:focus-visible{border-color:#ff8078;background:rgba(255,128,120,.08)}
-#start-kex{border-color:#445047;background:transparent;color:var(--text)}
-#start-kex:before{color:var(--soft)}
-#start-kex:hover:not(:disabled),#start-kex:focus-visible{border-color:var(--lime);background:rgba(200,240,121,.08)}
 .log-toolbar{display:flex;align-items:center;justify-content:space-between;margin:18px 0 0}
 .log-head{margin:0;color:#687368;font:8px var(--mono);letter-spacing:.14em;text-transform:uppercase}
 .log-copy{padding:6px 9px;border:1px solid rgba(200,240,121,.22);border-radius:4px;background:rgba(200,240,121,.07);color:#c8f079;font:8px var(--mono);letter-spacing:.1em}
@@ -83,7 +80,6 @@ body{font:14px/1.6 var(--sans);padding:22px 16px 36px;
   <p id="start-status" class="ldr-message">Fresh session.</p>
   <div id="start-actions" class="ldr-actions">
     <button id="start-hen-auto" class="startbtn" type="button">GOLDHEN 2.4b19.3 // LOAD</button>
-    <button id="start-kex" class="startbtn" type="button">KEX 14.05 (b19.2) // ALTERNATIVA</button>
     <button id="start-reset-lock" class="startbtn" type="button" hidden>RESET SESSION LOCK // SOLO DOPO RIAVVIO BROWSER</button>
   </div>
   <div class="log-toolbar"><p class="log-head">Log diagnostico</p><button id="copy-diagnostic-log" class="log-copy" type="button" disabled>COPIA LOG</button></div>
@@ -4337,16 +4333,10 @@ body{font:14px/1.6 var(--sans);padding:22px 16px 36px;
   try { document.title = "B33 GOLDHEN // PS4 14.05 LOADER"; } catch (_) {}
   var btn = document.getElementById("start-root-auto");
   var henBtn = document.getElementById("start-hen-auto");
-  var kexBtn = document.getElementById("start-kex");
   var resetBtn = document.getElementById("start-reset-lock");
   var status = document.getElementById("start-status");
   var buttons = [btn, henBtn].filter(function (b) { return !!b; });
   if (!buttons.length) return;
-  if (kexBtn) {
-    /* Separate 14.05 exploit (Kex, GoldHEN b19.2). Not tied to the B33
-       session lock: the user closes/reopens the browser before switching. */
-    kexBtn.onclick = function () { location.href = "./kex/"; };
-  }
   if (resetBtn) {
     resetBtn.onclick = function () {
       try {

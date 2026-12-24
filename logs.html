@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>B33 GOLDHEN | Log 14.05</title>
+<style>
+:root{color-scheme:dark;--bg:#0a0d0b;--panel:#111613;--line:#263129;--text:#f1f5ee;--muted:#879188;--soft:#59645b;--lime:#c8f079;--gold:#e4c96f;--mono:"Courier New",Courier,monospace;--sans:"Segoe UI",Arial,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:13px/1.5 var(--sans)}
+body{padding:0 14px 16px;background:radial-gradient(ellipse at 75% 5%,rgba(163,197,92,.10),transparent 35%),linear-gradient(135deg,#0b0f0c,#090c0a 60%,#0d100c)}
+.bar{max-width:1000px;margin:0 auto;min-height:56px;display:flex;align-items:center;gap:12px;border-bottom:1px solid rgba(255,255,255,.08);font:10px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.bar a{color:var(--lime);text-decoration:none}
+.bar b{color:var(--text);font-weight:600}
+.bar .st{margin-left:auto;color:#8f998e;font-size:9px}
+.tools{max-width:1000px;margin:12px auto 8px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;font:10px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.tools button{min-height:34px;padding:0 11px;border:1px solid #445047;border-radius:4px;background:transparent;color:var(--text);font:bold 10px var(--mono);letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+.tools button.on{border-color:var(--lime);color:var(--lime);background:rgba(200,240,121,.08)}
+.tools label{display:flex;align-items:center;gap:5px;white-space:nowrap}
+.tools input{accent-color:var(--lime)}
+#log{max-width:1000px;margin:0 auto;height:calc(100vh - 148px);overflow:auto;border:1px solid rgba(255,255,255,.08);border-radius:6px;background:rgba(7,10,8,.62);padding:10px 12px}
+.row{padding:0 0 10px;margin:0 0 10px;border-bottom:1px solid rgba(255,255,255,.06)}
+.row:last-child{border-bottom:0;margin-bottom:0}
+.t{display:block;margin-bottom:3px;color:var(--soft);font:9px var(--mono);letter-spacing:.08em}
+.txt{margin:0;color:#c8d1c7;font:11px/1.55 var(--mono);white-space:pre-wrap;word-break:break-word}
+#empty{max-width:1000px;margin:22px auto;color:var(--muted);font:11px var(--mono);text-align:center}
+@media(max-width:560px){body{padding:0 8px 12px}.bar{min-height:48px;gap:8px;font-size:9px}.bar .st{font-size:8px}.tools{gap:6px}#log{height:calc(100vh - 162px);padding:8px}.txt{font-size:10px}}
+</style>
+</head>
+<body>
+<header class="bar">
+  <a href="./">B33 GOLDHEN</a>
+  <b>LOG 14.05</b>
+  <span class="st" id="status">caricamento...</span>
+</header>
+<div class="tools">
+  <button type="button" data-since="5m">5 min</button>
+  <button type="button" data-since="30m">30 min</button>
+  <button type="button" data-since="2h">2 ore</button>
+  <button type="button" id="refresh">Aggiorna</button>
+  <label><input type="checkbox" id="onlyB33" checked> Solo B33LOG</label>
+  <label><input type="checkbox" id="follow" checked> Segui</label>
+</div>
+<div id="empty">Caricamento log...</div>
+<div id="log"></div>
+<script>
+(function () {
+  var TOPIC = "https://ntfy.envs.net/b33gh-1405-logs-f978437c1aeb4847963c24a455991c86";
+  var logEl = document.getElementById("log");
+  var emptyEl = document.getElementById("empty");
+  var statusEl = document.getElementById("status");
+  var onlyEl = document.getElementById("onlyB33");
+  var followEl = document.getElementById("follow");
+  var buttons = document.querySelectorAll(".tools button[data-since]");
+  var refreshBtn = document.getElementById("refresh");
+  var since = "5m";
+  try {
+    var q = new URLSearchParams(location.search).get("since");
+    if (q === "5m" || q === "30m" || q === "2h") since = q;
+  } catch (e) {}
+  var seen = {}, msgs = [], last = 0, busy = false, timer = null, finished = false;
+  var MAX = 80;
+
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function clock(ts) {
+    var d = ts ? new Date(ts * 1000) : new Date();
+    return pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds());
+  }
+  function markButtons() {
+    for (var i = 0; i < buttons.length; i++)
+      buttons[i].className = buttons[i].getAttribute("data-since") === since ? "on" : "";
+  }
+  function render() {
+    var frag = document.createDocumentFragment();
+    var start = Math.max(0, msgs.length - MAX);
+    for (var i = start; i < msgs.length; i++) {
+      var m = msgs[i];
+      var row = document.createElement("div");
+      row.className = "row";
+      var t = document.createElement("span");
+      t.className = "t";
+      t.textContent = clock(m.time);
+      var pre = document.createElement("pre");
+      pre.className = "txt";
+      pre.textContent = m.text;
+      row.appendChild(t);
+      row.appendChild(pre);
+      frag.appendChild(row);
+    }
+    logEl.innerHTML = "";
+    logEl.appendChild(frag);
+    emptyEl.style.display = msgs.length ? "none" : "block";
+    emptyEl.textContent = msgs.length ? "" : "Nessun log nel periodo selezionato.";
+    if (followEl.checked) logEl.scrollTop = logEl.scrollHeight;
+  }
+  function accept(m) {
+    if (!m || m.event !== "message" || typeof m.message !== "string") return;
+    var id = m.id || (m.time + ":" + m.message.length + ":" + m.message.slice(0, 48));
+    if (seen[id]) return;
+    seen[id] = 1;
+    if (typeof m.time === "number" && m.time > last) last = m.time;
+    if (onlyEl.checked && /KEXLOG/i.test(m.message)) return;
+    msgs.push({ time: m.time || 0, text: m.message });
+    if (msgs.length > 400) msgs = msgs.slice(-400);
+  }
+  function parse(text) {
+    var lines = String(text || "").split(/\r?\n/);
+    for (var i = 0; i < lines.length; i++) {
+      var l = lines[i];
+      if (!l) continue;
+      try { accept(JSON.parse(l)); } catch (e) {}
+    }
+    render();
+  }
+  function schedule(ms) {
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(poll, ms || 4000);
+  }
+  function poll() {
+    if (busy) return;
+    busy = true;
+    var s = last ? String(Math.max(0, last - 1)) : since;
+    var x = new XMLHttpRequest();
+    var done = false;
+    function finish(err, status) {
+      if (done) return;
+      done = true;
+      busy = false;
+      if (err) {
+        statusEl.textContent = err + " · riprovo";
+        schedule(5000);
+      } else {
+        statusEl.textContent = "aggiornato " + clock() + " · " + msgs.length + " righe";
+        schedule(4000);
+      }
+    }
+    try {
+      x.open("GET", TOPIC + "/json?poll=1&since=" + encodeURIComponent(s), true);
+      x.timeout = 15000;
+      x.onreadystatechange = function () {
+        if (x.readyState !== 4) return;
+        if (x.status >= 200 && x.status < 300) {
+          try { parse(x.responseText); finish(null, x.status); }
+          catch (e) { finish("errore risposta", 0); }
+        } else {
+          finish("errore " + x.status, x.status);
+        }
+      };
+      x.onerror = function () { finish("errore rete", 0); };
+      x.ontimeout = function () { finish("timeout", 0); };
+      x.send(null);
+    } catch (e) {
+      finish("errore richiesta", 0);
+    }
+  }
+  function reset(s) {
+    since = s;
+    markButtons();
+    seen = {}; msgs = []; last = 0;
+    logEl.innerHTML = "";
+    emptyEl.style.display = "block";
+    emptyEl.textContent = "Caricamento log...";
+    statusEl.textContent = "caricamento...";
+    if (timer) { clearTimeout(timer); timer = null; }
+    poll();
+  }
+  for (var i = 0; i < buttons.length; i++) {
+    buttons[i].addEventListener("click", function () {
+      reset(this.getAttribute("data-since"));
+    }, false);
+  }
+  refreshBtn.addEventListener("click", function () { reset(since); }, false);
+  onlyEl.addEventListener("change", function () { reset(since); }, false);
+  followEl.addEventListener("change", function () {
+    if (followEl.checked) logEl.scrollTop = logEl.scrollHeight;
+  }, false);
+  markButtons();
+  poll();
+})();
+</script>
+</body>
+</html>

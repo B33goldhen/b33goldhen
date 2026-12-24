@@ -1,5 +1,5 @@
 ﻿CACHE MANIFEST
-# B33 GOLDHEN (rev 89 - 14.05 Kex alternative with live log relay)
+# B33 GOLDHEN (rev 90 - 14.05: GoldHEN only, one-click from home, logs viewer)
 
 ./
 index.html
@@ -11,11 +11,7 @@ load.html?payload=goldhen&log=1
 1405/meridian/fonts/test.ttf
 1405/fuzz/routeoob1405.js
 1405/fuzz/hen1405_sc.js
-1405/kex/
-1405/kex/index.html
-1405/kex/goldhen.bin
-1405/kex/f.ttf
-1405/kex/rpc_worker.js
+logs.html
 rpc_worker.js
 js/jb.js
 js/afterglow.js
