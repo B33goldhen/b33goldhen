@@ -1040,8 +1040,8 @@ function run(){
                   /* Give the PS4 browser heap time to settle after 35 worker rigs;
                      avoid continuing from a freshly saturated pool. */
                   try{ pool=[]; }catch(e){}
-                  plog("X1408S-PARKS-GC","n="+parkRigs.length);
-                  await new Promise(function(resolve){ setTimeout(resolve,500); });
+                  plog("X1408S-PARKS-GC","n="+parkRigs.length+" ms=1500");
+                  await new Promise(function(resolve){ setTimeout(resolve,1500); });
                   
                   var wr64only=async function(addr,val){ await rig1.rpc("writeU32", Number(addr&0xffffffffn), Number((addr>>32n)&0xffffffffn), [Number(val&0xffffffffn), Number((val>>32n)&0xffffffffn)]); };
                   var sh=[
