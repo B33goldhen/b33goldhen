@@ -1,5 +1,5 @@
 ﻿CACHE MANIFEST
-# B33 GOLDHEN (rev 96 - 14.05: GoldHEN 19.3 label, chain fallback)
+# B33 GOLDHEN (rev 97 - 14.05: validated chain fallback, stabilised retry)
 
 ./
 index.html
