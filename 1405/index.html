@@ -1084,7 +1084,10 @@ function run(){
                   plog("X1408S-POST-PARKS-SHELL","chunks="+Math.ceil(sh.length/48));
                   for(var shOff=0; shOff<sh.length; shOff+=48){
                     var shPart=sh.slice(shOff,shOff+48); while(shPart.length<48) shPart.push(0);
+                    plog("X1408S-POST-PARKS-SHELL-CHUNK","off="+shOff);
                     await wrChunk(SHELL_UC+BigInt(shOff),shPart);
+                    plog("X1408S-POST-PARKS-SHELL-CHUNK-DONE","off="+shOff);
+                    await new Promise(function(resolve){ setTimeout(resolve,100); });
                   }
                   await wrChunk(NOOP_UC,[0x31,0xc0,0xc3]);
                   plog("X1408S-POST-PARKS-SHELL-DONE","chunks="+Math.ceil(sh.length/48));
