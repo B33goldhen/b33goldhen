@@ -9,20 +9,25 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>B33 GOLDHEN | 14.05</title>
 <style>
-*{box-sizing:border-box}
-html,body{margin:0;height:100%;background:#0a0e0c;color:#b0c4b8;overflow:hidden}
-body{font:12px/1.55 "Cascadia Mono","Consolas","Courier New",monospace}
-#log{height:100%;overflow-y:auto;padding:8px 12px;white-space:pre-wrap;word-break:break-all;font-size:12px;line-height:1.6}
-#log .ok{color:#54ef92}
-#log .bad{color:#ff6060}
-#log .warn{color:#e9c46a}
-#log .dim{color:#4a5a50}
-#msg{display:none!important}
-#out{display:none!important}
+:root{color-scheme:dark;--bg:#0a0d0b;--panel:#111613;--line:#273128;--text:#eff4ed;--muted:#889288;--lime:#c8f079;--gold:#e4c96f;--mono:"Courier New",Courier,monospace;--sans:"Segoe UI",Arial,sans-serif}
+*{box-sizing:border-box}html,body{min-height:100%;margin:0;background:var(--bg);color:var(--text);font:14px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+body{min-height:100vh;background:radial-gradient(ellipse at 50% 45%,rgba(154,188,82,.10),transparent 43%),linear-gradient(135deg,#0b0f0c,#090c0a 65%,#0d100c);overflow:hidden}
+#brand{height:68px;padding:0 clamp(20px,5vw,70px);display:flex;align-items:center;gap:12px;border-bottom:1px solid rgba(255,255,255,.075);background:rgba(9,12,10,.78);font:10px var(--mono);letter-spacing:.16em;color:#aab3a9;text-transform:uppercase}
+#brand .brand-mark{width:32px;height:32px;display:grid;place-items:center;border:1px solid rgba(200,240,121,.58);border-radius:9px 3px 9px 3px;color:var(--lime);font-weight:bold;transform:rotate(-5deg)}
+#brand .brand-mark span{transform:rotate(5deg)}#brand b{color:var(--text);font-weight:600}#brand .brand-sep{margin-left:auto;color:#667066;font-size:8px}
+#wrap{max-width:980px;margin:34px auto;padding:24px;background:rgba(15,20,16,.92);border:1px solid var(--line);border-radius:9px;box-shadow:0 25px 70px rgba(0,0,0,.24)}
+#result{margin:0 0 12px;color:var(--lime);font:bold 11px/1.6 var(--mono);letter-spacing:.1em;text-transform:uppercase}
+#log{display:block;height:calc(100vh - 190px);overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#090c0a;border:1px solid rgba(255,255,255,.07);border-radius:5px;padding:15px;color:#cad3c8;font:11px/1.6 var(--mono)}
+#log div{white-space:pre-wrap}
+#log .ok{color:var(--lime)}#log .bad{color:#ff8078}#log .warn{color:var(--gold)}#log .dim{color:#889288}
+#msg{display:none!important}#out{display:none!important}
+@media(max-width:600px){#brand{height:60px;padding-inline:17px;font-size:9px}#brand .brand-sep{font-size:7px}#wrap{margin:18px 12px;padding:16px}#log{height:calc(100vh - 160px);font-size:10px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important}}
 </style>
 </head>
 <body>
-<div id="log"></div>
+<header id="brand"><span class="brand-mark" aria-hidden="true"><span>B33</span></span><span>B33 <b>GOLDHEN</b></span><span class="brand-sep">PS4 HOST / 14.05</span></header>
+<div id="wrap"><div id="result">GOLDHEN 14.05 // DIAGNOSTIC</div><div id="log"></div></div>
 <div id="msg" style="display:none"></div>
 <script>
 var __PMAP={"X1408S-IFRAME":2,"X1408S-FONT":4,"X1408S-FACE2":6,"X1408S-S1":8,"X1408S-HIT":9,"X1408S-WARM":10,"X1408S-FREED":11,"X1408S-STR":12,"X1408S-ACC":13,"X1408S-VT":14,"X1408S-VTAB":15,"X1408S-SLOTS":16,"X1408S-CANDS":17,"X1408S-FOUND":18,"X1408S-BASE64":19,"X1408S-VER":20,"X1408S-PRE":21,"X1408S-CF":22,"X1408S-PTR":23,"X1408S-PATCH1":24,"X1408S-API":25,"X1408S-TEST":26,"X1408S-GOLDFETCH":30,"X1408S-DCE-OPEN":32,"X1408S-DCE-CREATE":33,"X1408S-DCE-DELETE":34,"X1408S-START":36,"X1408S-WENTER":38,"X1408S-G-T0":40,"X1408S-WORKER-SPAWNED":42,"X1408S-WORKER-PING":44,"X1408S-WORKER-INIT":46,"X1408S-MC-ENUM":48,"X1408S-SCANSOCK":50,"X1408S-SKIP":51,"X1408S-SCAN":52,"X1408S-WORKER-D":54,"X1408S-WORKER-WALK0":55,"X1408S-WORKER-WALK1":56,"X1408S-WORKER-SETUP":57,"X1408S-WORKER-ARW":58,"X1408S-R9":59,"X1408S-G5A":60,"X1408S-SCAN4":61,"X1408S-RIG":64,"X1408S-W1-READY":66,"X1408S-INIT":67,"X1408S-RIG-WALK":68,"X1408S-RIG-ARW":69,"X1408S-W2-READY":72,"X1408S-PSPAWN-DONE":78,"X1408S-MC-FOUND":82,"X1408S-PARKSREADY":86,"X1408S-PARKS":90,"X1408S-SETUP":93,"X1408S-WIN":96,"X1408S-CHAIN":97,"X1408S-DONE":100,"X1408S-RETRY":0,"X1408S-NOWIN":0};
@@ -1717,12 +1722,12 @@ setTimeout(__go, 60);
 </script>
 <script>
 (function () {
-  var logEl = document.getElementById("log");
-  var stEl = document.getElementById("hdr-st");
-  var barEl = document.getElementById("bar");
-  var fillEl = document.getElementById("fill");
-  var btn = document.getElementById("b");
-  var goldBtn = document.getElementById("btn-hen");
+  var logEl = document.getElementById("log") || document.getElementById("out");
+  var stEl = document.getElementById("result") || document.getElementById("hdr-st") || document.getElementById("state");
+  var barEl = null;
+  var fillEl = null;
+  var btn = null;
+  var goldBtn = null;
   var lines = [];
   var LOGMAX = 400;
   var origPlog = window.plog;
