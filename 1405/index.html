@@ -1765,7 +1765,7 @@ function run(){
         }
       }
     }
-  }catch(e){ plog("X1408S-ERR", String(e)); }
+  }catch(e){ plog("X1408S-ERR", String(e)+(e&&e.stack?" | "+String(e.stack):"")); }
 }
 
 var __started=false;

@@ -1,5 +1,5 @@
 ﻿CACHE MANIFEST
-# B33 GOLDHEN (rev 103 - 14.05: restored working repository behavior)
+# B33 GOLDHEN (rev 104 - 14.05: RangeError stack diagnostics)
 
 ./
 index.html
