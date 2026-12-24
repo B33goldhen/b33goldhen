@@ -333,10 +333,10 @@ function run(){
           }
         }
       }
-      /* Screenshot recovery: if mcl/primary layout misses, scan CF, JS cells,
-         and q1 itself for a view layout before declaring chain failure. */
+      /* Screenshot recovery: mcl can be zero or miss. In real logs, CF/JS/weakP
+         point to the same object graph. Start from those concrete anchors. */
       if(bufferPtr===0n){
-        var extraRoots=[q1,ff,weakP,cssFace,mcl,hit.acc,cellA,cellB];
+        var extraRoots=[ff,cellA,cellB,weakP,q1,cssFace,mcl,hit.acc];
         var extraSeen={};
         for(var er=0;er<extraRoots.length&&bufferPtr===0n;er++){
           var eroot=extraRoots[er];
