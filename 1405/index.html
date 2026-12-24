@@ -322,7 +322,11 @@ function run(){
                 if(!isHeap(vp)) continue;
                 var vd=readMem(vp,0x30);
                 var bl=pq(vd,2), ba=pq(vd,3), bp=pq(vd,4);
-                if(!isHeap(ba) || !isHeap(bp) || bl===0n) continue;
+                if(!isHeap(ba) || !isHeap(bp) || bl<0x1000n || bl>0x100000000n) continue;
+                var bufferHex=readMem(bp,128);
+                var foundBase=false, foundLength=false;
+                for(var xbi=0;xbi<16;xbi++){ var bv=pq(bufferHex,xbi); if(bv===ba) foundBase=true; if(bv===bl) foundLength=true; }
+                if(!foundBase || (!foundLength && bl!==0x8000n)) continue;
                 viewPtr=vp; baseAddr=ba; byteLen=bl; bufferPtr=bp; cfpFound=cfp;
               }
             }
@@ -372,6 +376,10 @@ function run(){
                     if(bv===bl) lengthConfirmed=true;
                   }
                   if(baseConfirmed && (lengthConfirmed || bl===0x8000n)){
+                    var confirmedBuffer=readMem(bp,128);
+                    var confirmedBase=false, confirmedLength=false;
+                    for(var cbi=0;cbi<16;cbi++){ var cbv=pq(confirmedBuffer,cbi); if(cbv===ba) confirmedBase=true; if(cbv===bl) confirmedLength=true; }
+                    if(!confirmedBase || (!confirmedLength && bl!==0x8000n)) continue;
                     viewPtr=vp;baseAddr=ba;byteLen=bl;bufferPtr=bp;cfpFound=p2;
                     plog("X1408S-CHAIN-FALLBACK","layout="+lo+" baseConfirmed="+(baseConfirmed?1:0)+" lengthConfirmed="+(lengthConfirmed?1:0));
                   }
