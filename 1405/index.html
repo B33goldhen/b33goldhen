@@ -1,62 +1,73 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-
-<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta http-equiv="Pragma" content="no-cache">
-<meta http-equiv="Expires" content="0">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>B33 GOLDHEN | 14.05</title>
-<style>
-*{box-sizing:border-box}
-html,body{margin:0;height:100%;background:#0a0e0c;color:#b0c4b8;overflow:hidden}
-body{font:13px/1.5 "Cascadia Mono","Consolas","Courier New",monospace;display:flex;flex-direction:column}
-#hdr{padding:10px 14px;border-bottom:1px solid #1a2e22;background:#070b09;display:flex;align-items:center;gap:14px;flex:0 0 auto}
-#hdr b{font-size:16px;letter-spacing:4px;color:#eafff1}
-#hdr span{font-size:11px;letter-spacing:2px;color:#5f9276}
-#hdr .st{margin-left:auto;padding:4px 10px;border:1px solid #2a4a37;font-size:11px;letter-spacing:2px;color:#8b9690}
-#hdr .st.ok{color:#54ef92;border-color:#2f8f56}
-#hdr .st.bad{color:#ff6666;border-color:#7a2c2c}
-#hdr .st.run{color:#e9c46a;border-color:#5a4724}
-#log{flex:1 1 auto;overflow-y:auto;padding:8px 12px;white-space:pre-wrap;word-break:break-all;font-size:12px;line-height:1.6}
-#log .ok{color:#54ef92}
-#log .bad{color:#ff6060}
-#log .warn{color:#e9c46a}
-#log .dim{color:#4a5a50}
-#bar{height:3px;background:#0d1b13;flex:0 0 3px}
-#bar i{display:block;height:100%;width:0;background:#42e07a;transition:width .3s}
-#bar.bad i{background:#ff5b5b}
-#bar.ok i{background:#54ef92}
-#foot{padding:8px 14px;border-top:1px solid #1a2e22;background:#070b09;flex:0 0 auto;display:flex;gap:10px;align-items:center}
-#b,.btn{padding:10px 20px;border:1px solid #3ee07f;background:#0b2417;color:#eafff1;
-  font:700 14px/1.25 "Cascadia Mono","Consolas","Courier New",monospace;letter-spacing:1px;cursor:pointer}
-#b:hover,#b:focus,.btn:hover,.btn:focus{background:#123d24;border-color:#9cffc8}
-#b:disabled,#b.off,.btn:disabled{opacity:.35;cursor:default;border-color:#274231;background:#07110b;color:#7e8f84}
-#payload-select{min-width:170px;background:#0b2417;color:#eafff1;border:1px solid #274231;
-  font:700 12px/1.25 "Cascadia Mono","Consolas","Courier New",monospace;padding:10px 8px;letter-spacing:1px;opacity:.85}
-#btn-log{text-decoration:none;text-align:center}
-#msg{display:none!important}
-#out{display:none!important}
-</style>
-</head>
-<body>
-<div id="hdr">
-  <b>B33 GOLDHEN</b>
-  <span id="hdr-fw">PS4 14.05</span>
-  <div id="hdr-st" class="st">READY</div>
-</div>
-<div id="bar"><i id="fill"></i></div>
-<div id="log"></div>
-<div id="foot" style="display:none">
-  <button id="b" type="button" style="display:none" aria-hidden="true">ROOT</button>
-  <select id="payload-select" style="display:none" disabled>
-    <option value="goldhen" selected>GoldHEN 14.05 (19.3)</option>
-  </select>
-  <button id="btn-hen" class="btn" type="button" style="display:none" disabled>GOLDHEN</button>
-  <a id="btn-log" class="btn" href="#" style="display:none">LOG</a>
-</div>
-<div id="msg" style="display:none"></div>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#0a0d0b" />
+  <title>B33 GOLDHEN | 14.05</title>
+  <script>
+  (function () {
+    var host = String(location.hostname || "").toLowerCase();
+    var official = host === "b33goldhen.github.io"
+      && location.pathname.indexOf("/b33goldhen/") === 0;
+    var githubPages = host === "github.io" || host.slice(-10) === ".github.io";
+    if (githubPages && !official) {
+      window.__B33_BLOCKED_COPY__ = true;
+      location.replace("https://b33goldhen.github.io/b33goldhen/");
+      return;
+    }
+    if (!official) return;
+    window.goatcounter = { path: function (path) { return location.host + path; } };
+    var script = document.createElement("script");
+    script.setAttribute("data-goatcounter", "https://b33goldhen.goatcounter.com/count");
+    script.async = true;
+    script.src = "https://gc.zgo.at/count.js";
+    document.head.appendChild(script);
+  })();
+  </script>
+  <style>
+    :root{color-scheme:dark;--bg:#0a0d0b;--panel:#111613;--line:#273128;--text:#eff4ed;--muted:#889288;--lime:#c8f079;--gold:#e4c96f;--mono:"Courier New",Courier,monospace;--sans:"Segoe UI",Arial,sans-serif}
+    *{box-sizing:border-box}html,body{min-height:100%;margin:0;background:var(--bg);color:var(--text);font:14px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+    body{min-height:100vh;background:radial-gradient(ellipse at 50% 45%,rgba(154,188,82,.10),transparent 43%),linear-gradient(135deg,#0b0f0c,#090c0a 65%,#0d100c)}
+    #brand{height:68px;padding:0 clamp(20px,5vw,70px);display:flex;align-items:center;gap:12px;border-bottom:1px solid rgba(255,255,255,.075);background:rgba(9,12,10,.78);font:10px var(--mono);letter-spacing:.16em;color:#aab3a9;text-transform:uppercase}
+    #brand .brand-mark{width:32px;height:32px;display:grid;place-items:center;border:1px solid rgba(200,240,121,.58);border-radius:9px 3px 9px 3px;color:var(--lime);font-weight:bold;transform:rotate(-5deg)}
+    #brand .brand-mark span{transform:rotate(5deg)}#brand b{color:var(--text);font-weight:600}#brand .brand-sep{margin-left:auto;color:#667066;font-size:8px}
+    #spin{position:fixed;top:calc(50% + 13px);left:50%;width:48px;height:48px;margin:-24px 0 0 -24px;border:3px solid rgba(255,255,255,.09);border-top-color:var(--lime);border-radius:50%;animation:spin 1s linear infinite;box-shadow:0 0 24px rgba(200,240,121,.06)}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    #loader-hint{position:fixed;top:calc(50% + 61px);left:50%;width:min(440px,calc(100% - 44px));transform:translateX(-50%);text-align:center;color:#929b90;font:9px/1.8 var(--mono);letter-spacing:.08em;text-transform:uppercase}
+    #msg{position:fixed;top:50%;left:0;right:0;transform:translateY(-50%);padding:0 26px;text-align:center;color:#ff8078;font:11px/1.8 var(--mono);letter-spacing:.11em;text-transform:uppercase;display:none}
+    #success{position:fixed;inset:68px 0 0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:15px;text-align:center;padding:24px}
+    #success-check{width:68px;height:68px;border-radius:20px 6px 20px 6px;background:var(--lime);display:grid;place-items:center;animation:popIn .42s cubic-bezier(.175,.885,.32,1.275) both;box-shadow:0 0 48px rgba(200,240,121,.13)}
+    #success-check svg{width:34px;height:34px;stroke:#0c1109;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round;fill:none}
+    #success-check svg polyline{stroke-dasharray:50;stroke-dashoffset:50;animation:drawCheck .35s ease .3s forwards}
+    #success-label{color:var(--lime);font-size:clamp(17px,3vw,23px);font-weight:700;letter-spacing:.13em;text-transform:uppercase;animation:fadeUp .4s ease .2s both}
+    #success-sub{color:#8f998e;font:9px var(--mono);letter-spacing:.17em;text-transform:uppercase;animation:fadeUp .4s ease .35s both}
+    @keyframes popIn{0%{transform:scale(0);opacity:0}100%{transform:scale(1);opacity:1}}@keyframes drawCheck{to{stroke-dashoffset:0}}@keyframes fadeUp{0%{opacity:0;transform:translateY(8px)}100%{opacity:1;transform:translateY(0)}}
+    #wrap{display:none;max-width:980px;margin:0 auto;padding:24px}
+    #result{display:none;margin:0 0 14px;padding:13px 15px;border:1px solid var(--line);border-radius:5px;font:bold 11px/1.6 var(--mono);letter-spacing:.08em;text-align:center;text-transform:uppercase}
+    #result.ok{border-color:rgba(200,240,121,.5);background:rgba(200,240,121,.08);color:var(--lime)}#result.bad{border-color:rgba(255,128,120,.45);background:rgba(255,128,120,.07);color:#ffaaa4}
+    #state,#out{display:none}.ok{color:var(--lime)}.bad{color:#ff8078}.warn{color:var(--gold)}code{color:#fff;background:#202820;padding:2px 4px;border-radius:3px}
+    body.done #spin,body.fail #spin,body.done #loader-hint,body.fail #loader-hint{display:none}
+    body.done #success{display:flex}body.fail #msg{display:block}
+    body.log #spin,body.log #msg,body.log #success,body.log #loader-hint{display:none}
+    body.log #wrap{display:block;margin:34px auto;padding:24px;background:rgba(15,20,16,.92);border:1px solid var(--line);border-radius:9px;box-shadow:0 25px 70px rgba(0,0,0,.24)}
+    body.log #result{display:block}
+    body.log #state{display:block;margin:0 0 12px;color:var(--lime);font:bold 11px var(--mono);letter-spacing:.1em;text-transform:uppercase}
+    body.log #out{display:block;max-height:calc(100vh - 190px);overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#090c0a;border:1px solid rgba(255,255,255,.07);border-radius:5px;padding:15px;color:#cad3c8;font:11px/1.6 var(--mono)}
+    @media(max-width:600px){#brand{height:60px;padding-inline:17px;font-size:9px}#brand .brand-sep{font-size:7px}body.log #wrap{margin:18px 12px;padding:16px}body.log #out{max-height:calc(100vh - 160px);font-size:10px}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important}}
+  </style>
+</head><body class="log">
+  <header id="brand"><span class="brand-mark" aria-hidden="true"><span>B33</span></span><span>B33 <b>GOLDHEN</b></span><span class="brand-sep">PS4 HOST · 14.05</span></header>
+  <div id="spin" role="status" aria-label="Loader in esecuzione"></div>
+  <div id="loader-hint">Caricamento in corso · non ricaricare la pagina</div>
+  <div id="msg" role="alert">Riavvia la console</div>
+  <div id="success" role="status">
+    <div id="success-check" aria-hidden="true"><svg viewBox="0 0 24 24"><polyline points="4,13 9,18 20,7" /></svg></div>
+    <div id="success-label">Avvio completato</div>
+    <div id="success-sub">B33 GOLDHEN · CONSOLE PRONTA</div>
+  </div>
+  <div id="wrap"><div id="result" role="status" aria-live="assertive"></div><div id="state"></div><div id="out"></div></div>
 <script>
 var __PMAP={"X1408S-IFRAME":2,"X1408S-FONT":4,"X1408S-FACE2":6,"X1408S-S1":8,"X1408S-HIT":9,"X1408S-WARM":10,"X1408S-FREED":11,"X1408S-STR":12,"X1408S-ACC":13,"X1408S-VT":14,"X1408S-VTAB":15,"X1408S-SLOTS":16,"X1408S-CANDS":17,"X1408S-FOUND":18,"X1408S-BASE64":19,"X1408S-VER":20,"X1408S-PRE":21,"X1408S-CF":22,"X1408S-PTR":23,"X1408S-PATCH1":24,"X1408S-API":25,"X1408S-TEST":26,"X1408S-GOLDFETCH":30,"X1408S-DCE-OPEN":32,"X1408S-DCE-CREATE":33,"X1408S-DCE-DELETE":34,"X1408S-START":36,"X1408S-WENTER":38,"X1408S-G-T0":40,"X1408S-WORKER-SPAWNED":42,"X1408S-WORKER-PING":44,"X1408S-WORKER-INIT":46,"X1408S-MC-ENUM":48,"X1408S-SCANSOCK":50,"X1408S-SKIP":51,"X1408S-SCAN":52,"X1408S-WORKER-D":54,"X1408S-WORKER-WALK0":55,"X1408S-WORKER-WALK1":56,"X1408S-WORKER-SETUP":57,"X1408S-WORKER-ARW":58,"X1408S-R9":59,"X1408S-G5A":60,"X1408S-SCAN4":61,"X1408S-RIG":64,"X1408S-W1-READY":66,"X1408S-INIT":67,"X1408S-RIG-WALK":68,"X1408S-RIG-ARW":69,"X1408S-W2-READY":72,"X1408S-PSPAWN-DONE":78,"X1408S-MC-FOUND":82,"X1408S-PARKSREADY":86,"X1408S-PARKS":90,"X1408S-SETUP":93,"X1408S-WIN":96,"X1408S-CHAIN":97,"X1408S-DONE":100,"X1408S-RETRY":0,"X1408S-NOWIN":0};
 var __lastP=-1;
@@ -1743,13 +1754,12 @@ function run(){
 
 var __started=false;
 function __go(){ if(__started) return; __started=true; try{ var b=document.getElementById("b"); b.className="off"; b.disabled=true; }catch(e){} setTimeout(run,0); }
-document.getElementById("b").onclick=__go;
+var __bb=document.getElementById("b"); if(__bb){__bb.onclick=__go;}
 setTimeout(__go,1200);
 
-</script>
-<script>
+</script><script>
 (function () {
-  var logEl = document.getElementById("log");
+  var logEl = document.getElementById("out") || document.getElementById("log");
   var stEl = document.getElementById("hdr-st");
   var barEl = document.getElementById("bar");
   var fillEl = document.getElementById("fill");
@@ -1836,7 +1846,7 @@ setTimeout(__go,1200);
   setSt("READY", "");
   addLine("GOLDHEN  B33 GOLDHEN  //  PS4 14.05  //  GoldHEN v2.4b19.3", "dim");
   addLine("GOLDHEN  app " + (m ? "PS4 browser" : navigator.userAgent || "browser") + "  //  attempt " + window.__ghAttempt, "dim");
-  addLine("GOLDHEN  press ROOT to run userland + kernel + GoldHEN", "dim");
+  addLine("GOLDHEN  autostart - wait, do not close or reload", "dim");
 
   if (btn) {
     btn.addEventListener("click", function () {
@@ -1852,11 +1862,7 @@ setTimeout(__go,1200);
     sendTail("PAGEHIDE");
   });
 })();
-</script>
-</body>
-</html>
-</body>
-<script>
+</script><script>
 (function(){
  var topic="https://ntfy.envs.net/b33gh-1405-logs-f978437c1aeb4847963c24a455991c86";
  var pending=[],timer=null,seq=0,attempt=1;
@@ -1865,4 +1871,5 @@ setTimeout(__go,1200);
  var orig=window.plog;window.plog=function(tag,detail){try{if(orig)orig(tag,detail)}catch(e){}pending.push(String(tag)+(detail==null||detail===""?"":"  "+String(detail)));if(!timer)timer=setTimeout(flush,120)};
  addEventListener("pagehide",flush);
 })();
-</script></html>
+</script></body>
+</html>
