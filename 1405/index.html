@@ -1091,6 +1091,8 @@ function run(){
                   }
                   await wrChunk(NOOP_UC,[0x31,0xc0,0xc3]);
                   plog("X1408S-POST-PARKS-SHELL-DONE","chunks="+Math.ceil(sh.length/48));
+                  await new Promise(function(resolve){ setTimeout(resolve,500); });
+                  plog("X1408S-POST-PARKS-SOCKET-DELAY","ms=500");
                   await wr64only(P+8n,F);
                   await wr64only(F+0x18n,SHELL_UC);
                   for(var mbz=0; mbz<0x30; mbz+=8) RW.write64(MB+BigInt(mbz),0n);

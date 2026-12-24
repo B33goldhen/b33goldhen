@@ -1,5 +1,5 @@
 ﻿CACHE MANIFEST
-# B33 GOLDHEN (rev 118 - 14.05: alternate socket ports on retry)
+# B33 GOLDHEN (rev 119 - 14.05: 500ms delay after shell writes)
 
 ./
 index.html
