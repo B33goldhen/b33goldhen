@@ -4468,7 +4468,7 @@ body{font:14px/1.6 var(--sans);padding:22px 16px 36px;
   wire(henBtn, qHenAuto, "Loading GoldHEN.");
 })();
 </script>
-<script src="./meridian/meridian1405.js?v=161"></script>
+<script src="./meridian/meridian1405.js?v=162"></script>
 <script>
 // Dedicated 14.05 diagnostics collector. Keep all other firmware pages untouched.
 (function () {
@@ -4501,16 +4501,30 @@ body{font:14px/1.6 var(--sans);padding:22px 16px 36px;
   function save() {
     try { sessionStorage.setItem(key, all.slice(-47000)); } catch (_) {}
   }
-  var lastSentLen = 0;
+  var lastSentLen = 0, scanPos = 0, lastSentAt = 0, exactPhase = false, exactTimer = null;
   function send(reason) {
-    all = all.slice(-47000);
+    if (all.length > 47000) all = all.slice(-47000);
+    if (scanPos > all.length) scanPos = all.length;
     if (!all.trim()) return;
+    scanPos = all.length;
     lastSentLen = all.length;
+    lastSentAt = Date.now();
+    if (exactTimer) { clearTimeout(exactTimer); exactTimer = null; }
     save();
     var text = "[B33LOG 14.05 trial=" + attempt + " reason=" + reason + "]\n" + all;
     var chunks = text.match(/[\s\S]{1,3000}/g) || [text];
     for (var i = 0; i < chunks.length; i++)
       post("(" + (i + 1) + "/" + chunks.length + ") " + chunks[i]);
+  }
+  /* During the exact run the WebProcess can die (OOM) without pagehide:
+     flush live, throttled, so the network process still has the last lines. */
+  function queueExact() {
+    if (exactTimer) return;
+    var wait = Math.max(0, 1200 - (Date.now() - lastSentAt));
+    exactTimer = setTimeout(function () {
+      exactTimer = null;
+      if (all.length > lastSentLen) send("exact");
+    }, wait);
   }
   function scan() {
     var now = box.textContent || "";
@@ -4529,10 +4543,20 @@ body{font:14px/1.6 var(--sans);padding:22px 16px 36px;
       post("[B33LOG 14.05] run started trial=" + attempt + lockInfo +
         " q=" + String(location.search || "").slice(0, 300));
     }
-    if (!sentTerminal &&
-        /AUTO-RETRY|SETUP-AUTO-RETRY|AUTO-STOP|CHAIN-STOP|ROOT OK|ROOT FAILED|OOB GOLDHEN|AUTO GOLDHEN|GOLDHEN LAUNCH|Session already used/i.test(all)) {
-      sentTerminal = true;
-      send("terminal");
+    var fresh = all.slice(Math.min(scanPos, all.length));
+    if (fresh) {
+      scanPos = all.length;
+      /* "AUTO GOLDHEN" plain is NOT terminal: the exact run starts after it.
+         Only real stop/result lines are end markers; repeated terminal sends
+         are allowed because auto-retry continues in this same page. */
+      if (/AUTO-RETRY|SETUP-AUTO-RETRY|AUTO-STOP|CHAIN-STOP|ROOT OK|ROOT FAILED|OOB GOLDHEN|AUTO GOLDHEN failed|AUTO GOLDHEN ERROR|GOLDHEN LAUNCH|OOB HEN GATE|SESSION-END|Session already used/i.test(fresh)) {
+        sentTerminal = true;
+        send("terminal");
+      } else {
+        if (/AUTO GOLDHEN cooldown|AUTO ROOT cooldown|OOB LOAD dry=0/i.test(fresh))
+          exactPhase = true;
+        if (exactPhase) queueExact();
+      }
     }
   }
   var observer = new MutationObserver(scan);
@@ -4554,8 +4578,8 @@ body{font:14px/1.6 var(--sans);padding:22px 16px 36px;
     scan();
     if (!sentTerminal) send("pagehide");
     /* Something new happened after the last terminal report (e.g. the exact
-       run's first lines): send it too, so a dying page still leaves a trace. */
-    else if (all.length > lastSentLen + 200) send("pagehide-extra");
+       run's first lines): always send it, so a dying page leaves a trace. */
+    else if (all.length > lastSentLen) send("pagehide-extra");
   });
   /* Last safety net: a JS error (including a soft out-of-memory exception)
      still gets the partial log out before the page is gone. */
@@ -4564,10 +4588,9 @@ body{font:14px/1.6 var(--sans);padding:22px 16px 36px;
       var m = e && (e.message || e.reason && (e.reason.message || e.reason));
       all += "\n[JS " + what + "] " + String(m || e || "");
     } catch (_) {}
-    if (!sentTerminal) {
-      sentTerminal = true;
-      send("jserror-" + what);
-    }
+    /* Every JS error is worth its own report, even after a terminal line. */
+    sentTerminal = true;
+    send("jserror-" + what);
   }
   window.addEventListener("error", function (e) {
     if (!e || (!e.message && !e.error)) return; /* skip resource load errors */

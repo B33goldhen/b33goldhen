@@ -1671,7 +1671,7 @@
       { P: prepParams, params: prepParams });
     emit("HEN1405", "OOBPREP LOAD");
     withOobQuiet(function () {
-      return import(assetUrl("fuzz/routeoob1405.js?v=oob110")).then(function (mod) {
+      return import(assetUrl("fuzz/routeoob1405.js?v=oob111")).then(function (mod) {
         if (!mod || typeof mod.runRouteOob1405 !== "function") {
           emit("HEN1405", "OOBPREP LOAD failed: runRouteOob1405 missing");
           return null;
@@ -2039,7 +2039,7 @@
           else if (W && typeof W.gc === "function") W.gc();
         } catch (_) {}
         return withOobQuiet(function () {
-          return import(assetUrl("fuzz/routeoob1405.js?v=oob110")).then(function (mod) {
+          return import(assetUrl("fuzz/routeoob1405.js?v=oob111")).then(function (mod) {
             if (!mod || typeof mod.runRouteOob1405 !== "function") {
               emit("HEN1405", "OOB LOAD failed: runRouteOob1405 missing");
               setStatus("OOB module missing.");
@@ -2393,7 +2393,7 @@
       emit("HEN1405", "OOB LOAD dry=0 " +
         (rootOnly ? "root=1 " : "hen=1 ") + "kq=1 autohenpatch=1");
       return withOobQuiet(function () {
-        return import(assetUrl("fuzz/routeoob1405.js?v=oob110")).then(function (mod) {
+        return import(assetUrl("fuzz/routeoob1405.js?v=oob111")).then(function (mod) {
           if (!mod || typeof mod.runRouteOob1405 !== "function") {
             emit("HEN1405", "OOB LOAD failed: runRouteOob1405 missing");
             return null;
@@ -2513,7 +2513,7 @@
           (henReq ? " hen=1" : "") +
           (PARAMS.get("kq") === "1" ? " kq=1" : ""));
         return withOobQuiet(function () {
-          return import(assetUrl("fuzz/routeoob1405.js?v=oob110")).then(function (mod) {
+          return import(assetUrl("fuzz/routeoob1405.js?v=oob111")).then(function (mod) {
             if (!mod || typeof mod.runRouteOob1405 !== "function") {
               emit("HEN1405", "OOB LOAD failed: runRouteOob1405 missing");
               return null;
