@@ -1037,6 +1037,11 @@ function run(){
                     parkRigs.push({rig:parkWorkers[ep].rig, sLo:parkWorkers[ep].sLo, sHi:parkWorkers[ep].sHi, a0:eb, da:eb+0x20n, flg:eb+0x58n});
                   }
                   plog("X1408S-PARKS","n="+parkRigs.length);
+                  /* Give the PS4 browser heap time to settle after 35 worker rigs;
+                     avoid continuing from a freshly saturated pool. */
+                  try{ pool=[]; }catch(e){}
+                  plog("X1408S-PARKS-GC","n="+parkRigs.length);
+                  await new Promise(function(resolve){ setTimeout(resolve,500); });
                   
                   var wr64only=async function(addr,val){ await rig1.rpc("writeU32", Number(addr&0xffffffffn), Number((addr>>32n)&0xffffffffn), [Number(val&0xffffffffn), Number((val>>32n)&0xffffffffn)]); };
                   var sh=[
