@@ -1032,11 +1032,14 @@ function run(){
                   var sub1Setup=function(){ RW.write32(A1,1); RW.write16(A1+8n,0xa5a5); RW.write64(A1+0x10n,0n); RW.write64(A1+0x18n,0n); RW.write64(A1+0x20n,0n); RW.write64(A1+0x28n,0n); };
                   var sub0Orig=function(){ RW.write32(A1,0); RW.write64(A1+8n,0n); RW.write64(A1+0x10n,0n); RW.write64(A1+0x18n,0n); RW.write64(A1+0x20n,MBUF); RW.write64(A1+0x28n,0n); };
                   var parkRigs=[];
-                  for(var ep=0; ep<parkWorkers.length; ep++){
+                  /* Limit race rigs to keep PS4 browser heap stable; 18 rigs retain
+                     the socket pressure while avoiding 35 worker objects. */
+                  var parkLimit=Math.min(parkWorkers.length,18);
+                  for(var ep=0; ep<parkLimit; ep++){
                     var eb=PAD+0x1100n+BigInt(ep)*0x60n;
                     parkRigs.push({rig:parkWorkers[ep].rig, sLo:parkWorkers[ep].sLo, sHi:parkWorkers[ep].sHi, a0:eb, da:eb+0x20n, flg:eb+0x58n});
                   }
-                  plog("X1408S-PARKS","n="+parkRigs.length);
+                  plog("X1408S-PARKS","n="+parkRigs.length+" limit=18");
                   /* Give the PS4 browser heap time to settle after 35 worker rigs;
                      avoid continuing from a freshly saturated pool. */
                   try{ pool=[]; }catch(e){}
