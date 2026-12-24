@@ -95,7 +95,7 @@ function run(){
     var shift=-1, vt=0n;
     for(var sh=0; sh<8; sh++){
       var val=0n;
-      for(var j2=7;j2>=0;j2--){ val=(val<<8n)|BigInt(parseInt(raw.substr((sh+j2)*2,2),16)); }
+      for(var j2=7;j2>=0;j2--){ var bs=raw.substr((sh+j2)*2,2); if(!/^[0-9a-f]{2}$/i.test(bs)) { val=0n; break; } val=(val<<8n)|BigInt(parseInt(bs,16)); }
       if((val & 7n)===0n && val>=0x800000000n && val<0x900000000n){ shift=sh; vt=val; break; }
     }
     plog("X1408S-VT","shift="+shift+" vt=0x"+vt.toString(16));
@@ -110,7 +110,7 @@ function run(){
     var vraw=memRead(vt, 96);
     plog("X1408S-VTAB","vraw="+vraw);
     var slots=[];
-    for(var si=0;si<12;si++){ var off=si*16, q=0n; for(var b=7;b>=0;b--){ q=(q<<8n)|BigInt(parseInt(vraw.substr(off+b*2,2),16)); } slots.push(q); }
+    for(var si=0;si<12;si++){ var off=si*16, q=0n, invalid=false; for(var b=7;b>=0;b--){ var bs=vraw.substr(off+b*2,2); if(!/^[0-9a-f]{2}$/i.test(bs)){ invalid=true; break; } q=(q<<8n)|BigInt(parseInt(bs,16)); } slots.push(invalid?0n:q); }
     plog("X1408S-SLOTS","s0=0x"+slots[0].toString(16)+" s1=0x"+slots[1].toString(16)+" s2=0x"+slots[2].toString(16)+" s3=0x"+slots[3].toString(16));
     dv.setUint32(4,L,true); dv.setBigUint64(8,B+20n,true);
     var textMem=0x3ad0460n, relroLo=0x3ad4000n, relroHi=0x3ad4000n+0x2233b0n;
@@ -237,12 +237,12 @@ function run(){
     }
     var readBase="";
     var cssFace=0n;
-    function pq(hex,q){ var v=0n; for(var k=7;k>=0;k--) v=(v<<8n)|BigInt(parseInt(hex.substr(q*16+k*2,2),16)); return v; }
+    function pq(hex,q){ var v=0n; if(typeof hex!=="string") return v; for(var k=7;k>=0;k--){ var ss=hex.substr(q*16+k*2,2); if(!/^[0-9a-f]{2}$/i.test(ss)) return 0n; v=(v<<8n)|BigInt(parseInt(ss,16)); } return v; }
     function isHeap(v){ return v>=0x200100000n && v<0x202000000n && (v & 7n)===0n; }
     function isMod(v){ return v>=0x800000000n && v<0x870000000n; }
     if(hitMark){
       readBase=readMem(bse,16);
-      for(var k=7;k>=0;k--) cssFace=(cssFace<<8n)|BigInt(parseInt(raw.substr(64+k*2,2),16));
+      for(var k=7;k>=0;k--){ var bs=raw.substr(64+k*2,2); if(!/^[0-9a-f]{2}$/i.test(bs)){ cssFace=0n; break; } cssFace=(cssFace<<8n)|BigInt(parseInt(bs,16)); }
       var q1=readMem(cssFace,256);
       plog("X1408S-CF","addr=0x"+cssFace.toString(16)+" d="+q1);
       var ff=0n, ffOff=-1, weakP=0n;
@@ -286,7 +286,7 @@ function run(){
         }
       }
       var winHex=readMem(hit.acc+0x20n,8);
-      var winVal=0n; for(var wk=7;wk>=0;wk--) winVal=(winVal<<8n)|BigInt(parseInt(winHex.substr(wk*2,2),16));
+      var winVal=0n; for(var wk=7;wk>=0;wk--){ var bs=winHex.substr(wk*2,2); if(!/^[0-9a-f]{2}$/i.test(bs)){ winVal=0n; break; } winVal=(winVal<<8n)|BigInt(parseInt(bs,16)); }
       plog("X1408S-WIN","acc=0x"+hit.acc.toString(16)+" id=0x"+winVal.toString(16));
       var mcl=pq(q1,11);
       var viewPtr=0n, baseAddr=0n, byteLen=0n, bufferPtr=0n, cfpFound=0n;

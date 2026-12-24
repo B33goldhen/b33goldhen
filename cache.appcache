@@ -1,5 +1,5 @@
 ﻿CACHE MANIFEST
-# B33 GOLDHEN (rev 104 - 14.05: RangeError stack diagnostics)
+# B33 GOLDHEN (rev 105 - 14.05: safe hex-to-BigInt conversion)
 
 ./
 index.html

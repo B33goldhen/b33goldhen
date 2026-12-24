@@ -300,7 +300,7 @@ h1{margin:0;font-size:clamp(48px,6.6vw,82px);line-height:.96;letter-spacing:-.06
     function go(payload) {
         if (key === "14.05" && fwSelect.value === "14.05") {
             /* 14.05: run the hosted GoldHEN exploit directly. */
-            location.href = "./1405/index.html?v=104";
+            location.href = "./1405/index.html?v=105";
             return;
         }
         payload = "goldhen";
@@ -398,7 +398,7 @@ h1{margin:0;font-size:clamp(48px,6.6vw,82px);line-height:.96;letter-spacing:-.06
     }
 
     var ac = window.applicationCache;
-    var cacheRevision = "104";
+    var cacheRevision = "105";
     var cacheWasSaved = false;
     try { cacheWasSaved = localStorage.getItem("b33-cache-revision") === cacheRevision; } catch (e) {}
 
